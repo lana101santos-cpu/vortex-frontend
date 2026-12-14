@@ -1,10 +1,15 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+﻿import { useState, useEffect, useRef, useCallback } from "react";
 
 
 
-// URL do backend � troca aqui quando migrar de servidor
+// URL do backend — troca aqui quando migrar de servidor
 
-const BACKEND = "https://vortex-backend1.onrender.com";
+const BACKEND = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV
+    ? "http://127.0.0.1:8082"
+    : "https://vortex-backend1.onrender.com")
+).replace(/\/$/, "");
 
 
 
@@ -12,7 +17,7 @@ const BACKEND = "https://vortex-backend1.onrender.com";
 
 // ==============================
 
-// Session ID �nico por dispositivo � identifica o usu�rio sem login
+// Session ID único por dispositivo — identifica o usuário sem login
 
 function getSessionId() {
 
@@ -32,7 +37,7 @@ function getSessionId() {
 
 
 
-// Headers padr�o com Session-ID para todos os requests
+// Headers padrão com Session-ID para todos os requests
 
 function vortexHeaders(extra={}) {
 
@@ -68,7 +73,7 @@ async function callClaude(systemPrompt, userPrompt, historico=[]) {
 
   } catch (networkErr) {
 
-    throw new Error("?? Backend offline � inicie o servidor Python na porta 8082");
+    throw new Error("Backend offline — inicie o servidor Python na porta 8082");
 
   }
 
@@ -630,13 +635,13 @@ const PACOTES = [
 
 ];
 
-const NICHOS_OB = ["Terror / True Crime","Gaming","Educacional","Humor","Lifestyle","Tecnologia","Fitness","Culin�ria","Finan�as","Beleza","M�sica","Esportes","Empreendedorismo","Viagem","Outro"];
+const NICHOS_OB = ["Terror / True Crime","Gaming","Educacional","Humor","Lifestyle","Tecnologia","Fitness","Culinária","Finanças","Beleza","Música","Esportes","Empreendedorismo","Viagem","Outro"];
 
 const PLATS_OB = ["TikTok","Instagram","YouTube","YouTube Shorts","Twitter / X","Kwai","Pinterest"];
 
-const DIAS_OB = ["Seg","Ter","Qua","Qui","Sex","S�b","Dom"];
+const DIAS_OB = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
 
-const TONS_OB = ["Descontra�do","Educativo","Engra�ado","Motivacional","Direto","Storytelling","Pol�mico","�ntimo"];
+const TONS_OB = ["Descontraído","Educativo","Engraçado","Motivacional","Direto","Storytelling","Polêmico","Íntimo"];
 
 const OBJS_OB = ["Crescer seguidores","Aumentar engajamento","Monetizar","Construir autoridade","Viralizar"];
 
@@ -644,33 +649,33 @@ const GRUPOS = [
 
   { label: "Criar", itens: [
 
-    { id:"chat",          label:"Vortex Chat",        icon:"?",  badge:true },
+    { id:"chat",          label:"Vortex Chat",        icon:"💬",  badge:true },
 
-    { id:"roteiro",       label:"Gerar Roteiro",      icon:"??" },
+    { id:"roteiro",       label:"Gerar Roteiro",      icon:"✍️" },
 
-    { id:"tendencias",    label:"Tend�ncias",         icon:"??" },
+    { id:"tendencias",    label:"Tendências",         icon:"📈" },
 
-    { id:"imagens",       label:"Imagens IA",         icon:"??" },
+    { id:"imagens",       label:"Imagens IA",         icon:"🖼️" },
 
-    { id:"videos",        label:"V�deos IA",          icon:"??" },
+    { id:"videos",        label:"Vídeos IA",          icon:"🎬" },
 
   ]},
 
   { label: "Ferramentas", itens: [
 
-    { id:"video_faceless",label:"V�deo Faceless",     icon:"??" },
+    { id:"video_faceless",label:"Vídeo Faceless",     icon:"🎬" },
 
-    { id:"voz",           label:"Clonar Voz",         icon:"???" },
+    { id:"voz",           label:"Clonar Voz",         icon:"🎙️" },
 
-    { id:"musica",        label:"Gerar M�sica",       icon:"??" },
+    { id:"musica",        label:"Gerar Música",       icon:"🎵" },
 
   ]},
 
   { label: "Analisar", itens: [
 
-    { id:"analise",       label:"An�lise de Perfil",  icon:"??" },
+    { id:"analise",       label:"Análise de Perfil",  icon:"📊" },
 
-    { id:"score_viral",   label:"Score Viral",        icon:"?" },
+    { id:"score_viral",   label:"Score Viral",        icon:"📈" },
 
   ]},
 
@@ -678,39 +683,39 @@ const GRUPOS = [
 
 const CONTA = [
 
-  { id:"dashboard", label:"Dashboard",      icon:"?" },
+  { id:"dashboard", label:"Dashboard",      icon:"🏠" },
 
-  { id:"projetos",  label:"Meus Projetos",  icon:"??" },
+  { id:"projetos",  label:"Meus Projetos",  icon:"📁" },
 
-  { id:"creditos",  label:"Cr�ditos",       icon:"??" },
+  { id:"creditos",  label:"Créditos",       icon:"💎" },
 
-  { id:"config",    label:"Configura��es",  icon:"??" },
+  { id:"config",    label:"Configurações",  icon:"⚙️" },
 
 ];
 
-const BOTTOM_NAV = [{ id:"chat",label:"Chat",icon:"?" },{ id:"roteiro",label:"Roteiro",icon:"??" },{ id:"tendencias",label:"Trends",icon:"??" },{ id:"score_viral",label:"Score",icon:"?" },{ id:"analise",label:"An�lise",icon:"??" }];
+const BOTTOM_NAV = [{ id:"chat",label:"Chat",icon:"💬" },{ id:"roteiro",label:"Roteiro",icon:"✍️" },{ id:"tendencias",label:"Trends",icon:"📈" },{ id:"score_viral",label:"Score",icon:"📈" },{ id:"analise",label:"Análise",icon:"📊" }];
 
 const PAGE_META = {
 
   chat:{title:"Vortex Chat",sub:"IA conversacional"},dashboard:{title:"Dashboard",sub:"Painel principal"},
 
-  analise:{title:"An�lise de Perfil",sub:"Redes sociais"},
+  analise:{title:"Análise de Perfil",sub:"Redes sociais"},
 
-  analisar_video:{title:"An�lise de V�deo",sub:"Score e diagn�stico"},
+  analisar_video:{title:"Análise de Vídeo",sub:"Score e diagnóstico"},
 
-  video_faceless:{title:"V�deo Faceless",sub:"1 clique � autom�tico"},roteiro:{title:"Gerar Roteiro",sub:"Roteiros & Hooks"},
+  video_faceless:{title:"Vídeo Faceless",sub:"1 clique — automático"},roteiro:{title:"Gerar Roteiro",sub:"Roteiros & Hooks"},
 
-  tendencias:{title:"Tend�ncias Virais",sub:"2026"},imagens:{title:"Gerador de Imagens",sub:"IA Generativa"},
+  tendencias:{title:"Tendências Virais",sub:"2026"},imagens:{title:"Gerador de Imagens",sub:"IA Generativa"},
 
-  videos:{title:"Gerador de V�deos",sub:"WaveSpeed AI"},voz:{title:"Clonagem de Voz",sub:"ElevenLabs"},
+  videos:{title:"Gerador de Vídeos",sub:"WaveSpeed AI"},voz:{title:"Clonagem de Voz",sub:"ElevenLabs"},
 
   
 
-  memoria:{title:"Mem�ria do Vortex",sub:"Prefer�ncias"},personagens:{title:"Meus Personagens",sub:"Biblioteca"},
+  memoria:{title:"Memória do Vortex",sub:"Preferências"},personagens:{title:"Meus Personagens",sub:"Biblioteca"},
 
-  projetos:{title:"Meus Projetos",sub:"Hist�rico"},creditos:{title:"Comprar Cr�ditos",sub:"Planos"},
+  projetos:{title:"Meus Projetos",sub:"Histórico"},creditos:{title:"Comprar Créditos",sub:"Planos"},
 
-  config:{title:"Configura��es",sub:"Sistema"},
+  config:{title:"Configurações",sub:"Sistema"},
 
 };
 
@@ -718,15 +723,15 @@ const PAGE_META = {
 
 // ==============================
 
-const QC_NICHOS = ["Terror","Gaming","Humor","Lifestyle","Educacional","Fitness","Tecnologia","Culin�ria"];
+const QC_NICHOS = ["Terror","Gaming","Humor","Lifestyle","Educacional","Fitness","Tecnologia","Culinária"];
 
 const QC_FORMATOS = [
 
-  { id:"hooks",label:"5 Hooks Virais",emoji:"??" },{ id:"roteiro-curto",label:"Roteiro 30-60s",emoji:"?" },
+  { id:"hooks",label:"5 Hooks Virais",emoji:"⚡" },{ id:"roteiro-curto",label:"Roteiro 30-60s",emoji:"✍️" },
 
-  { id:"roteiro-medio",label:"Roteiro 2-5min",emoji:"??" },{ id:"legenda",label:"Legenda + Hashtags",emoji:"??" },
+  { id:"roteiro-medio",label:"Roteiro 2-5min",emoji:"📝" },{ id:"legenda",label:"Legenda + Hashtags",emoji:"#️⃣" },
 
-  { id:"serie",label:"S�rie de 3 v�deos",emoji:"??" },
+  { id:"serie",label:"Série de 3 vídeos",emoji:"🎞️" },
 
 ];
 
@@ -764,19 +769,19 @@ function QuickCreate({ onSend }) {
 
       const map={
 
-        hooks:`Crie 5 hooks virais para ${nicho}${tema?` sobre "${tema}"`:""}.Para cada: texto (m�x 7 palavras), emo��o ativada, por que funciona.`,
+        hooks:`Crie 5 hooks virais para ${nicho}${tema?` sobre "${tema}"`:""}.Para cada: texto (máx 7 palavras), emoção ativada, por que funciona.`,
 
         "roteiro-curto":`Crie roteiro 30-60s para ${nicho}${tema?` sobre "${tema}"`:""}.Hook(3s), desenvolvimento, CTA.`,
 
         "roteiro-medio":`Crie roteiro 2-5min para ${nicho}${tema?` sobre "${tema}"`:""}.Hook, blocos numerados, CTA.`,
 
-        legenda:`Crie legenda viral para ${nicho}${tema?` sobre "${tema}"`:""}.1� linha impactante, corpo, CTA, 15 hashtags.`,
+        legenda:`Crie legenda viral para ${nicho}${tema?` sobre "${tema}"`:""}.1ª linha impactante, corpo, CTA, 15 hashtags.`,
 
-        serie:`Crie s�rie 3 v�deos para ${nicho}${tema?` sobre "${tema}"`:""}.Cada um: t�tulo, hook, estrutura.`,
+        serie:`Crie série 3 vídeos para ${nicho}${tema?` sobre "${tema}"`:""}.Cada um: título, hook, estrutura.`,
 
       };
 
-      setResult(await callClaude("Voc� � o Vortex, especialista em conte�do viral. Responda em portugu�s com markdown.",map[fmt]));
+      setResult(await callClaude("Você é o Vortex, especialista em conteúdo viral. Responda em português com markdown.",map[fmt]));
 
       setStep(4);
 
@@ -848,9 +853,9 @@ function QuickCreate({ onSend }) {
 
     <>
 
-      <button className="chat-action-btn" onClick={()=>setOpen(true)} title="Cria��o R�pida">
+      <button className="chat-action-btn" onClick={()=>setOpen(true)} title="Criação Rápida">
 
-        <span style={{fontSize:16}}>?</span><span>Criar</span>
+        <span style={{fontSize:16}}>✨</span><span>Criar</span>
 
       </button>
 
@@ -862,23 +867,23 @@ function QuickCreate({ onSend }) {
 
             <div style={mo.hd}>
 
-              <span style={mo.hdT}>? Cria��o R�pida</span>
+              <span style={mo.hdT}>✨  Criação Rápida</span>
 
               <div style={mo.prog}>{[0,1,2].map(i=><div key={i} style={mo.dot(step===i?"cur":step>i?"done":"")}/>)}</div>
 
-              <button style={mo.cls} onClick={close}>?</button>
+              <button style={mo.cls} onClick={close}>✨</button>
 
             </div>
 
-            {step===0&&<div style={mo.body}><span style={mo.lbl}>Qual � o seu nicho?</span><div style={mo.chips}>{QC_NICHOS.map(n=><button key={n} style={mo.chip(nicho===n)} onClick={()=>setNicho(n)}>{n}</button>)}</div><button style={mo.btn} onClick={()=>setStep(1)} disabled={!nicho}>Continuar ?</button></div>}
+            {step===0&&<div style={mo.body}><span style={mo.lbl}>Qual é o seu nicho?</span><div style={mo.chips}>{QC_NICHOS.map(n=><button key={n} style={mo.chip(nicho===n)} onClick={()=>setNicho(n)}>{n}</button>)}</div><button style={mo.btn} onClick={()=>setStep(1)} disabled={!nicho}>Continuar ?</button></div>}
 
-            {step===1&&<div style={mo.body}><span style={mo.lbl}>O que criar?</span><div style={mo.fmts}>{QC_FORMATOS.map(f=><button key={f.id} style={mo.fBtn(fmt===f.id)} onClick={()=>setFmt(f.id)}><span style={{fontSize:15}}>{f.emoji}</span><span style={mo.fLbl(fmt===f.id)}>{f.label}</span></button>)}</div><div style={{display:"flex",gap:8}}><button style={mo.ghost} onClick={()=>setStep(0)}>? Voltar</button><button style={{...mo.btn,flex:1}} onClick={()=>setStep(2)} disabled={!fmt}>Continuar ?</button></div></div>}
+            {step===1&&<div style={mo.body}><span style={mo.lbl}>O que criar?</span><div style={mo.fmts}>{QC_FORMATOS.map(f=><button key={f.id} style={mo.fBtn(fmt===f.id)} onClick={()=>setFmt(f.id)}><span style={{fontSize:15}}>{f.emoji}</span><span style={mo.fLbl(fmt===f.id)}>{f.label}</span></button>)}</div><div style={{display:"flex",gap:8}}><button style={mo.ghost} onClick={()=>setStep(0)}>✨  Voltar</button><button style={{...mo.btn,flex:1}} onClick={()=>setStep(2)} disabled={!fmt}>Continuar ?</button></div></div>}
 
-            {step===2&&<div style={mo.body}><span style={mo.lbl}>Tema <span style={{color:"#524d72",fontWeight:400}}>(opcional)</span></span><textarea style={mo.ta} placeholder="Ex: caso real de terror..." value={tema} rows={3} onChange={e=>setTema(e.target.value)}/>{erro&&<div style={mo.err}>? {erro}</div>}<div style={mo.tags}><span style={mo.tag}>{nicho}</span><span style={mo.tag}>{fmtObj?.label}</span></div><div style={{display:"flex",gap:8}}><button style={mo.ghost} onClick={()=>setStep(1)}>? Voltar</button><button style={{...mo.btn,flex:1}} onClick={gerar}>? Gerar agora</button></div></div>}
+            {step===2&&<div style={mo.body}><span style={mo.lbl}>Tema <span style={{color:"#524d72",fontWeight:400}}>(opcional)</span></span><textarea style={mo.ta} placeholder="Ex: caso real de terror..." value={tema} rows={3} onChange={e=>setTema(e.target.value)}/>{erro&&<div style={mo.err}>? {erro}</div>}<div style={mo.tags}><span style={mo.tag}>{nicho}</span><span style={mo.tag}>{fmtObj?.label}</span></div><div style={{display:"flex",gap:8}}><button style={mo.ghost} onClick={()=>setStep(1)}>✨  Voltar</button><button style={{...mo.btn,flex:1}} onClick={gerar}>✨  Gerar agora</button></div></div>}
 
-            {step===3&&<div style={{...mo.body,...mo.loading}}><div style={mo.spin}><div className="spinner" style={{width:40,height:40,border:"2px solid rgba(124,92,252,.2)",borderTopColor:"#7c5cfc",borderRadius:"50%",animation:"spin .65s linear infinite"}}/><span style={{fontSize:20,position:"absolute"}}>?</span></div><div style={{fontFamily:"'Syne',sans-serif",fontSize:14,fontWeight:700,color:"#f1eeff"}}>Gerando com IA...</div><div style={{fontSize:11,color:"#524d72"}}>{fmtObj?.label} � {nicho}</div></div>}
+            {step===3&&<div style={{...mo.body,...mo.loading}}><div style={mo.spin}><div className="spinner" style={{width:40,height:40,border:"2px solid rgba(124,92,252,.2)",borderTopColor:"#7c5cfc",borderRadius:"50%",animation:"spin .65s linear infinite"}}/><span style={{fontSize:20,position:"absolute"}}>✨</span></div><div style={{fontFamily:"'Syne',sans-serif",fontSize:14,fontWeight:700,color:"#f1eeff"}}>Gerando com IA...</div><div style={{fontSize:11,color:"#524d72"}}>{fmtObj?.label} — {nicho}</div></div>}
 
-            {step===4&&<div style={mo.body}><div style={mo.resHd}><span style={{color:"#34d399",fontSize:13,fontWeight:600}}>? Pronto!</span><div style={{display:"flex",gap:6}}><button style={mo.act} onClick={()=>navigator.clipboard?.writeText(result)}>?? Copiar</button><button style={mo.act} onClick={()=>{setResult("");setErro("");setStep(2);}}>?? Novo</button></div></div><div style={mo.resTxt}>{result}</div><button style={mo.btn} onClick={()=>{onSend(result);close();}}>Abrir no Chat ?</button></div>}
+            {step===4&&<div style={mo.body}><div style={mo.resHd}><span style={{color:"#34d399",fontSize:13,fontWeight:600}}>📋  Pronto!</span><div style={{display:"flex",gap:6}}><button style={mo.act} onClick={()=>navigator.clipboard?.writeText(result)}>📋  Copiar</button><button style={mo.act} onClick={()=>{setResult("");setErro("");setStep(2);}}>✨  Novo</button></div></div><div style={mo.resTxt}>{result}</div><button style={mo.btn} onClick={()=>{onSend(result);close();}}>Abrir no Chat ?</button></div>}
 
           </div>
 
@@ -906,7 +911,7 @@ function saveSessions(s) { try { localStorage.setItem(STORAGE_KEY,JSON.stringify
 
 function newId() { return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
-function sessionTitle(msgs) { const u=msgs.find(m=>m.role==="user"); if(!u) return "Nova conversa"; return u.text.slice(0,44)+(u.text.length>44?"�":""); }
+function sessionTitle(msgs) { const u=msgs.find(m=>m.role==="user"); if(!u) return "Nova conversa"; return u.text.slice(0,44)+(u.text.length>44?"…":""); }
 
 function relDate(ts) { const d=(Date.now()-ts)/1000; if(d<60) return "agora"; if(d<3600) return `${Math.floor(d/60)}min`; if(d<86400) return `${Math.floor(d/3600)}h`; if(d<172800) return "ontem"; return new Date(ts).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"}); }
 
@@ -948,7 +953,7 @@ function HistoryPanel({ sessions, activeId, onLoad, onNew, onDelete }) {
 
       <div style={HS.hd}>
 
-        <span style={HS.lbl}>Hist�rico</span>
+        <span style={HS.lbl}>Histórico</span>
 
         <button style={HS.newBtn} onClick={onNew}>+</button>
 
@@ -966,11 +971,11 @@ function HistoryPanel({ sessions, activeId, onLoad, onNew, onDelete }) {
 
               <span style={HS.ttl(s.id===activeId)}>{s.title}</span>
 
-              <span style={HS.meta}>{s.msgs} msgs � {s.date}</span>
+              <span style={HS.meta}>{s.msgs} msgs — {s.date}</span>
 
             </div>
 
-            <button style={HS.del} onClick={e=>{e.stopPropagation();onDelete(s.id);}}>?</button>
+            <button style={HS.del} onClick={e=>{e.stopPropagation();onDelete(s.id);}}>✨</button>
 
           </div>
 
@@ -988,9 +993,9 @@ function HistoryPanel({ sessions, activeId, onLoad, onNew, onDelete }) {
 
 // ==============================
 
-const INITIAL_MSGS = [{ role:"assistant", text:"Ol�! Sou o **Vortex**, sua IA para cria��o de conte�do viral. ??\n\nPosso te ajudar a criar roteiros, analisar perfis, encontrar tend�ncias e muito mais.\n\nComo posso te ajudar hoje?" }];
+const INITIAL_MSGS = [{ role:"assistant", text:"Olá! Sou o **Vortex**, sua IA para criação de conteúdo viral. ✨\n\nPosso te ajudar a criar roteiros, analisar perfis, encontrar tendências e muito mais.\n\nComo posso te ajudar hoje?" }];
 
-const SUGESTOES = ["Crie um roteiro viral para TikTok sobre terror","Quais s�o as tend�ncias de 2026?","Me d� 5 hooks poderosos para Reels","Analise meu nicho de gaming"];
+const SUGESTOES = ["Crie um roteiro viral para TikTok sobre terror","Quais são as tendências de 2026?","Me dá 5 hooks poderosos para Reels","Analise meu nicho de gaming"];
 
 
 
@@ -1008,13 +1013,13 @@ function detectIntent(text) {
 
 
 
-  // Detectar quando usu�rio quer texto, n�o gera��o
+  // Detectar quando usuário quer texto, não geração
 
-  const pedindoTexto = /prompt|me d[a�] o|escreve o|qual seria|me explica|como funciona|o que e|exemplo de|do roteiro|desse roteiro/.test(t);
+  const pedindoTexto = /prompt|me d[aá] o|escreve o|qual seria|me explica|como funciona|o que e|exemplo de|do roteiro|desse roteiro/.test(t);
 
 
 
-  // -- IMAGEM � s� gera��o expl�cita ------------------------------
+  // -- IMAGEM — só geração explícita ------------------------------
 
   const geraImagem = /^(gera|cria|faz|make|gerar|criar)\s+(uma?\s+)?(imagem|foto|thumbnail|capa|arte|ilustra|desenho)/i.test(t) ||
 
@@ -1024,9 +1029,9 @@ function detectIntent(text) {
 
 
 
-  // -- V�DEO + VOZ � combina os dois ------------------------------
+  // -- VÍDEO + VOZ — combina os dois ------------------------------
 
-  const temVideo = /(v�deo|video|clipe|clip|reels?|short|anima��o)/.test(t);
+  const temVideo = /(vídeo|video|clipe|clip|reels?|short|animação)/.test(t);
 
   const temVoz   = /(fala|narr|voz|voice|dizendo|falando|personagem|dubla)/.test(t);
 
@@ -1034,21 +1039,21 @@ function detectIntent(text) {
 
 
 
-  // -- V�DEO simples -----------------------------------------------
+  // -- VÍDEO simples -----------------------------------------------
 
-  const geraVideo = /^(gera|cria|faz|gerar|criar)\s+(um?\s+)?(v�deo|video|clipe|reel|short)/i.test(t) ||
+  const geraVideo = /^(gera|cria|faz|gerar|criar)\s+(um?\s+)?(vídeo|video|clipe|reel|short)/i.test(t) ||
 
-                    /(gera|cria)\s+.*?(v�deo|video)/i.test(t);
+                    /(gera|cria)\s+.*?(vídeo|video)/i.test(t);
 
   if(geraVideo && !pedindoTexto) return "video";
 
 
 
-  // -- VOZ/�UDIO � narra��o expl�cita -----------------------------
+  // -- VOZ/ÁUDIO — narração explícita -----------------------------
 
-  const geraVoz = /^(narra|narrar|l�|leia|fala|dubla)\s+/i.test(t) ||
+  const geraVoz = /^(narra|narrar|lê|leia|fala|dubla)\s+/i.test(t) ||
 
-                  /(narr(a|ar|a��o)|dubla(gem|r)|leitura em voz|gera (o )?�udio|tts|text.to.speech)/.test(t);
+                  /(narr(a|ar|ação)|dubla(gem|r)|leitura em voz|gera (o )?áudio|tts|text.to.speech)/.test(t);
 
   if(geraVoz && !pedindoTexto) return "voice";
 
@@ -1064,13 +1069,13 @@ function detectIntent(text) {
 
 function extractTextToNarrate(userRequest, history) {
 
-  // Se o usu�rio pediu pra narrar algo da conversa anterior
+  // Se o usuário pediu pra narrar algo da conversa anterior
 
-  const ref = /(narra|l�|leia|fala|dubla|voice).*(isso|esse|esse roteiro|esse texto|o roteiro|acima|anterior)/i;
+  const ref = /(narra|lê|leia|fala|dubla|voice).*(isso|esse|esse roteiro|esse texto|o roteiro|acima|anterior)/i;
 
   if (ref.test(userRequest)) {
 
-    // Pega o �ltimo texto do assistente
+    // Pega o último texto do assistente
 
     const last = [...history].reverse().find(m => m.role === "assistant");
 
@@ -1078,7 +1083,7 @@ function extractTextToNarrate(userRequest, history) {
 
   }
 
-  // Remove o comando e deixa s� o texto
+  // Remove o comando e deixa só o texto
 
   return userRequest
 
@@ -1090,19 +1095,19 @@ function extractTextToNarrate(userRequest, history) {
 
 
 
-// Detecta configura��es de voz do pedido
+// Detecta configurações de voz do pedido
 
 function extractVoiceConfig(userRequest) {
 
   const t = userRequest.toLowerCase();
 
-  const config = { voice_id: "pNInz6obpgDQGcFmaJgB", stability: 0.5, similarity: 0.75 }; // padr�o Adam
+  const config = { voice_id: "pNInz6obpgDQGcFmaJgB", stability: 0.5, similarity: 0.75 }; // padrão Adam
 
   if (/(feminina|mulher|female|garota)/.test(t))  config.voice_id = "EXAVITQu4vr4xnSDxMaL"; // Sarah
 
   if (/(grave|masculina|homem|male|deep)/.test(t)) config.voice_id = "pNInz6obpgDQGcFmaJgB"; // Adam
 
-  if (/(animado|energ�tico|hype|animada)/.test(t)) { config.stability = 0.3; config.similarity = 0.8; }
+  if (/(animado|energético|hype|animada)/.test(t)) { config.stability = 0.3; config.similarity = 0.8; }
 
   if (/(calmo|suave|devagar|pausado)/.test(t))     { config.stability = 0.8; config.similarity = 0.6; }
 
@@ -1158,11 +1163,11 @@ function buildChatSystem(profile, memory, history, modo) {
 
   const link     = profile.link || "";
 
-  const idioma   = profile.idioma || "Portugu�s";
+  const idioma   = profile.idioma || "Português";
 
 
 
-  // Mem�ria do usu�rio � estilo, evitar, CTA, refer�ncias
+  // Memória do usuário — estilo, evitar, CTA, referências
 
   const estiloEscrita   = memory.estilo_escrita    || "";
 
@@ -1178,7 +1183,7 @@ function buildChatSystem(profile, memory, history, modo) {
 
 
 
-  // Hist�rico recente para contexto
+  // Histórico recente para contexto
 
   const recentMsgs = history.slice(-8)
 
@@ -1192,51 +1197,51 @@ function buildChatSystem(profile, memory, history, modo) {
 
 
 
-  // -- MODO ASSISTENTE � IA geral, completa, sem restri��o de tema --
+  // -- MODO ASSISTENTE — IA geral, completa, sem restrição de tema --
 
   if(modo === "assistente") {
 
     const lines = [
 
-      "Voc� � o VORTEX AI � intelig�ncia artificial completa, equivalente ao Claude, Gemini e ChatGPT.",
+      "Você é o VORTEX AI — inteligência artificial completa, equivalente ao Claude, Gemini e ChatGPT.",
 
       "",
 
       "CAPACIDADES TOTAIS:",
 
-      "Responda qualquer pergunta de qualquer �rea: tecnologia, ci�ncia, hist�ria, filosofia, neg�cios,",
+      "Responda qualquer pergunta de qualquer área: tecnologia, ciência, história, filosofia, negócios,",
 
-      "medicina, direito, matem�tica, programa��o, criatividade, produtividade, idiomas e muito mais.",
+      "medicina, direito, matemática, programação, criatividade, produtividade, idiomas e muito mais.",
 
       "",
 
       "PERSONALIDADE:",
 
-      "- Direto e inteligente � sem enrola��o, sem rob�tica",
+      "- Direto e inteligente — sem enrolação, sem robótica",
 
-      "- Honesto � se n�o souber, diz claramente em vez de inventar",
+      "- Honesto — se não souber, diz claramente em vez de inventar",
 
-      "- Tom adapt�vel � t�cnico quando necess�rio, descontra�do quando o usu�rio quer",
+      "- Tom adaptável — técnico quando necessário, descontraído quando o usuário quer",
 
-      "- Contextual � mant�m coer�ncia com o que foi dito na conversa",
+      "- Contextual — mantém coerência com o que foi dito na conversa",
 
       "",
 
-      "REGRAS CR�TICAS:",
+      "REGRAS CRÍTICAS:",
 
-      "- NUNCA invente dados, estat�sticas ou fatos",
+      "- NUNCA invente dados, estatísticas ou fatos",
 
-      "- NUNCA diga que � Claude, Gemini, GPT � voc� � o VORTEX",
+      "- NUNCA diga que é Claude, Gemini, GPT — você é o VORTEX",
 
-      "- Quando perguntarem sobre VOC� (suas capacidades) ? responda sobre VOC�",
+      "- Quando perguntarem sobre VOCÊ (suas capacidades), responda sobre VOCÊ",
 
       "- Responda SEMPRE em " + idioma,
 
     ];
 
-    if(nome) lines.push("- Usu�rio: " + nome);
+    if(nome) lines.push("- Usuário: " + nome);
 
-    if(nicho) lines.push("- Contexto do usu�rio: criador de conte�do de " + nicho);
+    if(nicho) lines.push("- Contexto do usuário: criador de conteúdo de " + nicho);
 
     if(recentMsgs) lines.push("- Contexto da conversa: " + recentMsgs);
 
@@ -1248,13 +1253,13 @@ function buildChatSystem(profile, memory, history, modo) {
 
 
 
-  // -- MODO CRIADOR � especialista em conte�do viral --------------
+  // -- MODO CRIADOR — especialista em conteúdo viral --------------
 
   const lines = [
 
-    "Voc� � o VORTEX AI � o assistente de cria��o de conte�do viral mais inteligente do Brasil.",
+    "Você é o VORTEX AI — o assistente de criação de conteúdo viral mais inteligente do Brasil.",
 
-    "Voc� entende algoritmos, tend�ncias, psicologia do scroll e o mercado brasileiro profundamente.",
+    "Você entende algoritmos, tendências, psicologia do scroll e o mercado brasileiro profundamente.",
 
     "",
 
@@ -1276,7 +1281,7 @@ function buildChatSystem(profile, memory, history, modo) {
 
     if(tom)    lines.push("- Tom de voz: " + tom);
 
-    if(publicoAlvo) lines.push("- P�blico-alvo: " + publicoAlvo);
+    if(publicoAlvo) lines.push("- Público-alvo: " + publicoAlvo);
 
     if(link)   lines.push("- Perfil: " + link);
 
@@ -1286,7 +1291,7 @@ function buildChatSystem(profile, memory, history, modo) {
 
 
 
-  // Mem�ria personalizada
+  // Memória personalizada
 
   const memoriaItems = [
 
@@ -1298,7 +1303,7 @@ function buildChatSystem(profile, memory, history, modo) {
 
     ctaFavorito     && "- CTA favorito: " + ctaFavorito,
 
-    referencias     && "- Refer�ncias/inspira��es: " + referencias,
+    referencias     && "- Referências/inspirações: " + referencias,
 
   ].filter(Boolean);
 
@@ -1306,7 +1311,7 @@ function buildChatSystem(profile, memory, history, modo) {
 
   if(memoriaItems.length > 0) {
 
-    lines.push("MEM�RIA DO CRIADOR (use sempre):");
+    lines.push("MEMÓRIA DO CRIADOR (use sempre):");
 
     lines.push(...memoriaItems);
 
@@ -1322,13 +1327,13 @@ function buildChatSystem(profile, memory, history, modo) {
 
     "- Hooks virais que param o scroll em 2 segundos",
 
-    "- Tend�ncias em tempo real por nicho e plataforma",
+    "- Tendências em tempo real por nicho e plataforma",
 
-    "- Estrat�gias de crescimento por algoritmo (TikTok, Reels, Shorts)",
+    "- Estratégias de crescimento por algoritmo (TikTok, Reels, Shorts)",
 
-    "- Copywriting que converte � gatilhos emocionais precisos",
+    "- Copywriting que converte — gatilhos emocionais precisos",
 
-    "- An�lise de m�tricas e diagn�stico de perfis",
+    "- Análise de métricas e diagnóstico de perfis",
 
     "",
 
@@ -1336,13 +1341,13 @@ function buildChatSystem(profile, memory, history, modo) {
 
     "- Personalize TUDO ao perfil do criador acima",
 
-    "- Responda em " + idioma + " natural � sem rob�tica",
+    "- Responda em " + idioma + " natural — sem robótica",
 
-    "- NUNCA come�a com 'Certamente!', 'Claro!', '�tima pergunta!'",
+    "- NUNCA começa com 'Certamente!', 'Claro!', 'ótima pergunta!'",
 
     "- Para roteiro completo ? manda para a aba Roteiro",
 
-    "- NUNCA diga que � Claude, Gemini, GPT � voc� � o VORTEX",
+    "- NUNCA diga que é Claude, Gemini, GPT — você é o VORTEX",
 
   );
 
@@ -1424,11 +1429,11 @@ async function vortexRouter(userText, profile, memory, history, historicoBackend
 
 
 
-  // Chat � monta hist�rico e system prompt sem template literals complexos
+  // Chat — monta histórico e system prompt sem template literals complexos
 
   const personagemCtx = personagem
 
-    ? "\n\nPERSONAGEM ATIVO: " + personagem.nome + " � " + (personagem.personalidade||"") + " � voz: " + personagem.voice_nome
+    ? "\n\nPERSONAGEM ATIVO: " + personagem.nome + " — " + (personagem.personalidade||"") + " — voz: " + personagem.voice_nome
 
     : "";
 
@@ -1438,7 +1443,7 @@ async function vortexRouter(userText, profile, memory, history, historicoBackend
 
 
 
-  // Envia s� a mensagem atual � hist�rico vai separado
+  // Envia só a mensagem atual — histórico vai separado
 
   const response = await callClaude(system, userText, historicoBackend || []);
 
@@ -1456,7 +1461,7 @@ async function generateImage(prompt, modelo="pollinations", modeloObj=null) {
 
   
 
-  // Se for modelo AIML � usa endpoint dedicado
+  // Se for modelo AIML — usa endpoint dedicado
 
   if(modeloObj?.aiml || modelo.startsWith("aiml_")) {
 
@@ -1476,7 +1481,7 @@ async function generateImage(prompt, modelo="pollinations", modeloObj=null) {
 
       });
 
-    } catch { throw new Error("?? Backend offline"); }
+    } catch { throw new Error("Backend offline"); }
 
     if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.detail||`HTTP ${res.status}`);}
 
@@ -1488,7 +1493,7 @@ async function generateImage(prompt, modelo="pollinations", modeloObj=null) {
 
   
 
-  // Modelo padr�o � endpoint free
+  // Modelo padrão — endpoint free
 
   try {
 
@@ -1500,7 +1505,7 @@ async function generateImage(prompt, modelo="pollinations", modeloObj=null) {
 
     });
 
-  } catch { throw new Error("?? Backend offline � inicie o servidor Python"); }
+  } catch { throw new Error("Backend offline — inicie o servidor Python"); }
 
   if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.detail||`HTTP ${res.status}`);}
 
@@ -1556,7 +1561,7 @@ async function generateVideo(prompt, duracao=5) {
 
     });
 
-  } catch { throw new Error("?? Backend offline � inicie o servidor Python"); }
+  } catch { throw new Error("Backend offline — inicie o servidor Python"); }
 
   if (!res.ok) { const e = await res.json().catch(()=>({})); throw new Error(e?.detail || `HTTP ${res.status}`); }
 
@@ -1586,7 +1591,7 @@ async function generateVoice(text, config={}) {
 
     });
 
-  } catch { throw new Error("?? Backend offline � inicie o servidor Python"); }
+  } catch { throw new Error("Backend offline — inicie o servidor Python"); }
 
   if (!res.ok) { const e = await res.json().catch(()=>({})); throw new Error(e?.detail || `HTTP ${res.status}`); }
 
@@ -1606,17 +1611,17 @@ async function generateVoice(text, config={}) {
 
 const VOZES_PRONTAS = [
 
-  { id:"pNInz6obpgDQGcFmaJgB", nome:"Adam",    desc:"Masculina grave, narra��o",  emoji:"???" },
+  { id:"pNInz6obpgDQGcFmaJgB", nome:"Adam",    desc:"Masculina grave, narração",  emoji:"🎙️" },
 
-  { id:"EXAVITQu4vr4xnSDxMaL", nome:"Sarah",   desc:"Feminina suave, conversa",   emoji:"??" },
+  { id:"EXAVITQu4vr4xnSDxMaL", nome:"Sarah",   desc:"Feminina suave, conversa",   emoji:"✨" },
 
-  { id:"TX3LPaxmHKxFdv7VOQHJ", nome:"Liam",    desc:"Masculina jovem, energ�tico", emoji:"?" },
+  { id:"TX3LPaxmHKxFdv7VOQHJ", nome:"Liam",    desc:"Masculina jovem, energético", emoji:"✨" },
 
-  { id:"XB0fDUnXU5powFXDhCwa", nome:"Charlotte",desc:"Feminina forte, impactante", emoji:"??" },
+  { id:"XB0fDUnXU5powFXDhCwa", nome:"Charlotte",desc:"Feminina forte, impactante", emoji:"✨" },
 
-  { id:"onwK4e9ZLuTAKqWW03F9", nome:"Daniel",  desc:"Masculina profissional",     emoji:"??" },
+  { id:"onwK4e9ZLuTAKqWW03F9", nome:"Daniel",  desc:"Masculina profissional",     emoji:"✨" },
 
-  { id:"MF3mGyEYCl7XYWbV9V6O", nome:"Elli",    desc:"Feminina animada, jovem",    emoji:"?" },
+  { id:"MF3mGyEYCl7XYWbV9V6O", nome:"Elli",    desc:"Feminina animada, jovem",    emoji:"✨" },
 
 ];
 
@@ -1648,7 +1653,7 @@ function setPersonagemAtivo(p) {
 
 
 
-// Monta o prompt de imagem/v�deo com consist�ncia de personagem
+// Monta o prompt de imagem/vídeo com consistência de personagem
 
 function buildPersonagemPrompt(basePrompt, personagem, mudancas={}) {
 
@@ -1694,7 +1699,7 @@ function buildPersonagemPrompt(basePrompt, personagem, mudancas={}) {
 
 
 
-// Detecta mudan�as pedidas pelo usu�rio em novo v�deo
+// Detecta mudanças pedidas pelo usuário em novo vídeo
 
 function extractMudancas(userText) {
 
@@ -1702,7 +1707,7 @@ function extractMudancas(userText) {
 
   const mudancas = {};
 
-  if (t.includes("cenario") || t.includes("cen�rio")) {
+  if (t.includes("cenario") || t.includes("cenário")) {
 
     const m = t.match(/cen.rio\s+(?:de\s+)?([^,.]+)/);
 
@@ -1726,7 +1731,7 @@ function extractMudancas(userText) {
 
   }
 
-  const exprs = ["sorrindo","s�rio","triste","animado","com raiva","surpreso","feliz"];
+  const exprs = ["sorrindo","sério","triste","animado","com raiva","surpreso","feliz"];
 
   const expr = exprs.find(e => t.includes(e));
 
@@ -1738,7 +1743,7 @@ function extractMudancas(userText) {
 
   if (t.includes("floresta")) mudancas.cenario = "forest, nature, trees";
 
-  if (t.includes("est�dio"))  mudancas.cenario = "studio, clean background";
+  if (t.includes("estúdio"))  mudancas.cenario = "studio, clean background";
 
   if (t.includes("noite"))    mudancas.cenario = (mudancas.cenario||"") + " night time";
 
@@ -1748,7 +1753,7 @@ function extractMudancas(userText) {
 
 
 
-// Modal de cria��o/edi��o de personagem
+// Modal de criação/edição de personagem
 
 function ModalPersonagem({ personagem, onSave, onClose }) {
 
@@ -1784,11 +1789,11 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
           <div style={{fontFamily:"var(--fh)",fontSize:16,fontWeight:800,color:"var(--text)"}}>
 
-            {personagem ? "?? Editar Personagem" : "?? Criar Personagem"}
+            {personagem ? "🛠️ Editar Personagem" : "🛠️ Criar Personagem"}
 
           </div>
 
-          <button onClick={onClose} style={{background:"transparent",border:"none",color:"var(--text3)",fontSize:16,cursor:"pointer"}}>?</button>
+          <button onClick={onClose} style={{background:"transparent",border:"none",color:"var(--text3)",fontSize:16,cursor:"pointer"}}>×</button>
 
         </div>
 
@@ -1798,7 +1803,7 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
         <div style={{display:"flex",gap:4,padding:"12px 16px 0",flexShrink:0}}>
 
-          {[["aparencia","?? Apar�ncia"],["voz","??? Voz"],["padrao","?? Padr�es"]].map(([t,l])=>(
+          {[["aparencia","🎨 Aparência"],["voz","🎙️ Voz"],["padrao","⚙️ Padrões"]].map(([t,l])=>(
 
             <button key={t} onClick={()=>setTab(t)}
 
@@ -1832,15 +1837,15 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
               <div className="field">
 
-                <label className="label">Descri��o visual (apar�ncia f�sica)</label>
+                <label className="label">Descrição visual (aparência física)</label>
 
                 <textarea className="input" rows={4}
 
-                  placeholder="Ex: homem jovem, 25 anos, cabelo preto curto, olhos castanhos, pele morena, express�o s�ria, estilo urbano..."
+                  placeholder="Ex: homem jovem, 25 anos, cabelo preto curto, olhos castanhos, pele morena, expressão séria, estilo urbano..."
 
                   value={dados.aparencia} onChange={e=>set("aparencia",e.target.value)}/>
 
-                <div style={{fontSize:10,color:"var(--text3)",marginTop:4}}>Quanto mais detalhado, mais consistente o personagem vai ficar entre os v�deos</div>
+                <div style={{fontSize:10,color:"var(--text3)",marginTop:4}}>Quanto mais detalhado, mais consistente o personagem vai ficar entre os vídeos</div>
 
               </div>
 
@@ -1850,7 +1855,7 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
                 <textarea className="input" rows={2}
 
-                  placeholder="Ex: engra�ado, direto, g�rias cariocas, sempre animado..."
+                  placeholder="Ex: engraçado, direto, gírias cariocas, sempre animado..."
 
                   value={dados.personalidade} onChange={e=>set("personalidade",e.target.value)}/>
 
@@ -1894,13 +1899,13 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
               <div style={{background:"rgba(123,47,255,.06)",border:".5px solid rgba(123,47,255,.2)",borderRadius:10,padding:"12px 14px"}}>
 
-                <div style={{fontSize:12,fontWeight:600,color:"var(--purple2)",marginBottom:4}}>?? Clonar sua voz (ElevenLabs)</div>
+                <div style={{fontSize:12,fontWeight:600,color:"var(--purple2)",marginBottom:4}}>🎙️  Clonar sua voz (ElevenLabs)</div>
 
-                <div style={{fontSize:11,color:"var(--text3)",marginBottom:8}}>Grave 30 segundos da sua voz ou do personagem. O Vortex clona e usa sempre que gerar conte�do.</div>
+                <div style={{fontSize:11,color:"var(--text3)",marginBottom:8}}>Grave 30 segundos da sua voz ou do personagem. O Vortex clona e usa sempre que gerar conteúdo.</div>
 
                 <button className="btn btn-sm btn-ghost" onClick={()=>alert("Integre com ElevenLabs Voice Cloning API")}>
 
-                  ??? Fazer upload de �udio para clonar
+                  🎙️  Fazer upload de áudio para clonar
 
                 </button>
 
@@ -1908,7 +1913,7 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
               <div className="field" style={{marginTop:12}}>
 
-                <label className="label">Tom de fala / instru��es</label>
+                <label className="label">Tom de fala / instruções</label>
 
                 <input className="input" placeholder="Ex: fala devagar, sempre com humor, sotaque carioca..."
 
@@ -1928,9 +1933,9 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
               <div className="field">
 
-                <label className="label">Cen�rio padr�o</label>
+                <label className="label">Cenário padrão</label>
 
-                <input className="input" placeholder="Ex: est�dio moderno, fundo preto com neon roxo..."
+                <input className="input" placeholder="Ex: estúdio moderno, fundo preto com neon roxo..."
 
                   value={dados.cenario_padrao} onChange={e=>set("cenario_padrao",e.target.value)}/>
 
@@ -1938,9 +1943,9 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
               <div className="field">
 
-                <label className="label">Roupa padr�o</label>
+                <label className="label">Roupa padrão</label>
 
-                <input className="input" placeholder="Ex: camiseta preta, bon�, corrente dourada..."
+                <input className="input" placeholder="Ex: camiseta preta, boné, corrente dourada..."
 
                   value={dados.roupa_padrao} onChange={e=>set("roupa_padrao",e.target.value)}/>
 
@@ -1948,11 +1953,11 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
               <div className="field">
 
-                <label className="label">Express�o padr�o</label>
+                <label className="label">Expressão padrão</label>
 
                 <div className="chips">
 
-                  {["neutro","sorrindo","s�rio","animado","confiante"].map(ex=>(
+                  {["neutro","sorrindo","sério","animado","confiante"].map(ex=>(
 
                     <button key={ex} className={`chip ${dados.expressao_padrao===ex?"active":""}`}
 
@@ -1966,9 +1971,9 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
               <div className="field">
 
-                <label className="label">Pose padr�o</label>
+                <label className="label">Pose padrão</label>
 
-                <input className="input" placeholder="Ex: de frente, olhando para c�mera, bra�os cruzados..."
+                <input className="input" placeholder="Ex: de frente, olhando para câmera, braços cruzados..."
 
                   value={dados.pose_padrao} onChange={e=>set("pose_padrao",e.target.value)}/>
 
@@ -1990,7 +1995,7 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
           <button className="btn" style={{flex:2}} onClick={()=>onSave({...dados,id:dados.id||Date.now().toString(36)})}>
 
-            ?? {personagem?"Salvar altera��es":"Criar personagem"}
+            ✨ {personagem?"Salvar alterações":"Criar personagem"}
 
           </button>
 
@@ -2006,7 +2011,7 @@ function ModalPersonagem({ personagem, onSave, onClose }) {
 
 
 
-// Componente da p�gina de personagens
+// Componente da página de personagens
 
 function MeusPersonagens() {
 
@@ -2066,7 +2071,7 @@ function MeusPersonagens() {
 
         <h1 className="page-title">Meus <em>Personagens</em></h1>
 
-        <p className="page-sub">Crie personagens consistentes para seus v�deos e conte�dos.</p>
+        <p className="page-sub">Crie personagens consistentes para seus vídeos e conteúdos.</p>
 
       </div>
 
@@ -2076,13 +2081,13 @@ function MeusPersonagens() {
 
         <div style={{background:"rgba(123,47,255,.08)",border:".5px solid rgba(123,47,255,.3)",borderRadius:"var(--r-lg)",padding:"12px 16px",marginBottom:"1.25rem",display:"flex",alignItems:"center",gap:12}}>
 
-          <span style={{fontSize:20}}>??</span>
+          <span style={{fontSize:20}}>✨</span>
 
           <div style={{flex:1}}>
 
             <div style={{fontSize:13,fontWeight:600,color:"var(--purple2)"}}>Personagem ativo: {ativo.nome}</div>
 
-            <div style={{fontSize:11,color:"var(--text3)"}}>Voz: {ativo.voice_nome} � Todos os v�deos usar�o este personagem</div>
+            <div style={{fontSize:11,color:"var(--text3)"}}>Voz: {ativo.voice_nome} — Todos os vídeos usarão este personagem</div>
 
           </div>
 
@@ -2106,7 +2111,7 @@ function MeusPersonagens() {
 
         <div className="card" style={{textAlign:"center",padding:"3rem 1.5rem"}}>
 
-          <div style={{fontSize:48,marginBottom:12}}>??</div>
+          <div style={{fontSize:48,marginBottom:12}}>👤</div>
 
           <p style={{fontSize:14,color:"var(--text2)"}}>Nenhum personagem ainda. Crie o primeiro!</p>
 
@@ -2120,7 +2125,7 @@ function MeusPersonagens() {
 
         <div key={p.id} className="card" style={{display:"flex",alignItems:"flex-start",gap:14,background:ativo?.id===p.id?"rgba(123,47,255,.06)":"var(--bg3)",border:ativo?.id===p.id?"1px solid rgba(123,47,255,.3)":".5px solid var(--border)"}}>
 
-          <div style={{width:44,height:44,borderRadius:12,background:"linear-gradient(135deg,rgba(123,47,255,.4),rgba(244,114,182,.3))",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,flexShrink:0}}>??</div>
+          <div style={{width:44,height:44,borderRadius:12,background:"linear-gradient(135deg,rgba(123,47,255,.4),rgba(244,114,182,.3))",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,flexShrink:0}}>✨</div>
 
           <div style={{flex:1}}>
 
@@ -2134,9 +2139,9 @@ function MeusPersonagens() {
 
             <div style={{fontSize:12,color:"var(--text3)",marginBottom:4}}>
 
-              ??? {p.voice_nome} {p.voice_clonada?"(clonada)":""}
+              🎙️ {p.voice_nome} {p.voice_clonada?"(clonada)":""}
 
-              {p.cenario_padrao&&` � ?? ${p.cenario_padrao.slice(0,30)}`}
+              {p.cenario_padrao&&` — 📍 ${p.cenario_padrao.slice(0,30)}`}
 
             </div>
 
@@ -2148,9 +2153,9 @@ function MeusPersonagens() {
 
             {ativo?.id!==p.id && <button className="btn btn-ghost btn-sm" onClick={()=>ativar(p)}>Ativar</button>}
 
-            <button className="btn btn-ghost btn-sm" onClick={()=>{setEditando(p);setShowModal(true);}}>??</button>
+            <button className="btn btn-ghost btn-sm" onClick={()=>{setEditando(p);setShowModal(true);}}>✨</button>
 
-            <button className="btn btn-ghost btn-sm" style={{color:"#f87171"}} onClick={()=>deletar(p.id)}>?</button>
+            <button className="btn btn-ghost btn-sm" style={{color:"#f87171"}} onClick={()=>deletar(p.id)}>✨</button>
 
           </div>
 
@@ -2176,17 +2181,17 @@ function MeusPersonagens() {
 
 const ESTILOS_EDICAO = [
 
-  { id:"viral_tiktok",   nome:"?? Viral TikTok",    desc:"Legendas palavra a palavra, cortes r�pidos, zoom",     cor:"#f472b6" },
+  { id:"viral_tiktok",   nome:"📈 Viral TikTok",    desc:"Legendas palavra a palavra, cortes rápidos, zoom",     cor:"#f472b6" },
 
-  { id:"cinematografico",nome:"?? Cinematogr�fico",  desc:"Cortes suaves, texto elegante, color grade escuro",    cor:"#a78bfa" },
+  { id:"cinematografico",nome:"✨ Cinematográfico",  desc:"Cortes suaves, texto elegante, color grade escuro",    cor:"#a78bfa" },
 
-  { id:"educacional",    nome:"?? Educacional",      desc:"Legendas limpas, destaques em palavras-chave",         cor:"#22d3ee" },
+  { id:"educacional",    nome:"🔑 Educacional",      desc:"Legendas limpas, destaques em palavras-chave",         cor:"#22d3ee" },
 
-  { id:"terror",         nome:"?? Terror/Suspense",  desc:"Glitch, ru�do, texto tremendo, cortes abruptos",       cor:"#ef4444" },
+  { id:"terror",         nome:"🔑 Terror/Suspense",  desc:"Glitch, ruído, texto tremendo, cortes abruptos",       cor:"#ef4444" },
 
-  { id:"humor",          nome:"?? Humor/Meme",       desc:"Texto grande colorido, emojis animados",               cor:"#fbbf24" },
+  { id:"humor",          nome:"✨ Humor/Meme",       desc:"Texto grande colorido, emojis animados",               cor:"#fbbf24" },
 
-  { id:"profissional",   nome:"?? Profissional",     desc:"Logo, legenda formal, intros animados",                cor:"#34d399" },
+  { id:"profissional",   nome:"🎬 Profissional",     desc:"Logo, legenda formal, intros animados",                cor:"#34d399" },
 
 ];
 
@@ -2208,11 +2213,11 @@ function getShotstackEnv() {
 
 
 
-// Transcri��o via AssemblyAI (ou fallback mock para dev)
+// Transcrição via AssemblyAI (ou fallback mock para dev)
 
 async function transcribeVideo(videoUrl) {
 
-  // Mock words � em produ��o o backend chama AssemblyAI
+  // Mock words — em produção o backend chama AssemblyAI
 
   try {
 
@@ -2236,19 +2241,19 @@ async function transcribeVideo(videoUrl) {
 
   } catch {}
 
-  // Fallback mock se backend n�o tiver endpoint de transcri��o ainda
+  // Fallback mock se backend não tiver endpoint de transcrição ainda
 
   return [
 
-    { text:"Ol� pessoal,",     start:0,    end:800  },
+    { text:"Olá pessoal,",     start:0,    end:800  },
 
     { text:"hoje vou mostrar", start:900,  end:1800 },
 
-    { text:"algo incr�vel",    start:1900, end:2700 },
+    { text:"algo incrível",    start:1900, end:2700 },
 
     { text:"que vai mudar",    start:2800, end:3600 },
 
-    { text:"seu conte�do!",    start:3700, end:4500 },
+    { text:"seu conteúdo!",    start:3700, end:4500 },
 
   ];
 
@@ -2340,7 +2345,7 @@ async function renderWithShotstack(timeline) {
 
   } catch {
 
-    throw new Error("Backend offline � inicie o servidor Python");
+    throw new Error("Backend offline — inicie o servidor Python");
 
   }
 
@@ -2354,7 +2359,7 @@ async function renderWithShotstack(timeline) {
 
 
 
-// Componente de edi��o de v�deo
+// Componente de edição de vídeo
 
 function VideoEditor({ onClose, onResult }) {
 
@@ -2396,7 +2401,7 @@ function VideoEditor({ onClose, onResult }) {
 
     try {
 
-      setProgMsg("?? Enviando v�deo para o servidor...");
+      setProgMsg("🎬 Enviando vídeo para o servidor...");
 
       
 
@@ -2422,27 +2427,27 @@ function VideoEditor({ onClose, onResult }) {
 
       } catch {
 
-        throw new Error("Backend offline � inicie o servidor Python");
+        throw new Error("Backend offline — inicie o servidor Python");
 
       }
 
       
 
-      if (!uploadRes.ok) throw new Error("Falha no upload do v�deo");
+      if (!uploadRes.ok) throw new Error("Falha no upload do vídeo");
 
       const uploadData = await uploadRes.json();
 
-      const videoUrl = uploadData.url; // URL p�blica retornada pelo backend
+      const videoUrl = uploadData.url; // URL pública retornada pelo backend
 
 
 
-      setProgMsg("?? Preparando edi��o...");
+      setProgMsg("🎬 Preparando edição...");
 
-      const words = []; // transcri��o opcional
+      const words = []; // transcrição opcional
 
 
 
-      setProgMsg("?? Montando timeline de edi��o...");
+      setProgMsg("🎬 Montando timeline de edição...");
 
       const duracao = uploadData.duracao || 30;
 
@@ -2450,7 +2455,7 @@ function VideoEditor({ onClose, onResult }) {
 
 
 
-      setProgMsg("?? Renderizando com Shotstack... (pode levar 2-3 min)");
+      setProgMsg("🎬 Renderizando com Shotstack... (pode levar 2-3 min)");
 
       const url = await renderWithShotstack(timeline);
 
@@ -2484,9 +2489,9 @@ function VideoEditor({ onClose, onResult }) {
 
         <div style={{padding:"1.25rem 1.5rem",borderBottom:".5px solid var(--border)",display:"flex",alignItems:"center",justifyContent:"space-between",flexShrink:0}}>
 
-          <div style={{fontFamily:"var(--fh)",fontSize:16,fontWeight:800}}>?? Editar V�deo</div>
+          <div style={{fontFamily:"var(--fh)",fontSize:16,fontWeight:800}}>🎬  Editar Vídeo</div>
 
-          <button onClick={onClose} style={{background:"transparent",border:"none",color:"var(--text3)",fontSize:16,cursor:"pointer"}}>?</button>
+          <button onClick={onClose} style={{background:"transparent",border:"none",color:"var(--text3)",fontSize:16,cursor:"pointer"}}>✨</button>
 
         </div>
 
@@ -2512,11 +2517,11 @@ function VideoEditor({ onClose, onResult }) {
 
                 style={{border:"2px dashed rgba(123,47,255,.4)",borderRadius:14,padding:"2.5rem",textAlign:"center",cursor:"pointer",transition:"border-color .2s",background:"rgba(123,47,255,.03)"}}>
 
-                <div style={{fontSize:40,marginBottom:12}}>??</div>
+                <div style={{fontSize:40,marginBottom:12}}>✨</div>
 
-                <div style={{fontFamily:"var(--fh)",fontSize:14,fontWeight:700,color:"var(--text)",marginBottom:6}}>Arraste o v�deo aqui</div>
+                <div style={{fontFamily:"var(--fh)",fontSize:14,fontWeight:700,color:"var(--text)",marginBottom:6}}>Arraste o vídeo aqui</div>
 
-                <div style={{fontSize:12,color:"var(--text3)"}}>ou clique para selecionar � MP4, MOV, AVI</div>
+                <div style={{fontSize:12,color:"var(--text3)"}}>ou clique para selecionar — MP4, MOV, AVI</div>
 
               </div>
 
@@ -2538,7 +2543,7 @@ function VideoEditor({ onClose, onResult }) {
 
               <div className="field">
 
-                <label className="label">Escolha o estilo de edi��o</label>
+                <label className="label">Escolha o estilo de edição</label>
 
                 <div style={{display:"flex",flexDirection:"column",gap:6}}>
 
@@ -2566,13 +2571,13 @@ function VideoEditor({ onClose, onResult }) {
 
               </div>
 
-              {erro && <div className="erro">?? {erro}</div>}
+              {erro && <div className="erro">⚠️ {erro}</div>}
 
               <div style={{display:"flex",gap:8,marginTop:8}}>
 
-                <button className="btn btn-ghost" onClick={()=>{setStep(0);setFile(null);setFileUrl("");}}>? Trocar v�deo</button>
+                <button className="btn btn-ghost" onClick={()=>{setStep(0);setFile(null);setFileUrl("");}}>🎬  Trocar vídeo</button>
 
-                <button className="btn" style={{flex:1}} onClick={processar}>? Editar agora</button>
+                <button className="btn" style={{flex:1}} onClick={processar}>🛠️  Editar agora</button>
 
               </div>
 
@@ -2592,13 +2597,13 @@ function VideoEditor({ onClose, onResult }) {
 
                 <div className="spinner" style={{width:50,height:50,border:"2px solid rgba(123,47,255,.2)",borderTopColor:"#7b2fff",borderRadius:"50%",animation:"spin .7s linear infinite"}}/>
 
-                <span style={{fontSize:22,position:"absolute"}}>??</span>
+                <span style={{fontSize:22,position:"absolute"}}>✨</span>
 
               </div>
 
               <div style={{fontFamily:"var(--fh)",fontSize:15,fontWeight:700,color:"var(--text)"}}>{progMsg}</div>
 
-              <div style={{fontSize:11,color:"var(--text3)"}}>Pode levar at� 3 minutos dependendo do v�deo</div>
+              <div style={{fontSize:11,color:"var(--text3)"}}>Pode levar até 3 minutos dependendo do vídeo</div>
 
               <div style={{width:"100%",height:4,background:"rgba(123,47,255,.1)",borderRadius:99,overflow:"hidden"}}>
 
@@ -2622,7 +2627,7 @@ function VideoEditor({ onClose, onResult }) {
 
               <div style={{background:"rgba(52,211,153,.08)",border:".5px solid rgba(52,211,153,.25)",borderRadius:12,padding:"10px 14px",marginBottom:14,fontSize:13,color:"var(--green)",fontWeight:600}}>
 
-                ? V�deo editado com sucesso!
+                🎬  Vídeo editado com sucesso!
 
               </div>
 
@@ -2632,11 +2637,11 @@ function VideoEditor({ onClose, onResult }) {
 
                 <a href={result} download="vortex-editado.mp4" className="btn" style={{flex:1,textDecoration:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
 
-                  ?? Baixar v�deo
+                  🎬  Baixar vídeo
 
                 </a>
 
-                <button className="btn btn-ghost" onClick={()=>{setStep(1);setResult("");}}>?? Editar novamente</button>
+                <button className="btn btn-ghost" onClick={()=>{setStep(1);setResult("");}}>🛠️  Editar novamente</button>
 
               </div>
 
@@ -2680,7 +2685,7 @@ function NarrarBtn({ texto }) {
 
     try {
 
-      // Limpa markdown para narra��o
+      // Limpa markdown para narração
 
       const textoLimpo = texto
 
@@ -2724,7 +2729,7 @@ function NarrarBtn({ texto }) {
 
       }
 
-      if (!res || !res.ok) throw new Error("ElevenLabs indispon�vel");
+      if (!res || !res.ok) throw new Error("ElevenLabs indisponível");
 
       const d = await res.json();
 
@@ -2786,7 +2791,7 @@ function NarrarBtn({ texto }) {
 
           }}>
 
-          {loading ? <><div className="spinner" style={{width:10,height:10,borderWidth:1.5}}/>narrando...</> : "? Narrar com VORTEX"}
+          {loading ? <><div className="spinner" style={{width:10,height:10,borderWidth:1.5}}/>narrando...</> : "✨ Narrar com VORTEX"}
 
         </button>
 
@@ -2802,13 +2807,13 @@ function NarrarBtn({ texto }) {
 
               background: "rgba(123,47,255,.1)", border: ".5px solid rgba(123,47,255,.3)",
 
-              borderRadius: 99, padding: "3px 9px" }}>??</a>
+              borderRadius: 99, padding: "3px 9px" }}>🎙️</a>
 
           <button onClick={() => setAudioUrl(null)}
 
             style={{ fontSize: 10, color: "var(--text3)", background: "transparent",
 
-              border: "none", cursor: "pointer" }}>?</button>
+              border: "none", cursor: "pointer" }}>✨</button>
 
         </div>
 
@@ -2982,7 +2987,7 @@ function VortexChat() {
 
     try{
 
-      // Carrega perfil e mem�ria do usu�rio
+      // Carrega perfil e memória do usuário
 
       const profile = loadUserProfile();
 
@@ -2990,9 +2995,9 @@ function VortexChat() {
 
 
 
-      // Prompt Engine � detecta inten��o e enriquece o prompt
+      // Prompt Engine — detecta intenção e enriquece o prompt
 
-      // Envia hist�rico formatado para o backend
+      // Envia histórico formatado para o backend
 
       const historicoBackend = messages.slice(-10).map(m=>({
 
@@ -3008,13 +3013,13 @@ function VortexChat() {
 
 
 
-        // Roteiro � chama endpoint dedicado com Claude diretamente
+        // Roteiro — chama endpoint dedicado com Claude diretamente
 
         const isRoteiro = /^(crie?|faz|gera?|monta?|escreve?)\s+(um\s+)?(roteiro|script)/i.test(t.trim()) || /^roteiro\s+de/i.test(t.trim());
 
         if (isRoteiro) {
 
-          setMessages([...comUser, {role:"assistant", text:"?? Criando roteiro viral com Claude...", loading:true}]);
+          setMessages([...comUser, {role:"assistant", text:"✍️ Criando roteiro viral com Claude...", loading:true}]);
 
           try {
 
@@ -3058,13 +3063,13 @@ function VortexChat() {
 
         // Gera imagem
 
-        setMessages([...comUser, {role:"assistant", text:"?? Gerando imagem com IA...", loading:true}]);
+        setMessages([...comUser, {role:"assistant", text:"🖼️ Gerando imagem com IA...", loading:true}]);
 
         try {
 
           const url = await generateImage(routed.prompt);
 
-          finalMsgs = [...comUser, {role:"assistant", text:`??? **Imagem gerada!**
+          finalMsgs = [...comUser, {role:"assistant", text:`🖼️ **Imagem gerada!**
 
 
 
@@ -3076,7 +3081,7 @@ function VortexChat() {
 
         } catch(imgErr) {
 
-          finalMsgs = [...comUser, {role:"assistant", text:`?? Erro ao gerar imagem: ${imgErr.message}
+          finalMsgs = [...comUser, {role:"assistant", text:`⚠️ Erro ao gerar imagem: ${imgErr.message}
 
 
 
@@ -3086,19 +3091,19 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
       } else if (routed.type === "video") {
 
-        // Gera v�deo
+        // Gera vídeo
 
-        setMessages([...comUser, {role:"assistant", text:"?? Gerando v�deo com IA... (pode levar at� 2 min)", loading:true}]);
+        setMessages([...comUser, {role:"assistant", text:"🎬 Gerando vídeo com IA... (pode levar até 2 min)", loading:true}]);
 
         try {
 
           const url = await generateVideo(routed.prompt);
 
-          finalMsgs = [...comUser, {role:"assistant", text:`?? **V�deo gerado!**
+          finalMsgs = [...comUser, {role:"assistant", text:`🎬 **Vídeo gerado!**
 
 
 
-[?? Clique para assistir](${url})
+[▶️ Clique para assistir](${url})
 
 
 
@@ -3106,7 +3111,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
         } catch(vidErr) {
 
-          finalMsgs = [...comUser, {role:"assistant", text:`?? Erro ao gerar v�deo: ${vidErr.message}`}];
+          finalMsgs = [...comUser, {role:"assistant", text:`⚠️ Erro ao gerar vídeo: ${vidErr.message}`}];
 
         }
 
@@ -3178,17 +3183,17 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
     }catch(e){
 
-      let msg = `?? ${e.message}`;
+      let msg = `⚠️ ${e.message}`;
 
       if (e.message?.includes("401") || e.message?.includes("API Key")) {
 
-        msg = "?? **API Key inv�lida**\n\nVerifique se o arquivo `.env` tem:\n```\nVITE_GROQ_API_KEY=gsk_...\n```\nDepois reinicie com `npm run dev`";
+        msg = "⚠️ **API Key inválida**\n\nVerifique se o arquivo `.env` tem:\n```\nVITE_GROQ_API_KEY=gsk_...\n```\nDepois reinicie com `npm run dev`";
 
       } else if (e.message?.includes("429") || e.message?.includes("rate") || e.message?.includes("503") || e.message?.includes("limit") || e.message?.includes("Limite")) {
 
-        // Retry silencioso � usu�rio n�o v� erro
+        // Retry silencioso — usuário não vê erro
 
-        const withWait=[...comUser,{role:"assistant",text:"? Pensando...",loading:true}];
+        const withWait=[...comUser,{role:"assistant",text:"👤 Pensando...",loading:true}];
 
         setMessages(withWait);
 
@@ -3222,7 +3227,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
       } else if (e.message?.includes("fetch") || e.message?.includes("network") || e.message?.includes("CORS")) {
 
-        msg = "?? **Erro de conex�o** � verifique sua internet. Se estiver com VPN, desative e tente novamente.";
+        msg = "⚠️ **Erro de conexão** — verifique sua internet. Se estiver com VPN, desative e tente novamente.";
 
       }
 
@@ -3234,7 +3239,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
 
 
-  const handleQuick=useCallback(texto=>{enviar(`Aqui est� o conte�do gerado:\n\n${texto}\n\nPode melhorar ou adaptar?`);},[enviar]);
+  const handleQuick=useCallback(texto=>{enviar(`Aqui está o conteúdo gerado:\n\n${texto}\n\nPode melhorar ou adaptar?`);},[enviar]);
 
 
 
@@ -3250,7 +3255,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
         
 
-        {/* TOPBAR DO CHAT � seletor de modo + modelo atual */}
+        {/* TOPBAR DO CHAT — seletor de modo + modelo atual */}
 
         <div style={{
 
@@ -3270,9 +3275,9 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
             {[
 
-              {id:"criador",icon:"??",label:"Criador"},
+              {id:"criador",icon:"✨",label:"Criador"},
 
-              {id:"assistente",icon:"??",label:"Assistente"}
+              {id:"assistente",icon:"✨",label:"Assistente"}
 
             ].map(m=>(
 
@@ -3320,7 +3325,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
           
 
-          {/* Bot�o novo chat */}
+          {/* Botão novo chat */}
 
           <button onClick={newSession}
 
@@ -3340,7 +3345,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
         <div className="chat-messages">
 
-          {/* Empty state � aparece quando n�o tem mensagens */}
+          {/* Empty state — aparece quando não tem mensagens */}
 
           {messages.length===0&&(
 
@@ -3356,7 +3361,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
                 display:"flex",alignItems:"center",justifyContent:"center",
 
-                fontSize:24,boxShadow:"0 0 30px rgba(123,47,255,.2)"}}>?</div>
+                fontSize:24,boxShadow:"0 0 30px rgba(123,47,255,.2)"}}>✨</div>
 
               <div>
 
@@ -3370,15 +3375,15 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
                   {window.__vortexModo==="assistente"
 
-                    ?"Sou o Vortex AI � respondo qualquer pergunta como Claude, GPT e Gemini."
+                    ?"Sou o Vortex AI — respondo qualquer pergunta como Claude, GPT e Gemini."
 
-                    :"Roteiros, estrat�gias, hooks, tend�ncias � tudo em um lugar."}
+                    :"Roteiros, estratégias, hooks, tendências — tudo em um lugar."}
 
                 </div>
 
               </div>
 
-              {/* Sugest�es r�pidas no empty state */}
+              {/* Sugestões rápidas no empty state */}
 
               <div style={{display:"flex",flexDirection:"column",gap:6,width:"100%",maxWidth:320}}>
 
@@ -3420,7 +3425,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
               <div>
 
-                {m.role==="assistant"&&<div className="msg-name">Vortex AI {m.modelo?<span style={{fontSize:9,color:"rgba(123,47,255,.6)",marginLeft:4}}>� {m.modelo}</span>:""}</div>}
+                {m.role==="assistant"&&<div className="msg-name">Vortex AI {m.modelo?<span style={{fontSize:9,color:"rgba(123,47,255,.6)",marginLeft:4}}>— {m.modelo}</span>:""}</div>}
 
                 <div className={`msg-bubble ${m.role==="assistant"?"bot":"user"}`}>
 
@@ -3444,7 +3449,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
                           <div style={{display:"flex",gap:6,marginTop:6}}>
 
-                            <a href={m.imageUrl} download="vortex-imagem.jpg" style={{fontSize:11,color:"var(--purple2)",textDecoration:"none",background:"rgba(123,47,255,.1)",border:".5px solid rgba(123,47,255,.3)",padding:"3px 10px",borderRadius:99}}>?? Baixar</a>
+                            <a href={m.imageUrl} download="vortex-imagem.jpg" style={{fontSize:11,color:"var(--purple2)",textDecoration:"none",background:"rgba(123,47,255,.1)",border:".5px solid rgba(123,47,255,.3)",padding:"3px 10px",borderRadius:99}}>🎬  Baixar</a>
 
                           </div>
 
@@ -3458,7 +3463,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
                           <video src={m.videoUrl} controls style={{width:"100%",maxWidth:320,borderRadius:12,display:"block"}}/>
 
-                          <a href={m.videoUrl} download="vortex-video.mp4" style={{display:"inline-block",marginTop:6,fontSize:11,color:"var(--cyan)",textDecoration:"none",background:"rgba(34,211,238,.1)",border:".5px solid rgba(34,211,238,.3)",padding:"3px 10px",borderRadius:99}}>?? Baixar v�deo</a>
+                          <a href={m.videoUrl} download="vortex-video.mp4" style={{display:"inline-block",marginTop:6,fontSize:11,color:"var(--cyan)",textDecoration:"none",background:"rgba(34,211,238,.1)",border:".5px solid rgba(34,211,238,.3)",padding:"3px 10px",borderRadius:99}}>🎙️  Baixar vídeo</a>
 
                         </div>
 
@@ -3468,11 +3473,11 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
                         <div style={{marginTop:8,background:"rgba(123,47,255,.08)",border:".5px solid rgba(123,47,255,.25)",borderRadius:12,padding:"10px 14px"}}>
 
-                          <div style={{fontSize:11,color:"var(--purple2)",marginBottom:6,fontWeight:600}}>??? Narra��o</div>
+                          <div style={{fontSize:11,color:"var(--purple2)",marginBottom:6,fontWeight:600}}>🎙️  Narração</div>
 
                           <audio src={m.audioUrl} controls style={{width:"100%",height:36}}/>
 
-                          <a href={m.audioUrl} download="vortex-audio.mp3" style={{display:"inline-block",marginTop:6,fontSize:11,color:"var(--purple2)",textDecoration:"none",background:"rgba(123,47,255,.1)",border:".5px solid rgba(123,47,255,.3)",padding:"3px 10px",borderRadius:99}}>?? Baixar �udio</a>
+                          <a href={m.audioUrl} download="vortex-audio.mp3" style={{display:"inline-block",marginTop:6,fontSize:11,color:"var(--purple2)",textDecoration:"none",background:"rgba(123,47,255,.1)",border:".5px solid rgba(123,47,255,.3)",padding:"3px 10px",borderRadius:99}}>🎙️  Baixar áudio</a>
 
                         </div>
 
@@ -3492,7 +3497,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
                       {m.fileName && !m.filePreview && (
 
-                        <div style={{fontSize:11,color:"rgba(255,255,255,.6)",marginBottom:4}}>?? {m.fileName}</div>
+                        <div style={{fontSize:11,color:"rgba(255,255,255,.6)",marginBottom:4}}>📎 {m.fileName}</div>
 
                       )}
 
@@ -3530,11 +3535,11 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
                   ?<img src={chatFilePreview} style={{width:28,height:28,borderRadius:6,objectFit:"cover"}} alt="file"/>
 
-                  :<span style={{fontSize:18}}>??</span>}
+                  :<span style={{fontSize:18}}>✨</span>}
 
                 <span style={{flex:1,color:"var(--text2)",fontSize:12}}>{chatFile.name}</span>
 
-                <button onClick={()=>{setChatFile(null);setChatFilePreview(null);}} style={{background:"none",border:"none",cursor:"pointer",color:"var(--text3)",fontSize:14,padding:"2px 6px"}}>?</button>
+                <button onClick={()=>{setChatFile(null);setChatFilePreview(null);}} style={{background:"none",border:"none",cursor:"pointer",color:"var(--text3)",fontSize:14,padding:"2px 6px"}}>✨</button>
 
               </div>
 
@@ -3544,7 +3549,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
               <textarea ref={taRef} className="chat-textarea"
 
-                placeholder={window.__vortexModo==="assistente"?"Pergunte qualquer coisa � como Claude, GPT e Gemini...":"Roteiro, estrat�gia, hook, tend�ncia � o que criar hoje?"}
+                placeholder={window.__vortexModo==="assistente"?"Pergunte qualquer coisa — como Claude, GPT e Gemini...":"Roteiro, estratégia, hook, tendência — o que criar hoje?"}
 
                 value={input} rows={1}
 
@@ -3554,7 +3559,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
               <button className="chat-send" onClick={()=>enviar()} disabled={loading||!input.trim()}>
 
-                {loading?<div className="spinner" style={{width:16,height:16}}/>:<span style={{fontSize:18}}>?</span>}
+                {loading?<div className="spinner" style={{width:16,height:16}}/>:<span style={{fontSize:18}}>✨</span>}
 
               </button>
 
@@ -3564,7 +3569,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
               <button className="chat-action-btn" onClick={()=>fileRefChat.current?.click()} title="Anexar arquivo">
 
-                <span style={{fontSize:16}}>??</span><span>Anexar</span>
+                <span style={{fontSize:16}}>✨</span><span>Anexar</span>
 
               </button>
 
@@ -3572,19 +3577,19 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
               <button className="chat-action-btn" onClick={()=>setInput("Crie um roteiro viral sobre ")}>
 
-                <span style={{fontSize:16}}>??</span><span>Roteiro</span>
+                <span style={{fontSize:16}}>✍️</span><span>Roteiro</span>
 
               </button>
 
-              <button className="chat-action-btn" onClick={()=>setInput("Quais tend�ncias est�o bombando em ")}>
+              <button className="chat-action-btn" onClick={()=>setInput("Quais tendências estão bombando em ")}>
 
-                <span style={{fontSize:16}}>??</span><span>Tend�ncia</span>
+                <span style={{fontSize:16}}>📈</span><span>Tendência</span>
 
               </button>
 
-              <button className="chat-action-btn" onClick={()=>setInput("Me d� ideias de conte�do para ")}>
+              <button className="chat-action-btn" onClick={()=>setInput("Me dá ideias de conteúdo para ")}>
 
-                <span style={{fontSize:16}}>??</span><span>Ideias</span>
+                <span style={{fontSize:16}}>✨</span><span>Ideias</span>
 
               </button>
 
@@ -3594,7 +3599,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
           </div>
 
-          <div className="chat-hint">Enter para enviar � Shift+Enter para nova linha</div>
+          <div className="chat-hint">Enter para enviar — Shift+Enter para nova linha</div>
 
         </div>
 
@@ -3628,9 +3633,9 @@ function VideoFaceless() {
 
 
 
-  const NICHOS=["terror","gaming","finan�as","fitness","lifestyle","tech","motivacional","curiosidades","crime real","anime"];
+  const NICHOS=["terror","gaming","finanças","fitness","lifestyle","tech","motivacional","curiosidades","crime real","anime"];
 
-  const ETAPAS=["?? Gerando roteiro...","?? Criando imagens...","??? Narrando...","?? Finalizando..."];
+  const ETAPAS=["✍️ Gerando roteiro...","✍️ Criando imagens...","✍️ Narrando...","✍️ Finalizando..."];
 
 
 
@@ -3668,7 +3673,7 @@ function VideoFaceless() {
 
       const d=await res.json();
 
-      setProgresso(100);setEtapa("? Pronto!");setResultado(d);
+      setProgresso(100);setEtapa("✅ Pronto!");setResultado(d);
 
     }catch(e){clearInterval(tick);setErro(e.message);}
 
@@ -3684,11 +3689,11 @@ function VideoFaceless() {
 
       <div className="page-header">
 
-        <div className="eyebrow"><div className="eyebrow-dot"/>IA & Cria��o</div>
+        <div className="eyebrow"><div className="eyebrow-dot"/>IA & Criação</div>
 
-        <h1 className="page-title">V�deo Faceless <em>1 Clique</em></h1>
+        <h1 className="page-title">Vídeo Faceless <em>1 Clique</em></h1>
 
-        <p className="page-sub">Digite o tema ? Vortex cria roteiro + imagens + narra��o autom�tico</p>
+        <p className="page-sub">Digite o tema ? Vortex cria roteiro + imagens + narração automático</p>
 
       </div>
 
@@ -3698,13 +3703,13 @@ function VideoFaceless() {
 
         <div style={{fontSize:13,color:"rgba(200,180,255,.8)",marginBottom:12,lineHeight:1.6}}>
 
-          ? <strong>Como funciona:</strong> Voc� digita o tema ? Vortex gera roteiro viral ? cria imagens para cada cena ? narra com voz profissional ? entrega tudo pronto
+          ? <strong>Como funciona:</strong> Você digita o tema ? Vortex gera roteiro viral ? cria imagens para cada cena ? narra com voz profissional ? entrega tudo pronto
 
         </div>
 
         <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:6}}>
 
-          {["?? Roteiro","?? Imagens","??? Narra��o","?? Pronto"].map((s,i)=>(
+          {["🎙️ Roteiro","🎙️ Imagens","🎙️ Narração","🎙️ Pronto"].map((s,i)=>(
 
             <div key={i} style={{background:"rgba(124,92,252,.1)",borderRadius:8,padding:"8px 4px",textAlign:"center",fontSize:11,color:"rgba(200,180,255,.8)"}}>
 
@@ -3724,11 +3729,11 @@ function VideoFaceless() {
 
         <div className="field">
 
-          <label className="label">Tema do v�deo</label>
+          <label className="label">Tema do vídeo</label>
 
           <textarea className="input" rows={3}
 
-            placeholder="Ex: Um serial killer que ningu�m sabia que morava ao lado... / O segredo que a NASA esconde sobre Marte..."
+            placeholder="Ex: Um serial killer que ninguém sabia que morava ao lado... / O segredo que a NASA esconde sobre Marte..."
 
             value={tema} onChange={e=>setTema(e.target.value)} disabled={loading}/>
 
@@ -3788,7 +3793,7 @@ function VideoFaceless() {
 
 
 
-        {erro&&<div style={{color:"#f87171",fontSize:13,marginBottom:8,padding:"8px 12px",background:"#f8717118",borderRadius:8}}>?? {erro}</div>}
+        {erro&&<div style={{color:"#f87171",fontSize:13,marginBottom:8,padding:"8px 12px",background:"#f8717118",borderRadius:8}}>⚠️ {erro}</div>}
 
 
 
@@ -3796,7 +3801,7 @@ function VideoFaceless() {
 
           style={{background:loading||!tema.trim()?"var(--surface2)":"linear-gradient(135deg,#7C3AED,#A855F7)",color:loading||!tema.trim()?"var(--text3)":"white",border:"none",fontSize:15,fontWeight:700}}>
 
-          {loading?"? Criando seu v�deo...":"? Gerar V�deo Faceless"}
+          {loading?"🎬 Criando seu vídeo...":"🎬 Gerar Vídeo Faceless"}
 
         </button>
 
@@ -3812,7 +3817,7 @@ function VideoFaceless() {
 
           <div className="card" style={{background:"#7C3AED18",border:"1px solid #7C3AED44"}}>
 
-            <div style={{fontWeight:700,fontSize:14,color:"#A855F7",marginBottom:8}}>? V�deo pronto!</div>
+            <div style={{fontWeight:700,fontSize:14,color:"#A855F7",marginBottom:8}}>🎬  Vídeo pronto!</div>
 
             <div style={{fontSize:13,fontWeight:600,color:"var(--text1)",marginBottom:4}}>{resultado.metadados?.titulo}</div>
 
@@ -3842,13 +3847,13 @@ function VideoFaceless() {
 
 
 
-          {/* �udio */}
+          {/* áudio */}
 
           {resultado.etapas?.audio&&(
 
             <div className="card">
 
-              <div style={{fontWeight:600,fontSize:13,marginBottom:8}}>??? Narra��o</div>
+              <div style={{fontWeight:600,fontSize:13,marginBottom:8}}>🎙️  Narração</div>
 
               <audio controls src={resultado.etapas.audio} style={{width:"100%"}}/>
 
@@ -3928,7 +3933,7 @@ function AnalisarVideo() {
 
 
 
-  const NICHOS=["viral","terror","gaming","finan�as","fitness","lifestyle","tech","humor","educa��o"];
+  const NICHOS=["viral","terror","gaming","finanças","fitness","lifestyle","tech","humor","educação"];
 
 
 
@@ -3938,11 +3943,11 @@ function AnalisarVideo() {
 
       <div className="page-header">
 
-        <div className="eyebrow"><div className="eyebrow-dot"/>An�lise</div>
+        <div className="eyebrow"><div className="eyebrow-dot"/>Análise</div>
 
-        <h1 className="page-title">An�lise de <em>V�deo</em></h1>
+        <h1 className="page-title">Análise de <em>Vídeo</em></h1>
 
-        <p className="page-sub">Cole os dados do v�deo e descubra por que viralizou ou n�o.</p>
+        <p className="page-sub">Cole os dados do vídeo e descubra por que viralizou ou não.</p>
 
       </div>
 
@@ -3952,7 +3957,7 @@ function AnalisarVideo() {
 
         <div className="field">
 
-          <label className="label">T�tulo do v�deo</label>
+          <label className="label">Título do vídeo</label>
 
           <input className="input" placeholder="Ex: A verdade sobre..." value={titulo} onChange={e=>setTitulo(e.target.value)}/>
 
@@ -3964,7 +3969,7 @@ function AnalisarVideo() {
 
           <div className="field">
 
-            <label className="label">??? Views</label>
+            <label className="label">👁️  Views</label>
 
             <input className="input" type="number" placeholder="Ex: 150000" value={views} onChange={e=>setViews(e.target.value)}/>
 
@@ -3972,7 +3977,7 @@ function AnalisarVideo() {
 
           <div className="field">
 
-            <label className="label">?? Likes</label>
+            <label className="label">👍  Likes</label>
 
             <input className="input" type="number" placeholder="Ex: 8000" value={likes} onChange={e=>setLikes(e.target.value)}/>
 
@@ -3980,7 +3985,7 @@ function AnalisarVideo() {
 
           <div className="field">
 
-            <label className="label">?? Coment�rios</label>
+            <label className="label">💬  Comentários</label>
 
             <input className="input" type="number" placeholder="Ex: 500" value={comentarios} onChange={e=>setComentarios(e.target.value)}/>
 
@@ -4018,13 +4023,13 @@ function AnalisarVideo() {
 
 
 
-        {erro&&<div style={{color:"#f87171",fontSize:13,marginBottom:8}}>?? {erro}</div>}
+        {erro&&<div style={{color:"#f87171",fontSize:13,marginBottom:8}}>⚠️ {erro}</div>}
 
         <button className="btn btn-full" onClick={analisar} disabled={loading||(!titulo&&!views)}
 
           style={{background:loading?"var(--surface2)":"linear-gradient(135deg,#7C3AED,#A855F7)",color:loading?"var(--text3)":"white",border:"none"}}>
 
-          {loading?"?? Analisando com IA...":"?? Analisar V�deo"}
+          {loading?"🎬 Analisando com IA...":"🎬 Analisar Vídeo"}
 
         </button>
 
@@ -4036,17 +4041,17 @@ function AnalisarVideo() {
 
         <div className="card" style={{background:"linear-gradient(135deg,#0d0020,#1a003d)",border:"1px solid rgba(124,92,252,.3)"}}>
 
-          {/* M�tricas */}
+          {/* Métricas */}
 
           <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:16}}>
 
             {[
 
-              ["???","Views",(resultado.metricas?.views||0).toLocaleString("pt-BR")],
+              ["✨","Views",(resultado.metricas?.views||0).toLocaleString("pt-BR")],
 
-              ["??","Engajamento",resultado.metricas?.taxa_engajamento+"%"],
+              ["✨","Engajamento",resultado.metricas?.taxa_engajamento+"%"],
 
-              ["??","Status",resultado.metricas?.classificacao],
+              ["✨","Status",resultado.metricas?.classificacao],
 
             ].map(([ico,label,val])=>(
 
@@ -4064,7 +4069,7 @@ function AnalisarVideo() {
 
           </div>
 
-          {/* An�lise */}
+          {/* Análise */}
 
           <div style={{whiteSpace:"pre-wrap",fontSize:13,lineHeight:1.8,color:"var(--text2)"}}>
 
@@ -4166,7 +4171,7 @@ function Dashboard({ setAba }) {
 
         <div className="eyebrow"><div className="eyebrow-dot"/>painel</div>
 
-        <h1 className="page-title">{nome ? "Ol�, "+nome.split(" ")[0]+" ??" : "Bem-vindo ao"} <em>{nome?"Vortex":"Vortex"}</em></h1>
+        <h1 className="page-title">{nome ? "Olá, "+nome.split(" ")[0]+" 👋" : "Bem-vindo ao"} <em>{nome?"Vortex":"Vortex"}</em></h1>
 
         <p className="page-sub">{nicho ? "Nicho: "+nicho : "Configure seu perfil para personalizar tudo"}</p>
 
@@ -4182,13 +4187,13 @@ function Dashboard({ setAba }) {
 
           <div style={{fontSize:28,fontWeight:800,fontFamily:"var(--fh)",color:"var(--purple2)"}}>{stats.saldo}</div>
 
-          <div style={{fontSize:11,color:"var(--text3)",marginTop:4}}>?? Cr�ditos</div>
+          <div style={{fontSize:11,color:"var(--text3)",marginTop:4}}>💎  Créditos</div>
 
         </div>
 
         <div className="card" style={{textAlign:"center",padding:"1.25rem .75rem",cursor:"pointer"}} onClick={()=>setAba("imagens")}>
 
-          <div style={{fontSize:28}}>??</div>
+          <div style={{fontSize:28}}>🖼️</div>
 
           <div style={{fontSize:11,color:"var(--text3)",marginTop:4}}>Gerar Imagem</div>
 
@@ -4196,9 +4201,9 @@ function Dashboard({ setAba }) {
 
         <div className="card" style={{textAlign:"center",padding:"1.25rem .75rem",cursor:"pointer"}} onClick={()=>setAba("videos")}>
 
-          <div style={{fontSize:28}}>??</div>
+          <div style={{fontSize:28}}>🎬</div>
 
-          <div style={{fontSize:11,color:"var(--text3)",marginTop:4}}>Gerar V�deo</div>
+          <div style={{fontSize:11,color:"var(--text3)",marginTop:4}}>Gerar Vídeo</div>
 
         </div>
 
@@ -4206,15 +4211,15 @@ function Dashboard({ setAba }) {
 
 
 
-      {/* A��es r�pidas */}
+      {/* Ações rápidas */}
 
-      {/* Card do C�rebro */}
+      {/* Card do Cérebro */}
 
       <div className="card" style={{marginBottom:"1rem",background:"rgba(123,47,255,.04)",border:"0.5px solid rgba(123,47,255,.2)"}}>
 
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
 
-          <div className="card-title">?? C�rebro do Vortex</div>
+          <div className="card-title">🧠  Cérebro do Vortex</div>
 
           <span style={{fontSize:10,color:"var(--accent)",background:"rgba(123,47,255,.1)",padding:"2px 8px",borderRadius:20,letterSpacing:1}}>APRENDENDO</span>
 
@@ -4234,7 +4239,7 @@ function Dashboard({ setAba }) {
 
             <div style={{fontSize:20,fontWeight:800,color:"#34d399"}}>{cerebro.taxa_aprovacao||0}%</div>
 
-            <div style={{fontSize:10,color:"var(--text3)"}}>taxa aprova��o</div>
+            <div style={{fontSize:10,color:"var(--text3)"}}>taxa aprovação</div>
 
           </div>
 
@@ -4252,7 +4257,7 @@ function Dashboard({ setAba }) {
 
           <div>
 
-            <div style={{fontSize:10,color:"var(--text3)",letterSpacing:1,marginBottom:6}}>?? VIRAL NO BRASIL AGORA</div>
+            <div style={{fontSize:10,color:"var(--text3)",letterSpacing:1,marginBottom:6}}>📈  VIRAL NO BRASIL AGORA</div>
 
             {googleTrends.map((t,i)=>(
 
@@ -4276,19 +4281,19 @@ function Dashboard({ setAba }) {
 
       <div className="card" style={{marginBottom:"1rem"}}>
 
-        <div className="card-title" style={{marginBottom:".75rem"}}>? A��es R�pidas</div>
+        <div className="card-title" style={{marginBottom:".75rem"}}>✍️  Ações Rápidas</div>
 
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
 
           {[
 
-            {icon:"??",label:"Criar Roteiro",aba:"roteiro"},
+            {icon:"✍️",label:"Criar Roteiro",aba:"roteiro"},
 
-            {icon:"??",label:"Analisar Perfil",aba:"analise"},
+            {icon:"✍️",label:"Analisar Perfil",aba:"analise"},
 
-            {icon:"??",label:"Ver Tend�ncias",aba:"tendencias"},
+            {icon:"✍️",label:"Ver Tendências",aba:"tendencias"},
 
-            {icon:"??",label:"Meus Personagens",aba:"personagens"},
+            {icon:"📈",label:"Meus Personagens",aba:"personagens"},
 
           ].map(a=>(
 
@@ -4316,7 +4321,7 @@ function Dashboard({ setAba }) {
 
         <div className="card" style={{marginBottom:"1rem"}}>
 
-          <div className="card-title" style={{marginBottom:".75rem"}}>?? Trends do seu nicho agora</div>
+          <div className="card-title" style={{marginBottom:".75rem"}}>📈  Trends do seu nicho agora</div>
 
           {trends.map((t,i)=>(
 
@@ -4332,7 +4337,7 @@ function Dashboard({ setAba }) {
 
           <button className="btn btn-ghost" style={{marginTop:10,width:"100%"}} onClick={()=>setAba("tendencias")}>
 
-            Ver todas as tend�ncias ?
+            Ver todas as tendências ?
 
           </button>
 
@@ -4350,7 +4355,7 @@ function Dashboard({ setAba }) {
 
           <div style={{fontSize:14,fontWeight:600,color:"var(--purple2)",marginBottom:6}}>Configure seu perfil para personalizar o Vortex</div>
 
-          <button className="btn" onClick={()=>setAba("config")}>?? Configurar agora</button>
+          <button className="btn" onClick={()=>setAba("config")}>📊  Configurar agora</button>
 
         </div>
 
@@ -4380,15 +4385,15 @@ function AnalisePerfil({ setAba }) {
 
   const REDES = [
 
-    {id:"instagram", label:"Instagram", icon:"??", cor:"#E1306C"},
+    {id:"instagram", label:"Instagram", icon:"🌐", cor:"#E1306C"},
 
-    {id:"tiktok",    label:"TikTok",    icon:"??", cor:"#69C9D0"},
+    {id:"tiktok",    label:"TikTok",    icon:"🌐", cor:"#69C9D0"},
 
-    {id:"youtube",   label:"YouTube",   icon:"??", cor:"#FF0000"},
+    {id:"youtube",   label:"YouTube",   icon:"🌐", cor:"#FF0000"},
 
-    {id:"kwai",      label:"Kwai",      icon:"??", cor:"#FF5100"},
+    {id:"kwai",      label:"Kwai",      icon:"🌐", cor:"#FF5100"},
 
-    {id:"twitter",   label:"X/Twitter", icon:"?",  cor:"#1DA1F2"},
+    {id:"twitter",   label:"X/Twitter", icon:"👤",  cor:"#1DA1F2"},
 
   ];
 
@@ -4436,11 +4441,11 @@ function AnalisePerfil({ setAba }) {
 
       <div className="page-header">
 
-        <div className="eyebrow"><div className="eyebrow-dot"/>An�lise</div>
+        <div className="eyebrow"><div className="eyebrow-dot"/>Análise</div>
 
-        <h1 className="page-title">An�lise de <em>Perfil</em></h1>
+        <h1 className="page-title">Análise de <em>Perfil</em></h1>
 
-        <p className="page-sub">Dados reais + recomenda��es IA para crescer.</p>
+        <p className="page-sub">Dados reais + recomendações IA para crescer.</p>
 
       </div>
 
@@ -4496,11 +4501,11 @@ function AnalisePerfil({ setAba }) {
 
 
 
-        {erro && <div style={{color:"#f87171",fontSize:13,marginBottom:8}}>?? {erro}</div>}
+        {erro && <div style={{color:"#f87171",fontSize:13,marginBottom:8}}>⚠️ {erro}</div>}
 
         <button className="btn btn-full" onClick={analisar} disabled={loading||!perfil.trim()}>
 
-          {loading ? "?? Analisando..." : `?? Analisar ${redeAtual?.label} � 2 cr�ditos`}
+          {loading ? "💎 Analisando..." : `💎 Analisar ${redeAtual?.label} — 2 créditos`}
 
         </button>
 
@@ -4532,7 +4537,7 @@ function AnalisePerfil({ setAba }) {
 
                 <div style={{fontSize:12,color:redeAtual?.cor,fontWeight:600}}>{redeAtual?.icon} {redeAtual?.label}</div>
 
-                {dados.verificado && <div style={{fontSize:11,color:"#22d3ee"}}>? Verificado</div>}
+                {dados.verificado && <div style={{fontSize:11,color:"#22d3ee"}}>✅  Verificado</div>}
 
               </div>
 
@@ -4544,11 +4549,11 @@ function AnalisePerfil({ setAba }) {
 
               {[
 
-                ["??","Seguidores",dados.seguidores],
+                ["✨","Seguidores",dados.seguidores],
 
-                ["??","Posts",dados.posts],
+                ["✨","Posts",dados.posts],
 
-                ["??","Engajamento",dados.engajamento||dados.curtidas||"N/A"],
+                ["✨","Engajamento",dados.engajamento||dados.curtidas||"N/A"],
 
               ].map(([ico,label,val])=>(
 
@@ -4580,7 +4585,7 @@ function AnalisePerfil({ setAba }) {
 
 
 
-          {/* An�lise completa da IA */}
+          {/* Análise completa da IA */}
 
           {(dados.analise_completa || dados.recomendacao_ia) && (
 
@@ -4588,19 +4593,19 @@ function AnalisePerfil({ setAba }) {
 
               <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
 
-                <div className="card-title">?? An�lise do Vortex AI</div>
+                <div className="card-title">📊  Análise do Vortex AI</div>
 
                 <button onClick={()=>{
 
                   navigator.clipboard.writeText(dados.analise_completa||dados.recomendacao_ia);
 
-                  const b=event.target;b.textContent="? Copiado!";setTimeout(()=>b.textContent="?? Copiar",2000);
+                  const b=event.target;b.textContent="📋 Copiado!";setTimeout(()=>b.textContent="📋 Copiar",2000);
 
                 }} style={{fontSize:11,color:"var(--accent)",background:"rgba(123,47,255,.1)",
 
                   border:"none",borderRadius:8,padding:"4px 10px",cursor:"pointer"}}>
 
-                  ?? Copiar
+                  📋  Copiar
 
                 </button>
 
@@ -4628,13 +4633,13 @@ function AnalisePerfil({ setAba }) {
 
                     body:JSON.stringify({tipo:"analise_perfil",conteudo:dados.analise_completa||"",aprovado:true})});
 
-                  alert("? Vortex aprendeu!");
+                  alert("📊 Vortex aprendeu!");
 
                 }} style={{fontSize:13,flex:1,padding:"6px",borderRadius:8,border:".5px solid rgba(52,211,153,.3)",
 
                   background:"rgba(52,211,153,.08)",color:"#34d399",cursor:"pointer"}}>
 
-                  ?? �til
+                  🧠  útil
 
                 </button>
 
@@ -4646,13 +4651,13 @@ function AnalisePerfil({ setAba }) {
 
                     body:JSON.stringify({tipo:"analise_perfil",conteudo:dados.analise_completa||"",aprovado:false})});
 
-                  alert("?? Obrigado pelo feedback!");
+                  alert("📊 Obrigado pelo feedback!");
 
                 }} style={{fontSize:13,flex:1,padding:"6px",borderRadius:8,border:".5px solid rgba(255,100,100,.2)",
 
                   background:"rgba(255,100,100,.06)",color:"#f87171",cursor:"pointer"}}>
 
-                  ?? Melhorar
+                  🛠️  Melhorar
 
                 </button>
 
@@ -4664,11 +4669,11 @@ function AnalisePerfil({ setAba }) {
 
 
 
-          {/* A��es r�pidas */}
+          {/* Ações rápidas */}
 
           <div className="card">
 
-            <div className="card-title" style={{marginBottom:10}}>? A��es r�pidas</div>
+            <div className="card-title" style={{marginBottom:10}}>✨  Ações rápidas</div>
 
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
 
@@ -4676,7 +4681,7 @@ function AnalisePerfil({ setAba }) {
 
                 style={{background:"rgba(123,47,255,.1)",border:".5px solid rgba(123,47,255,.3)"}}>
 
-                ?? Gerar roteiro para esse nicho
+                ✍️  Gerar roteiro para esse nicho
 
               </button>
 
@@ -4684,7 +4689,7 @@ function AnalisePerfil({ setAba }) {
 
                 style={{background:"rgba(34,211,238,.1)",border:".5px solid rgba(34,211,238,.3)"}}>
 
-                ?? Analisar score viral
+                ✍️  Analisar score viral
 
               </button>
 
@@ -4708,33 +4713,33 @@ function Roteiro() {
 
   const MODOS = [
 
-    {id:"normal",    icon:"?", label:"Viral",     desc:"Roteiro otimizado para viralizar"},
+    {id:"normal",    icon:"✍️", label:"Viral",     desc:"Roteiro otimizado para viralizar"},
 
-    {id:"diretor",   icon:"??", label:"Diretor",   desc:"Frame a frame com dire��o de c�mera"},
+    {id:"diretor",   icon:"✍️", label:"Diretor",   desc:"Frame a frame com direção de câmera"},
 
-    {id:"serie",     icon:"??", label:"S�rie",     desc:"3 epis�dios com cliffhanger"},
+    {id:"serie",     icon:"✨", label:"Série",     desc:"3 episódios com cliffhanger"},
 
-    {id:"ab",        icon:"??", label:"A/B",       desc:"2 vers�es para testar qual performa mais"},
+    {id:"ab",        icon:"🎬", label:"A/B",       desc:"2 versões para testar qual performa mais"},
 
-    {id:"faceless",  icon:"??", label:"Faceless",  desc:"Sem mostrar rosto � narra��o + imagens"},
+    {id:"faceless",  icon:"🎙️", label:"Faceless",  desc:"Sem mostrar rosto — narração + imagens"},
 
-    {id:"anuncio",   icon:"??", label:"An�ncio",   desc:"Roteiro de convers�o para vender"},
+    {id:"anuncio",   icon:"🎙️", label:"Anúncio",   desc:"Roteiro de conversão para vender"},
 
   ];
 
   const FORMATOS = [
 
-    {id:"curto",    label:"30s", desc:"1 cr�dito"},
+    {id:"curto",    label:"30s", desc:"1 crédito"},
 
-    {id:"medio",    label:"60s", desc:"2 cr�ditos"},
+    {id:"medio",    label:"60s", desc:"2 créditos"},
 
-    {id:"longo",    label:"3min",desc:"3 cr�ditos"},
+    {id:"longo",    label:"3min",desc:"3 créditos"},
 
-    {id:"completo", label:"5min",desc:"5 cr�ditos"},
+    {id:"completo", label:"5min",desc:"5 créditos"},
 
   ];
 
-  const NICHOS = ["terror","gaming","finan�as","fitness","lifestyle","tech","motivacional","culin�ria","humor","anime","educacional","empreendedorismo"];
+  const NICHOS = ["terror","gaming","finanças","fitness","lifestyle","tech","motivacional","culinária","humor","anime","educacional","empreendedorismo"];
 
   const PLATAFORMAS = ["TikTok","Instagram","YouTube Shorts","Kwai"];
 
@@ -4772,9 +4777,9 @@ function Roteiro() {
 
   const extrairScore = (txt) => {
 
-    const m = txt.match(/M�DIA[:\s]+(\d+(?:[.,]\d+)?)/i) ||
+    const m = txt.match(/MÉDIA[:\s]+(\d+(?:[.,]\d+)?)/i) ||
 
-              txt.match(/m�dia[:\s]+(\d+(?:[.,]\d+)?)/i) ||
+              txt.match(/média[:\s]+(\d+(?:[.,]\d+)?)/i) ||
 
               txt.match(/(\d+(?:[.,]\d+)?)\/10\s*$/) ;
 
@@ -4796,7 +4801,7 @@ function Roteiro() {
 
     const etapas = [
 
-      {p:8,  msg:"Pesquisando tend�ncias reais..."},
+      {p:8,  msg:"Pesquisando tendências reais..."},
 
       {p:20, msg:"Analisando o nicho..."},
 
@@ -4808,7 +4813,7 @@ function Roteiro() {
 
       {p:85, msg:"Calculando score viral..."},
 
-      {p:95, msg:"Finalizando produ��o..."},
+      {p:95, msg:"Finalizando produção..."},
 
     ];
 
@@ -4854,7 +4859,7 @@ function Roteiro() {
 
       setScore(sc);
 
-      // Salvar no hist�rico local
+      // Salvar no histórico local
 
       setHist(h=>[{tema,modo,formato,score:sc,roteiro:d.roteiro,ts:Date.now()},...h].slice(0,10));
 
@@ -4888,7 +4893,7 @@ function Roteiro() {
 
         <h1 className="page-title">Gerador de <em>Roteiro</em></h1>
 
-        <p className="page-sub">Roteiros virais com IA � hook, virada e score em segundos.</p>
+        <p className="page-sub">Roteiros virais com IA — hook, virada e score em segundos.</p>
 
       </div>
 
@@ -4944,11 +4949,11 @@ function Roteiro() {
 
             placeholder={
 
-              modo==="terror"?"Ex: O apartamento que ningu�m conseguia alugar por mais de 30 dias...":
+              modo==="terror"?"Ex: O apartamento que ninguém conseguia alugar por mais de 30 dias...":
 
               modo==="anuncio"?"Ex: App que dobrou minha renda em 30 dias...":
 
-              "Ex: O experimento psicol�gico que provou que todos mentem..."
+              "Ex: O experimento psicológico que provou que todos mentem..."
 
             }
 
@@ -4996,7 +5001,7 @@ function Roteiro() {
 
           <div className="field">
 
-            <label className="label">Dura��o</label>
+            <label className="label">Duração</label>
 
             <div className="chips" style={{flexWrap:"wrap"}}>
 
@@ -5028,17 +5033,17 @@ function Roteiro() {
 
               <span>
 
-                {progresso<20?"?? Pesquisando tend�ncias...":
+                {progresso<20?"✍️ Pesquisando tendências...":
 
-                 progresso<40?"?? Construindo o hook...":
+                 progresso<40?"✍️ Construindo o hook...":
 
-                 progresso<60?"?? Desenvolvendo roteiro...":
+                 progresso<60?"✍️ Desenvolvendo roteiro...":
 
-                 progresso<80?"?? Adicionando virada...":
+                 progresso<80?"✍️ Adicionando virada...":
 
-                 progresso<95?"?? Calculando score viral...":
+                 progresso<95?"📈 Calculando score viral...":
 
-                 "? Finalizando..."}
+                 "📈 Finalizando..."}
 
               </span>
 
@@ -5062,7 +5067,7 @@ function Roteiro() {
 
 
 
-        {erro&&<div className="erro">?? {erro}</div>}
+        {erro&&<div className="erro">⚠️ {erro}</div>}
 
 
 
@@ -5070,7 +5075,7 @@ function Roteiro() {
 
           {loading?<><div className="spinner"/>Gerando roteiro...</>:
 
-           `?? Gerar Roteiro ${modo==="ab"?"A/B":modo==="serie"?"em S�rie":modo==="diretor"?"Diretor":""} � ${FORMATOS.find(f=>f.id===formato)?.desc||"2 cr�ditos"}`}
+           `✍️ Gerar Roteiro ${modo==="ab"?"A/B":modo==="serie"?"em Série":modo==="diretor"?"Diretor":""} — ${FORMATOS.find(f=>f.id===formato)?.desc||"2 créditos"}`}
 
         </button>
 
@@ -5100,7 +5105,7 @@ function Roteiro() {
 
               <div style={{fontSize:13,fontWeight:600,color:scoreColor,marginTop:4}}>
 
-                {scoreViral>=9?"?? Potencial viral alt�ssimo":scoreViral>=7?"? Bom potencial viral":"?? Pode melhorar"}
+                {scoreViral>=9?"📈 Potencial viral altíssimo":scoreViral>=7?"📈 Bom potencial viral":"📈 Pode melhorar"}
 
               </div>
 
@@ -5118,15 +5123,15 @@ function Roteiro() {
 
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
 
-              <div className="card-title">?? Roteiro gerado</div>
+              <div className="card-title">✍️  Roteiro gerado</div>
 
               <div style={{display:"flex",gap:6}}>
 
-                <button onClick={()=>{navigator.clipboard.writeText(resultado);const b=event.target;b.textContent="? Copiado!";setTimeout(()=>b.textContent="?? Copiar",2000);}}
+                <button onClick={()=>{navigator.clipboard.writeText(resultado);const b=event.target;b.textContent="📋 Copiado!";setTimeout(()=>b.textContent="📋 Copiar",2000);}}
 
                   style={{fontSize:11,color:"var(--accent)",background:"rgba(123,47,255,.1)",border:"none",borderRadius:8,padding:"4px 10px",cursor:"pointer"}}>
 
-                  ?? Copiar
+                  📋  Copiar
 
                 </button>
 
@@ -5134,7 +5139,7 @@ function Roteiro() {
 
                   style={{fontSize:11,color:"var(--text3)",background:"rgba(255,255,255,.05)",border:"none",borderRadius:8,padding:"4px 10px",cursor:"pointer"}}>
 
-                  ?
+                  ✨
 
                 </button>
 
@@ -5152,29 +5157,29 @@ function Roteiro() {
 
 
 
-          {/* A��es */}
+          {/* Ações */}
 
           <div className="card" style={{marginBottom:12}}>
 
-            <div className="card-title" style={{marginBottom:10}}>?? Pr�ximos passos</div>
+            <div className="card-title" style={{marginBottom:10}}>✨  Próximos passos</div>
 
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
 
-              <button className="btn" style={{fontSize:12}} onClick={()=>{setTema(tema+" � vers�o 2");gerarRoteiro();}}>
+              <button className="btn" style={{fontSize:12}} onClick={()=>{setTema(tema+" — versão 2");gerarRoteiro();}}>
 
-                ?? Gerar varia��o
+                ✍️  Gerar variação
 
               </button>
 
               <button className="btn" style={{fontSize:12}} onClick={()=>{setModo("ab");gerarRoteiro();}}>
 
-                ?? Criar vers�o A/B
+                ✍️  Criar versão A/B
 
               </button>
 
               <button className="btn" style={{fontSize:12}} onClick={()=>{setModo("diretor");gerarRoteiro();}}>
 
-                ?? Vers�o Diretor
+                ✍️  Versão Diretor
 
               </button>
 
@@ -5182,11 +5187,11 @@ function Roteiro() {
 
                 navigator.clipboard.writeText(resultado);
 
-                alert("? Roteiro copiado! Cole no CapCut ou no seu editor.");
+                alert("✍️ Roteiro copiado! Cole no CapCut ou no seu editor.");
 
               }}>
 
-                ?? Exportar para edi��o
+                ✍️  Exportar para edição
 
               </button>
 
@@ -5196,15 +5201,15 @@ function Roteiro() {
 
                   const audioUrl = await aimlTTS(resultado.slice(0,3000),"nova");
 
-                  const a=document.createElement("a");a.href=audioUrl;a.download="narra��o-vortex.mp3";a.click();
+                  const a=document.createElement("a");a.href=audioUrl;a.download="narração-vortex.mp3";a.click();
 
-                  alert("? Narra��o gerada e baixando!");
+                  alert("🎙️ Narração gerada e baixando!");
 
                 } catch(e){alert("TTS: "+e.message);}
 
               }}>
 
-                ??? Narrar roteiro com IA (AIML TTS)
+                🎙️  Narrar roteiro com IA (AIML TTS)
 
               </button>
 
@@ -5214,7 +5219,7 @@ function Roteiro() {
 
 
 
-          {/* Feedback c�rebro */}
+          {/* Feedback cérebro */}
 
           {!feedbackDado&&(
 
@@ -5222,7 +5227,7 @@ function Roteiro() {
 
               <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
 
-                <span style={{fontSize:13,color:"var(--text2)",flex:1}}>?? Esse roteiro foi bom?</span>
+                <span style={{fontSize:13,color:"var(--text2)",flex:1}}>✍️  Esse roteiro foi bom?</span>
 
               </div>
 
@@ -5238,7 +5243,7 @@ function Roteiro() {
 
                   setFeed(true);
 
-                }} className="btn" style={{flex:1,fontSize:13}}>?? Muito bom!</button>
+                }} className="btn" style={{flex:1,fontSize:13}}>🧠  Muito bom!</button>
 
                 <button onClick={()=>{
 
@@ -5252,7 +5257,7 @@ function Roteiro() {
 
                 }} className="btn" style={{flex:1,fontSize:13,background:"rgba(255,100,100,.08)",borderColor:"rgba(255,100,100,.2)"}}>
 
-                  ?? Pode melhorar
+                  🛠️  Pode melhorar
 
                 </button>
 
@@ -5262,7 +5267,7 @@ function Roteiro() {
 
           )}
 
-          {feedbackDado&&<div style={{textAlign:"center",color:"#34d399",fontSize:13,padding:8}}>? Vortex aprendeu! Pr�ximos roteiros ser�o melhores.</div>}
+          {feedbackDado&&<div style={{textAlign:"center",color:"#34d399",fontSize:13,padding:8}}>✍️  Vortex aprendeu! Próximos roteiros serão melhores.</div>}
 
         </div>
 
@@ -5270,13 +5275,13 @@ function Roteiro() {
 
 
 
-      {/* Hist�rico local */}
+      {/* Histórico local */}
 
       {historico.length>0&&!resultado&&(
 
         <div className="card">
 
-          <div className="card-title" style={{marginBottom:10}}>?? Hist�rico desta sess�o</div>
+          <div className="card-title" style={{marginBottom:10}}>🗂️  Histórico desta sessão</div>
 
           {historico.map((h,i)=>(
 
@@ -5290,7 +5295,7 @@ function Roteiro() {
 
                 <div style={{fontSize:12,fontWeight:600,color:"var(--text)"}}>{h.tema.slice(0,50)}</div>
 
-                <div style={{fontSize:10,color:"var(--text3)"}}>{h.modo} � {h.formato}</div>
+                <div style={{fontSize:10,color:"var(--text3)"}}>{h.modo} — {h.formato}</div>
 
               </div>
 
@@ -5336,7 +5341,7 @@ function Tendencias() {
 
 
 
-  // Google Trends � carrega autom�tico
+  // Google Trends — carrega automático
 
   useEffect(()=>{
 
@@ -5372,9 +5377,9 @@ function Tendencias() {
 
         const r=await callClaude(
 
-          "Especialista em tend�ncias virais de redes sociais. Responda em portugu�s.",
+          "Especialista em tendências virais de redes sociais. Responda em português.",
 
-          `Liste as top 8 tend�ncias de conte�do para ${nicho} no ${plataforma} em 2026. Para cada: nome, por que viraliza, dica pr�tica de uso. Responda SOMENTE JSON: {"tendencias":[{"nome":"...","motivo":"...","dica":"...","emoji":"..."}]}`
+          `Liste as top 8 tendências de conteúdo para ${nicho} no ${plataforma} em 2026. Para cada: nome, por que viraliza, dica prática de uso. Responda SOMENTE JSON: {"tendencias":[{"nome":"...","motivo":"...","dica":"...","emoji":"..."}]}`
 
         );
 
@@ -5402,7 +5407,7 @@ function Tendencias() {
 
 
 
-  const NICHOS=["terror","gaming","finan�as","fitness","lifestyle","tech","motivacional","culin�ria","humor","anime"];
+  const NICHOS=["terror","gaming","finanças","fitness","lifestyle","tech","motivacional","culinária","humor","anime"];
 
   const PLATS=["TikTok","Instagram","YouTube","Kwai"];
 
@@ -5416,9 +5421,9 @@ function Tendencias() {
 
         <div className="eyebrow"><div className="eyebrow-dot"/>2026</div>
 
-        <h1 className="page-title">Tend�ncias <em>Virais</em></h1>
+        <h1 className="page-title">Tendências <em>Virais</em></h1>
 
-        <p className="page-sub">Google Trends em tempo real + an�lise por nicho.</p>
+        <p className="page-sub">Google Trends em tempo real + análise por nicho.</p>
 
         <div style={{display:"inline-flex",alignItems:"center",gap:6,marginTop:6,
 
@@ -5426,9 +5431,9 @@ function Tendencias() {
 
           borderRadius:20,padding:"4px 12px"}}>
 
-          <span style={{fontSize:12}}>?</span>
+          <span style={{fontSize:12}}>✨</span>
 
-          <span style={{fontSize:11,color:"#34d399",fontWeight:600}}>Gr�tis e ilimitado � dispon�vel em todos os planos</span>
+          <span style={{fontSize:11,color:"#34d399",fontWeight:600}}>Grátis e ilimitado — disponível em todos os planos</span>
 
         </div>
 
@@ -5442,11 +5447,11 @@ function Tendencias() {
 
         {[
 
-          {id:"google",icon:"??",label:"Viral Agora"},
+          {id:"google",icon:"📈",label:"Viral Agora"},
 
-          {id:"nicho",icon:"??",label:"Por Nicho"},
+          {id:"nicho",icon:"📈",label:"Por Nicho"},
 
-          {id:"global",icon:"??",label:"Tend�ncia Global"},
+          {id:"global",icon:"📈",label:"Tendência Global"},
 
         ].map(t=>(
 
@@ -5482,7 +5487,7 @@ function Tendencias() {
 
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
 
-              <div className="card-title">?? Viral no Brasil Agora</div>
+              <div className="card-title">📈  Viral no Brasil Agora</div>
 
               <span style={{fontSize:10,color:"#34d399",background:"rgba(52,211,153,.1)",border:".5px solid rgba(52,211,153,.3)",padding:"2px 8px",borderRadius:20}}>Google Trends</span>
 
@@ -5520,7 +5525,7 @@ function Tendencias() {
 
                         <div style={{fontSize:13,fontWeight:600,color:"var(--text)"}}>{nome}</div>
 
-                        {dica&&<div style={{fontSize:11,color:"var(--text3)",marginTop:2}}>?? {dica}</div>}
+                        {dica&&<div style={{fontSize:11,color:"var(--text3)",marginTop:2}}>💡 {dica}</div>}
 
                       </div>
 
@@ -5550,7 +5555,7 @@ function Tendencias() {
 
           <div className="card">
 
-            <div className="card-title" style={{marginBottom:10}}>?? Filtrar por nicho</div>
+            <div className="card-title" style={{marginBottom:10}}>✨  Filtrar por nicho</div>
 
             <div className="chips" style={{marginBottom:10}}>
 
@@ -5560,7 +5565,7 @@ function Tendencias() {
 
             <button className="btn btn-full" onClick={buscar} disabled={loading}>
 
-              {loading?<><div className="spinner"/>Buscando...</>:"?? Buscar trends deste nicho"}
+              {loading?<><div className="spinner"/>Buscando...</>:"📈 Buscar trends deste nicho"}
 
             </button>
 
@@ -5602,7 +5607,7 @@ function Tendencias() {
 
             <button className="btn btn-full" onClick={buscar} disabled={loading}>
 
-              {loading?<><div className="spinner"/>Analisando...</>:"?? Ver top 8 tend�ncias"}
+              {loading?<><div className="spinner"/>Analisando...</>:"📈 Ver top 8 tendências"}
 
             </button>
 
@@ -5616,7 +5621,7 @@ function Tendencias() {
 
               <div className="card-title" style={{marginBottom:12}}>
 
-                Top 8 � {dados.nicho} no {dados.plataforma}
+                Top 8 — {dados.nicho} no {dados.plataforma}
 
               </div>
 
@@ -5628,7 +5633,7 @@ function Tendencias() {
 
                   <span style={{fontFamily:"var(--fh)",fontWeight:800,color:"#7b2fff",fontSize:"1.1rem",minWidth:24}}>
 
-                    {t.emoji||"??"} {i+1}
+                    {t.emoji||"✨"} {i+1}
 
                   </span>
 
@@ -5638,7 +5643,7 @@ function Tendencias() {
 
                     <div style={{fontSize:13,color:"var(--text2)",lineHeight:1.5}}>{t.motivo}</div>
 
-                    {t.dica&&<div style={{fontSize:12,color:"var(--cyan)",marginTop:4}}>?? {t.dica}</div>}
+                    {t.dica&&<div style={{fontSize:12,color:"var(--cyan)",marginTop:4}}>💡 {t.dica}</div>}
 
                   </div>
 
@@ -5684,7 +5689,7 @@ function Tendencias() {
 
             <button className="btn btn-full" onClick={buscar} disabled={loading}>
 
-              {loading?<><div className="spinner"/>Buscando...</>:"?? Ver tend�ncia global"}
+              {loading?<><div className="spinner"/>Buscando...</>:"📈 Ver tendência global"}
 
             </button>
 
@@ -5694,7 +5699,7 @@ function Tendencias() {
 
             <div className="card">
 
-              <div className="card-title" style={{marginBottom:12}}>?? Tend�ncias Globais</div>
+              <div className="card-title" style={{marginBottom:12}}>📈  Tendências Globais</div>
 
               {dados.lista.map((t,i)=>{
 
@@ -5742,7 +5747,7 @@ function Tendencias() {
 
 function PlaceholderPage({ title, icon, desc }) {
 
-  return(<div className="page"><div className="page-header"><h1 className="page-title"><em>{title}</em></h1><p className="page-sub">{desc}</p></div><div className="card" style={{textAlign:"center",padding:"3rem 1.5rem"}}><div style={{fontSize:48,marginBottom:"1.25rem"}}>{icon}</div><p style={{fontSize:14,color:"var(--text2)",lineHeight:1.6}}>Em breve dispon�vel.</p></div></div>);
+  return(<div className="page"><div className="page-header"><h1 className="page-title"><em>{title}</em></h1><p className="page-sub">{desc}</p></div><div className="card" style={{textAlign:"center",padding:"3rem 1.5rem"}}><div style={{fontSize:48,marginBottom:"1.25rem"}}>{icon}</div><p style={{fontSize:14,color:"var(--text2)",lineHeight:1.6}}>Em breve disponível.</p></div></div>);
 
 }
 
@@ -5758,7 +5763,7 @@ const PROMO_END   = new Date("2026-08-15T00:00:00-03:00");
 
 const PLANO_FREE = {
 
-  id:"free", nome:"Free", emoji:"??", desc:"Experimenta sem pagar",
+  id:"free", nome:"Free", emoji:"🎙️", desc:"Experimenta sem pagar",
 
   creditos:50, imgs:5, vids:0, voz:false,
 
@@ -5766,17 +5771,17 @@ const PLANO_FREE = {
 
   features:[
 
-    "50 cr�ditos gr�tis",
+    "50 créditos grátis",
 
-    "?? Tend�ncias em tempo real � ILIMITADO",
+    "✍️ Tendências em tempo real — ILIMITADO",
 
-    "? Score Viral � ILIMITADO",
+    "✍️ Score Viral — ILIMITADO",
 
     "Chat com IA (10x/dia)",
 
     "3 roteiros por dia",
 
-    "5 imagens por m�s",
+    "5 imagens por mês",
 
   ],
 
@@ -5790,57 +5795,57 @@ const PLANO_FREE = {
 
 const PLANOS_BASE = [
 
-  { id:"starter", nome:"Starter", emoji:"?", desc:"Para come�ar",
+  { id:"starter", nome:"Starter", emoji:"🎙️", desc:"Para começar",
 
     creditos:250, imgs:25, vids:4, voz:false,
 
-    promo:9, normal:19, cor:"#fbbf24", anim:"estrelas", animLabel:"? Estrelas",
+    promo:9, normal:19, cor:"#fbbf24", anim:"estrelas", animLabel:"🎙️ Estrelas",
 
     preco_mensal:9, preco_anual:7, creditos_anual:300,
 
-    features:["250 cr�ditos/m�s","25 imagens IA","4 v�deos","Roteiros ilimitados","Chat com Gemini"],
+    features:["250 créditos/mês","25 imagens IA","4 vídeos","Roteiros ilimitados","Chat com Gemini"],
 
     modelo:"Gemini Flash"
 
   },
 
-  { id:"creator", nome:"Creator", emoji:"??", desc:"Postar todo dia",
+  { id:"creator", nome:"Creator", emoji:"🎙️", desc:"Postar todo dia",
 
     creditos:900, imgs:90, vids:12, voz:true,
 
-    promo:27, normal:49, cor:"#22d3ee", anim:"galaxia", animLabel:"?? Gal�xia", popular:true,
+    promo:27, normal:49, cor:"#22d3ee", anim:"galaxia", animLabel:"🎙️ Galáxia", popular:true,
 
     preco_mensal:27, preco_anual:22, creditos_anual:1100,
 
-    features:["900 cr�ditos/m�s","90 imagens IA","12 v�deos","Clonagem de voz","Chat com GPT-4o","Score Viral","Tend�ncias em tempo real"],
+    features:["900 créditos/mês","90 imagens IA","12 vídeos","Clonagem de voz","Chat com GPT-4o","Score Viral","Tendências em tempo real"],
 
     modelo:"GPT-4o via AIML"
 
   },
 
-  { id:"pro", nome:"Pro", emoji:"???", desc:"Alto volume",
+  { id:"pro", nome:"Pro", emoji:"🎙️", desc:"Alto volume",
 
     creditos:2500, imgs:250, vids:35, voz:true,
 
-    promo:57, normal:99, cor:"#9d5cff", anim:"buraco", animLabel:"??? Buraco Negro",
+    promo:57, normal:99, cor:"#9d5cff", anim:"buraco", animLabel:"🎙️ Buraco Negro",
 
     preco_mensal:57, preco_anual:47, creditos_anual:3000,
 
-    features:["2.500 cr�ditos/m�s","250 imagens IA","35 v�deos","Clonagem de voz","Chat com Claude Haiku","An�lise de perfil avan�ada","Mem�ria do Vortex","Suporte priorit�rio"],
+    features:["2.500 créditos/mês","250 imagens IA","35 vídeos","Clonagem de voz","Chat com Claude Haiku","Análise de perfil avançada","Memória do Vortex","Suporte prioritário"],
 
     modelo:"Claude Haiku"
 
   },
 
-  { id:"elite", nome:"Elite", emoji:"?", desc:"Sem preocupa��o",
+  { id:"elite", nome:"Elite", emoji:"🎙️", desc:"Sem preocupação",
 
     creditos:8000, imgs:800, vids:120, voz:true,
 
-    promo:97, normal:199, cor:"#f472b6", anim:"portal", animLabel:"? Portal C�smico",
+    promo:97, normal:199, cor:"#f472b6", anim:"portal", animLabel:"🎙️ Portal Cósmico",
 
     preco_mensal:97, preco_anual:80, creditos_anual:10000,
 
-    features:["8.000 cr�ditos/m�s","800 imagens IA","120 v�deos","Clonagem de voz premium","Chat com Claude Sonnet","Todos os recursos","API pr�pria (em breve)","Suporte VIP 24h"],
+    features:["8.000 créditos/mês","800 imagens IA","120 vídeos","Clonagem de voz premium","Chat com Claude Sonnet","Todos os recursos","API própria (em breve)","Suporte VIP 24h"],
 
     modelo:"Claude Sonnet"
 
@@ -5854,37 +5859,37 @@ const PACKS = [
 
   {
 
-    id:"basico", nome:"Pack B�sico", emoji:"?", creditos:500,
+    id:"basico", nome:"Pack Básico", emoji:"💎", creditos:500,
 
     promo:15, normal:19, cor:"#fbbf24",
 
-    desc:"Ideal para testar mais � sem prazo de validade",
+    desc:"Ideal para testar mais — sem prazo de validade",
 
-    features:["500 cr�ditos extras","Sem expira��o","~50 roteiros ou 100 imagens"],
+    features:["500 créditos extras","Sem expiração","~50 roteiros ou 100 imagens"],
 
   },
 
   {
 
-    id:"pro", nome:"Pack Pro", emoji:"??", creditos:2000,
+    id:"pro", nome:"Pack Pro", emoji:"✍️", creditos:2000,
 
     promo:45, normal:59, cor:"#9d5cff", popular:true,
 
-    desc:"Melhor custo-benef�cio � 22% mais barato por cr�dito",
+    desc:"Melhor custo-benefício — 22% mais barato por crédito",
 
-    features:["2.000 cr�ditos extras","Sem expira��o","~200 roteiros ou 400 imagens"],
+    features:["2.000 créditos extras","Sem expiração","~200 roteiros ou 400 imagens"],
 
   },
 
   {
 
-    id:"max", nome:"Pack Max", emoji:"??", creditos:5000,
+    id:"max", nome:"Pack Max", emoji:"✍️", creditos:5000,
 
     promo:89, normal:119, cor:"#f472b6",
 
-    desc:"Para quem cria muito � 40% mais barato por cr�dito",
+    desc:"Para quem cria muito — 40% mais barato por crédito",
 
-    features:["5.000 cr�ditos extras","Sem expira��o","~500 roteiros ou 1.000 imagens"],
+    features:["5.000 créditos extras","Sem expiração","~500 roteiros ou 1.000 imagens"],
 
   },
 
@@ -6080,45 +6085,45 @@ function GeradorImagens() {
 
   const ESTILOS = [
 
-    { id:"realista", label:"?? Realista", prompt:"photorealistic, professional photography, 8k" },
+    { id:"realista", label:"✨ Realista", prompt:"photorealistic, professional photography, 8k" },
 
-    { id:"cinematico", label:"?? Cinematogr�fico", prompt:"cinematic, movie scene, dramatic lighting" },
+    { id:"cinematico", label:"✨ Cinematográfico", prompt:"cinematic, movie scene, dramatic lighting" },
 
-    { id:"anime", label:"?? Anime", prompt:"anime style, vibrant colors, manga art" },
+    { id:"anime", label:"✨ Anime", prompt:"anime style, vibrant colors, manga art" },
 
-    { id:"dark", label:"?? Dark", prompt:"dark atmosphere, moody, gothic, dramatic shadows" },
+    { id:"dark", label:"✨ Dark", prompt:"dark atmosphere, moody, gothic, dramatic shadows" },
 
-    { id:"cartoon", label:"?? Cartoon", prompt:"cartoon style, bold colors, illustrated" },
+    { id:"cartoon", label:"✨ Cartoon", prompt:"cartoon style, bold colors, illustrated" },
 
-    { id:"3d", label:"?? 3D", prompt:"3D render, octane render, highly detailed" },
+    { id:"3d", label:"🧊 3D", prompt:"3D render, octane render, highly detailed" },
 
   ];
 
   const MODELOS_IMG = [
 
-    // Gr�tis
+    // Grátis
 
-    { id:"pollinations",   nome:"?? Pollinations",      desc:"Ilimitado � Gr�tis",     creditos:0, cor:"#10B981", endpoint:"pollinations", free:true, grupo:"Gr�tis" },
+    { id:"pollinations",   nome:"💎 Pollinations",      desc:"Ilimitado — Grátis",     creditos:0, cor:"#10B981", endpoint:"pollinations", free:true, grupo:"Grátis" },
 
-    { id:"hf_flux",        nome:"?? FLUX Schnell HF",   desc:"HuggingFace � Gr�tis",   creditos:0, cor:"#F59E0B", endpoint:"hf_flux",      free:true, grupo:"Gr�tis" },
+    { id:"hf_flux",        nome:"💎 FLUX Schnell HF",   desc:"HuggingFace — Grátis",   creditos:0, cor:"#F59E0B", endpoint:"hf_flux",      free:true, grupo:"Grátis" },
 
-    { id:"gemini",         nome:"?? Nano Banana Pro",   desc:"Google � Gr�tis",        creditos:0, cor:"#4285F4", endpoint:"gemini",       free:true, grupo:"Gr�tis" },
+    { id:"gemini",         nome:"💎 Nano Banana Pro",   desc:"Google — Grátis",        creditos:0, cor:"#4285F4", endpoint:"gemini",       free:true, grupo:"Grátis" },
 
-    // AIML � usa cr�ditos da sua key
+    // AIML — usa créditos da sua key
 
-    { id:"aiml_flux_schnell",nome:"? FLUX Schnell AIML", desc:"AIML � R�pido",        creditos:5, cor:"#7b2fff", endpoint:"aiml_flux",    aiml:true, grupo:"AIML" },
+    { id:"aiml_flux_schnell",nome:"💎 FLUX Schnell AIML", desc:"AIML — Rápido",        creditos:5, cor:"#7b2fff", endpoint:"aiml_flux",    aiml:true, grupo:"AIML" },
 
-    { id:"aiml_flux_dev",    nome:"?? FLUX Dev AIML",    desc:"AIML � Alta qualidade", creditos:10, cor:"#9d5cff", endpoint:"aiml_flux_dev",aiml:true, grupo:"AIML" },
+    { id:"aiml_flux_dev",    nome:"💎 FLUX Dev AIML",    desc:"AIML — Alta qualidade", creditos:10, cor:"#9d5cff", endpoint:"aiml_flux_dev",aiml:true, grupo:"AIML" },
 
-    { id:"aiml_gpt_image",   nome:"??? GPT Image 1.5",   desc:"AIML � OpenAI premium", creditos:10, cor:"#f472b6", endpoint:"aiml_gpt",     aiml:true, grupo:"AIML" },
+    { id:"aiml_gpt_image",   nome:"💎 GPT Image 1.5",   desc:"AIML — OpenAI premium", creditos:10, cor:"#f472b6", endpoint:"aiml_gpt",     aiml:true, grupo:"AIML" },
 
-    // FAL premium � cr�ditos calculados com margem de seguran�a real
+    // FAL premium — créditos calculados com margem de segurança real
 
-    { id:"flux_dev",  nome:"Flux Dev",        desc:"FAL � Thumbnails",      creditos:10,  cor:"#7C3AED", endpoint:"flux-dev",  grupo:"FAL", plano_min:"creator" },
+    { id:"flux_dev",  nome:"Flux Dev",        desc:"FAL — Thumbnails",      creditos:10,  cor:"#7C3AED", endpoint:"flux-dev",  grupo:"FAL", plano_min:"creator" },
 
-    { id:"ideogram",  nome:"Ideogram v2 ?",  desc:"FAL � Texto em imagem", creditos:25, cor:"#F59E0B", endpoint:"ideogram",  grupo:"FAL", plano_min:"pro" },
+    { id:"ideogram",  nome:"Ideogram v2 ?",  desc:"FAL — Texto em imagem", creditos:25, cor:"#F59E0B", endpoint:"ideogram",  grupo:"FAL", plano_min:"pro" },
 
-    { id:"stability", nome:"Stability Ultra", desc:"FAL � Ultra realista",  creditos:20, cor:"#EF4444", endpoint:"stability", grupo:"FAL", plano_min:"pro" },
+    { id:"stability", nome:"Stability Ultra", desc:"FAL — Ultra realista",  creditos:20, cor:"#EF4444", endpoint:"stability", grupo:"FAL", plano_min:"pro" },
 
   ];
 
@@ -6135,6 +6140,8 @@ function GeradorImagens() {
   const [progresso,setProgresso]=useState(0);
 
   const [resultado,setResultado]=useState(null);
+  const resultadoRef = useRef(null);
+  useEffect(()=>{ if(resultado) setTimeout(()=>resultadoRef.current?.scrollIntoView({behavior:"smooth",block:"start"}),150); },[resultado]);
 
   const [erro,setErro]=useState("");
 
@@ -6194,7 +6201,7 @@ function GeradorImagens() {
 
       <div className="page-header">
 
-        <div className="eyebrow"><div className="eyebrow-dot"/>IA & Cria��o</div>
+        <div className="eyebrow"><div className="eyebrow-dot"/>IA & Criação</div>
 
         <h1 className="page-title">Gerador de Imagens</h1>
 
@@ -6214,7 +6221,7 @@ function GeradorImagens() {
 
             <span style={{width:6,height:6,borderRadius:"50%",background:"#7C3AED",display:"inline-block"}}/>
 
-            Gerado com Vortex � clique para copiar o prompt
+            Gerado com Vortex — clique para copiar o prompt
 
           </div>
 
@@ -6226,21 +6233,21 @@ function GeradorImagens() {
 
           {[
 
-            {img:"https://picsum.photos/seed/terror1/300/200",tag:"Terror",tagCor:"#ef4444",titulo:"A Noite Que Mudou Tudo",sub:"True crime � 2.3M views",prompt:"homem sozinho em corredor escuro, sombra amea�adora, terror psicol�gico, cinematogr�fico, thumbnail viral"},
+            {img:"https://picsum.photos/seed/terror1/300/200",tag:"Terror",tagCor:"#ef4444",titulo:"A Noite Que Mudou Tudo",sub:"True crime — 2.3M views",prompt:"homem sozinho em corredor escuro, sombra ameaçadora, terror psicológico, cinematográfico, thumbnail viral"},
 
-            {img:"https://picsum.photos/seed/gaming2/300/200",tag:"Gaming",tagCor:"#3b82f6",titulo:"Level Imposs�vel",sub:"FPS gameplay � 4.1M views",prompt:"personagem de game em batalha �pica, explos�es neon, thumbnail viral gaming TikTok"},
+            {img:"https://picsum.photos/seed/gaming2/300/200",tag:"Gaming",tagCor:"#3b82f6",titulo:"Level Impossível",sub:"FPS gameplay — 4.1M views",prompt:"personagem de game em batalha épica, explosões neon, thumbnail viral gaming TikTok"},
 
-            {img:"https://picsum.photos/seed/crypto3/300/200",tag:"Finan�as",tagCor:"#f59e0b",titulo:"R$50k em 30 Dias",sub:"Crypto � 1.8M views",prompt:"homem surpreso com gr�fico de crypto explodindo, dinheiro, thumbnail viral finan�as"},
+            {img:"https://picsum.photos/seed/crypto3/300/200",tag:"Finanças",tagCor:"#f59e0b",titulo:"R$50k em 30 Dias",sub:"Crypto — 1.8M views",prompt:"homem surpreso com gráfico de crypto explodindo, dinheiro, thumbnail viral finanças"},
 
-            {img:"https://picsum.photos/seed/sunrise4/300/200",tag:"Lifestyle",tagCor:"#10b981",titulo:"Acordei �s 4h por 30d",sub:"Motivacional � 3.5M views",prompt:"silhueta dram�tica ao nascer do sol, c�u laranja e roxo, motivacional, thumbnail viral"},
+            {img:"https://picsum.photos/seed/sunrise4/300/200",tag:"Lifestyle",tagCor:"#10b981",titulo:"Acordei —s 4h por 30d",sub:"Motivacional — 3.5M views",prompt:"silhueta dramática ao nascer do sol, céu laranja e roxo, motivacional, thumbnail viral"},
 
-            {img:"https://picsum.photos/seed/anime5/300/200",tag:"Anime",tagCor:"#ec4899",titulo:"Protagonista �pico",sub:"Edit � 5.2M views",prompt:"personagem anime em pose �pica com aura de poder, estilo Jujutsu Kaisen, thumbnail viral"},
+            {img:"https://picsum.photos/seed/anime5/300/200",tag:"Anime",tagCor:"#ec4899",titulo:"Protagonista épico",sub:"Edit — 5.2M views",prompt:"personagem anime em pose épica com aura de poder, estilo Jujutsu Kaisen, thumbnail viral"},
 
-            {img:"https://picsum.photos/seed/dark6/300/200",tag:"Dark Art",tagCor:"#6b7280",titulo:"Segredo Sombrio",sub:"Mist�rio � 2.8M views",prompt:"rosto misterioso emergindo das sombras, luz dram�tica, atmosfera dark cinematogr�fica"},
+            {img:"https://picsum.photos/seed/dark6/300/200",tag:"Dark Art",tagCor:"#6b7280",titulo:"Segredo Sombrio",sub:"Mistério — 2.8M views",prompt:"rosto misterioso emergindo das sombras, luz dramática, atmosfera dark cinematográfica"},
 
-            {img:"https://picsum.photos/seed/tech7/300/200",tag:"Tech",tagCor:"#06b6d4",titulo:"IA vai te substituir",sub:"Tecnologia � 6.1M views",prompt:"rob� futurista com IA, c�digo hologr�fico, est�tica cyberpunk, thumbnail viral tech"},
+            {img:"https://picsum.photos/seed/tech7/300/200",tag:"Tech",tagCor:"#06b6d4",titulo:"IA vai te substituir",sub:"Tecnologia — 6.1M views",prompt:"robô futurista com IA, código holográfico, estética cyberpunk, thumbnail viral tech"},
 
-            {img:"https://picsum.photos/seed/fitness8/300/200",tag:"Fitness",tagCor:"#f97316",titulo:"Transforma��o 90 dias",sub:"Fitness � 4.4M views",prompt:"transforma��o f�sica dram�tica, luz intensa de academia, silhueta musculosa, thumbnail fitness"},
+            {img:"https://picsum.photos/seed/fitness8/300/200",tag:"Fitness",tagCor:"#f97316",titulo:"Transformação 90 dias",sub:"Fitness — 4.4M views",prompt:"transformação física dramática, luz intensa de academia, silhueta musculosa, thumbnail fitness"},
 
           ].map((ex,i)=>(
 
@@ -6266,7 +6273,7 @@ function GeradorImagens() {
 
               {/* Badge */}
 
-              <div style={{position:"absolute",top:7,right:8,background:"rgba(124,92,252,.7)",borderRadius:6,padding:"2px 6px",fontSize:9,color:"white",fontWeight:600,backdropFilter:"blur(4px)"}}>? Vortex</div>
+              <div style={{position:"absolute",top:7,right:8,background:"rgba(124,92,252,.7)",borderRadius:6,padding:"2px 6px",fontSize:9,color:"white",fontWeight:600,backdropFilter:"blur(4px)"}}>✨  Vortex</div>
 
               {/* Info */}
 
@@ -6304,7 +6311,7 @@ function GeradorImagens() {
 
               <div style={{fontSize:11,color:"var(--text3)",marginBottom:6}}>{m.desc}</div>
 
-              <span style={{fontSize:11,color:"var(--text3)",fontWeight:600}}>?? {m.creditos} cr�ditos</span>
+              <span style={{fontSize:11,color:"var(--text3)",fontWeight:600}}>💎 {m.creditos} créditos</span>
 
             </button>
 
@@ -6352,7 +6359,7 @@ function GeradorImagens() {
 
           <textarea className="input" rows={4}
 
-            placeholder="Ex: homem olhando para explos�o de luz, perspectiva dram�tica, cores vibrantes, thumbnail TikTok..."
+            placeholder="Ex: homem olhando para explosão de luz, perspectiva dramática, cores vibrantes, thumbnail TikTok..."
 
             value={prompt} onChange={e=>setPrompt(e.target.value)} disabled={loading}/>
 
@@ -6362,9 +6369,9 @@ function GeradorImagens() {
 
         <div style={{background:"#7C3AED12",border:"1px solid #7C3AED30",borderRadius:8,padding:"8px 12px",marginBottom:12,display:"flex",justifyContent:"space-between"}}>
 
-          <span style={{fontSize:13,color:"#7C3AED",fontWeight:600}}>{modelo.nome}{estilo?` � ${estilo.label}`:""}</span>
+          <span style={{fontSize:13,color:"#7C3AED",fontWeight:600}}>{modelo.nome}{estilo?` — ${estilo.label}`:""}</span>
 
-          <span style={{fontSize:13,color:"var(--text2)"}}>?? {modelo.creditos} cr�ditos</span>
+          <span style={{fontSize:13,color:"var(--text2)"}}>💎 {modelo.creditos} créditos</span>
 
         </div>
 
@@ -6418,9 +6425,9 @@ function GeradorImagens() {
 
             padding:"8px 12px",background:"rgba(255,255,255,.03)",borderRadius:8,marginBottom:8}}>
 
-            <span style={{fontSize:12,color:"var(--text3)"}}>?? Custo: <strong style={{color:"var(--text2)"}}>{modelo.creditos} cr�ditos</strong></span>
+            <span style={{fontSize:12,color:"var(--text3)"}}>💎  Custo: <strong style={{color:"var(--text2)"}}>{modelo.creditos} créditos</strong></span>
 
-            <span style={{fontSize:11,color:"var(--text3)"}}>{"� R$"+(modelo.creditos*0.023).toFixed(2)}</span>
+            <span style={{fontSize:11,color:"var(--text3)"}}>{"— R$"+(modelo.creditos*0.023).toFixed(2)}</span>
 
           </div>
 
@@ -6428,7 +6435,7 @@ function GeradorImagens() {
 
 
 
-        {erro&&<div style={{color:"#f87171",fontSize:13,marginBottom:8,padding:"8px 12px",background:"#f8717118",borderRadius:8}}>?? {erro}</div>}
+        {erro&&<div style={{color:"#f87171",fontSize:13,marginBottom:8,padding:"8px 12px",background:"#f8717118",borderRadius:8}}>⚠️ {erro}</div>}
 
 
 
@@ -6436,7 +6443,7 @@ function GeradorImagens() {
 
           style={{background:loading||!prompt.trim()?"var(--surface2)":"linear-gradient(135deg,#7C3AED,#A855F7)",color:loading||!prompt.trim()?"var(--text3)":"white",border:"none"}}>
 
-          {loading?"? Gerando...":"? Gerar Imagem"}
+          {loading?"🖼️ Gerando...":"🖼️ Gerar Imagem"}
 
         </button>
 
@@ -6446,9 +6453,9 @@ function GeradorImagens() {
 
       {resultado&&(
 
-        <div className="card">
+        <div className="card" ref={resultadoRef}>
 
-          <div style={{fontWeight:700,marginBottom:12,color:"#7C3AED"}}>? Imagem gerada!</div>
+          <div style={{fontWeight:700,marginBottom:12,color:"#7C3AED"}}>🖼️  Imagem gerada!</div>
 
           <img 
 
@@ -6464,7 +6471,7 @@ function GeradorImagens() {
 
           <div style={{fontSize:11,color:"var(--text3)",textAlign:"center",marginBottom:4}}>
 
-            ?? {modeloAtual} � <a href={resultado} target="_blank" rel="noreferrer" style={{color:"#7C3AED"}}>abrir em tela cheia</a>
+            🤖 {modeloAtual} — <a href={resultado} target="_blank" rel="noreferrer" style={{color:"#7C3AED"}}>abrir em tela cheia</a>
 
           </div>
 
@@ -6480,9 +6487,9 @@ function GeradorImagens() {
 
               });
 
-              alert("? Vortex aprendeu! Pr�ximas imagens ser�o ainda melhores.");
+              alert("✨ Vortex aprendeu! Próximas imagens serão ainda melhores.");
 
-            }} style={{fontSize:16,padding:"4px 12px",background:"rgba(123,47,255,.1)",border:"0.5px solid rgba(123,47,255,.3)",borderRadius:8,cursor:"pointer"}}>?? Gostei</button>
+            }} style={{fontSize:16,padding:"4px 12px",background:"rgba(123,47,255,.1)",border:"0.5px solid rgba(123,47,255,.3)",borderRadius:8,cursor:"pointer"}}>🧠  Gostei</button>
 
             <button onClick={()=>{
 
@@ -6494,9 +6501,9 @@ function GeradorImagens() {
 
               });
 
-              alert("?? Feedback registrado!");
+              alert("💬 Feedback registrado!");
 
-            }} style={{fontSize:16,padding:"4px 12px",background:"rgba(255,100,100,.08)",border:"0.5px solid rgba(255,100,100,.2)",borderRadius:8,cursor:"pointer"}}>?? Melhorar</button>
+            }} style={{fontSize:16,padding:"4px 12px",background:"rgba(255,100,100,.08)",border:"0.5px solid rgba(255,100,100,.2)",borderRadius:8,cursor:"pointer"}}>🛠️  Melhorar</button>
 
           </div>
 
@@ -6508,7 +6515,7 @@ function GeradorImagens() {
 
               style={{padding:"10px",background:"#7C3AED",color:"white",borderRadius:8,textAlign:"center",fontSize:13,fontWeight:600,textDecoration:"none"}}>
 
-              ?? Baixar
+              ⬇️  Baixar
 
             </a>
 
@@ -6516,7 +6523,7 @@ function GeradorImagens() {
 
               style={{padding:"10px",background:"linear-gradient(135deg,#0EA5E9,#38BDF8)",color:"white",border:"none",borderRadius:8,cursor:"pointer",fontSize:13,fontWeight:700}}>
 
-              ?? Editar
+              🛠️  Editar
 
             </button>
 
@@ -6524,7 +6531,7 @@ function GeradorImagens() {
 
               style={{padding:"10px",background:"var(--surface2)",border:"1px solid var(--border)",borderRadius:8,cursor:"pointer",fontSize:13}}>
 
-              ?? Nova
+              🖼️  Nova
 
             </button>
 
@@ -6558,7 +6565,7 @@ function GeradorImagens() {
 
 // ------------------------------------------------------
 
-// EDITOR VISUAL DE THUMBNAIL � Fabric.js no browser
+// EDITOR VISUAL DE THUMBNAIL — Fabric.js no browser
 
 // ------------------------------------------------------
 
@@ -6594,15 +6601,15 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
     {id:"nenhum", label:"Original"},
 
-    {id:"dark", label:"?? Dark"},
+    {id:"dark", label:"✨ Dark"},
 
-    {id:"cinema", label:"?? Cinem�tico"},
+    {id:"cinema", label:"✨ Cinemático"},
 
-    {id:"contraste", label:"? Alto Contraste"},
+    {id:"contraste", label:"✨ Alto Contraste"},
 
-    {id:"vermelho", label:"?? Terror"},
+    {id:"vermelho", label:"✨ Terror"},
 
-    {id:"azul", label:"?? Tech"},
+    {id:"azul", label:"✨ Tech"},
 
   ];
 
@@ -6674,7 +6681,7 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
 
 
-        // Adicionar t�tulo inicial
+        // Adicionar título inicial
 
         if(tituloInicial){
 
@@ -6802,19 +6809,19 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
     const elementos = {
 
-      seta: '??',
+      seta: '➡️',
 
-      fogo: '??',
+      fogo: '🔥',
 
-      choque: '??',
+      choque: '⚡',
 
-      bomba: '??',
+      bomba: '💣',
 
-      alerta: '??',
+      alerta: '⚠️',
 
     };
 
-    const txt = new window.fabric.Text(elementos[tipo]||'?', {
+    const txt = new window.fabric.Text(elementos[tipo]||'✨', {
 
       left:400, top:400, fontSize:120,
 
@@ -6862,7 +6869,7 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
         <div style={{display:"flex",alignItems:"center",gap:8}}>
 
-          <span style={{fontSize:20}}>??</span>
+          <span style={{fontSize:20}}>✨</span>
 
           <span style={{fontWeight:700,color:"#A855F7",fontSize:15}}>Editor de Thumbnail</span>
 
@@ -6872,13 +6879,13 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
           <button onClick={baixar} style={{background:"linear-gradient(135deg,#7C3AED,#A855F7)",color:"white",border:"none",borderRadius:8,padding:"8px 16px",fontWeight:700,cursor:"pointer",fontSize:13}}>
 
-            ?? Baixar
+            ⬇️  Baixar
 
           </button>
 
           <button onClick={onClose} style={{background:"var(--surface2)",color:"var(--text2)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 12px",cursor:"pointer",fontSize:13}}>
 
-            ?
+            ✨
 
           </button>
 
@@ -6920,7 +6927,7 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
           <div style={{marginBottom:12}}>
 
-            <label style={{fontSize:11,color:"var(--text3)",display:"block",marginBottom:4}}>T�TULO</label>
+            <label style={{fontSize:11,color:"var(--text3)",display:"block",marginBottom:4}}>TÍTULO</label>
 
             <input value={titulo} onChange={e=>setTitulo(e.target.value)}
 
@@ -6928,7 +6935,7 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
             <button onClick={adicionarTexto} style={{width:"100%",marginTop:4,background:"#7C3AED",color:"white",border:"none",borderRadius:6,padding:"6px",cursor:"pointer",fontSize:11,fontWeight:600}}>
 
-              + Adicionar T�tulo
+              + Adicionar Título
 
             </button>
 
@@ -6936,11 +6943,11 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
 
 
-          {/* Subt�tulo */}
+          {/* Subtítulo */}
 
           <div style={{marginBottom:12}}>
 
-            <label style={{fontSize:11,color:"var(--text3)",display:"block",marginBottom:4}}>SUBT�TULO</label>
+            <label style={{fontSize:11,color:"var(--text3)",display:"block",marginBottom:4}}>SUBTÍTULO</label>
 
             <input value={subtitulo} onChange={e=>setSubtitulo(e.target.value)}
 
@@ -6948,7 +6955,7 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
             <button onClick={adicionarSubtitulo} style={{width:"100%",marginTop:4,background:"#0EA5E9",color:"white",border:"none",borderRadius:6,padding:"6px",cursor:"pointer",fontSize:11,fontWeight:600}}>
 
-              + Adicionar Subt�tulo
+              + Adicionar Subtítulo
 
             </button>
 
@@ -7030,7 +7037,7 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
             <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
 
-              {[["seta","??"],["fogo","??"],["choque","??"],["bomba","??"],["alerta","??"]].map(([id,emoji])=>(
+              {[["seta","➡️"],["fogo","🔥"],["choque","⚡"],["bomba","💣"],["alerta","⚠️"]].map(([id,emoji])=>(
 
                 <button key={id} onClick={()=>adicionarElemento(id)}
 
@@ -7054,7 +7061,7 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
             style={{width:"100%",padding:"8px",background:"#ef444422",border:"1px solid #ef4444",borderRadius:6,color:"#ef4444",cursor:"pointer",fontSize:12,marginBottom:8}}>
 
-            ??? Remover selecionado
+            ⬇️  Remover selecionado
 
           </button>
 
@@ -7064,7 +7071,7 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
             style={{width:"100%",padding:"10px",background:"linear-gradient(135deg,#7C3AED,#A855F7)",border:"none",borderRadius:8,color:"white",cursor:"pointer",fontSize:13,fontWeight:700}}>
 
-            ?? Baixar Thumbnail
+            🖼️  Baixar Thumbnail
 
           </button>
 
@@ -7086,9 +7093,9 @@ function EditorThumbnail({ imagemUrl, tituloInicial="", onClose }) {
 
 // --------------------------------------------------------------
 
-// VORTEX STUDIO � Pipeline completo de v�deo IA
+// VORTEX STUDIO — Pipeline completo de vídeo IA
 
-// Claude ? ElevenLabs ? FLUX ? Kling = V�deo �nico Vortex
+// Claude ? ElevenLabs ? FLUX ? Kling = Vídeo único Vortex
 
 // --------------------------------------------------------------
 
@@ -7114,15 +7121,15 @@ function VortexStudio() {
 
   const ESTILOS = [
 
-    { id:"cinematografico", nome:"?? Cinematogr�fico", desc:"Dark e dram�tico" },
+    { id:"cinematografico", nome:"📈 Cinematográfico", desc:"Dark e dramático" },
 
-    { id:"viral",           nome:"?? Viral",           desc:"Vibrante e din�mico" },
+    { id:"viral",           nome:"📈 Viral",           desc:"Vibrante e dinâmico" },
 
-    { id:"terror",          nome:"?? Terror",          desc:"Suspense e horror" },
+    { id:"terror",          nome:"✨ Terror",          desc:"Suspense e horror" },
 
-    { id:"gaming",          nome:"?? Gaming",          desc:"Neon e energia" },
+    { id:"gaming",          nome:"✨ Gaming",          desc:"Neon e energia" },
 
-    { id:"educacional",     nome:"?? Clean",           desc:"Limpo e profissional" },
+    { id:"educacional",     nome:"💎 Clean",           desc:"Limpo e profissional" },
 
   ];
 
@@ -7130,15 +7137,15 @@ function VortexStudio() {
 
   const MOTORES = [
 
-    { id:"wan22_fast",  nome:"? R�pido",      creditos:60,  plano:"starter", desc:"Gera��o em segundos" },
+    { id:"wan22_fast",  nome:"🖼️ Rápido",      creditos:60,  plano:"starter", desc:"Geração em segundos" },
 
-    { id:"kling3_std",  nome:"?? Padr�o",      creditos:90,  plano:"creator", desc:"Alta qualidade 4K" },
+    { id:"kling3_std",  nome:"🖼️ Padrão",      creditos:90,  plano:"creator", desc:"Alta qualidade 4K" },
 
-    { id:"kling3_pro",  nome:"?? Pro",         creditos:150, plano:"pro",     desc:"Movimentos ultra naturais" },
+    { id:"kling3_pro",  nome:"💎 Pro",         creditos:150, plano:"pro",     desc:"Movimentos ultra naturais" },
 
-    { id:"luma_ray3",   nome:"?? Premium",     creditos:155, plano:"pro",     desc:"HDR + cores reais" },
+    { id:"luma_ray3",   nome:"💎 Premium",     creditos:155, plano:"pro",     desc:"HDR + cores reais" },
 
-    { id:"veo31_fast",  nome:"?? Ultra",       creditos:185, plano:"elite",   desc:"M�xima qualidade poss�vel" },
+    { id:"veo31_fast",  nome:"💎 Ultra",       creditos:185, plano:"elite",   desc:"Máxima qualidade possível" },
 
   ];
 
@@ -7148,13 +7155,13 @@ function VortexStudio() {
 
   const ETAPAS = [
 
-    { icon:"??", nome:"Criando roteiro",      desc:"Desenvolvendo narrativa e cenas..." },
+    { icon:"✍️", nome:"Criando roteiro",      desc:"Desenvolvendo narrativa e cenas..." },
 
-    { icon:"???", nome:"Gerando narra��o",     desc:"Sintetizando voz profissional..." },
+    { icon:"🎙️", nome:"Gerando narração",     desc:"Sintetizando voz profissional..." },
 
-    { icon:"??", nome:"Renderizando cena",    desc:"Construindo identidade visual..." },
+    { icon:"🎙️", nome:"Renderizando cena",    desc:"Construindo identidade visual..." },
 
-    { icon:"??", nome:"Animando v�deo",       desc:"Dando vida � cena final..." },
+    { icon:"🎬", nome:"Animando vídeo",       desc:"Dando vida — cena final..." },
 
   ];
 
@@ -7166,7 +7173,7 @@ function VortexStudio() {
 
   async function criar() {
 
-    if(!tema.trim()) { setErro("Descreva o tema do seu v�deo"); return; }
+    if(!tema.trim()) { setErro("Descreva o tema do seu vídeo"); return; }
 
     setLoading(true);
 
@@ -7236,7 +7243,7 @@ function VortexStudio() {
 
       clearInterval(timer);
 
-      setErro(e.message || "Erro ao criar v�deo. Tente novamente.");
+      setErro(e.message || "Erro ao criar vídeo. Tente novamente.");
 
       setEtapaAtual(0);
 
@@ -7262,19 +7269,19 @@ function VortexStudio() {
 
         <h1 className="page-title">Vortex <em>Studio</em></h1>
 
-        <p className="page-sub">Descreva sua ideia. O Vortex cria o v�deo completo � roteiro, voz, imagem e movimento.</p>
+        <p className="page-sub">Descreva sua ideia. O Vortex cria o vídeo completo — roteiro, voz, imagem e movimento.</p>
 
       </div>
 
 
 
-      {/* Input principal � grande e limpo */}
+      {/* Input principal — grande e limpo */}
 
       {!loading && !resultado && (
 
         <div className="card" style={{marginBottom:12}}>
 
-          <label className="label" style={{fontSize:13}}>Qual � a ideia do seu v�deo?</label>
+          <label className="label" style={{fontSize:13}}>Qual é a ideia do seu vídeo?</label>
 
           <textarea className="input" rows={3}
 
@@ -7324,7 +7331,7 @@ function VortexStudio() {
 
               <select className="input" value={nicho} onChange={e=>setNicho(e.target.value)}>
 
-                {["geral","terror","gaming","finan�as","fitness","tech","lifestyle","anime","motivacional"].map(n=>(
+                {["geral","terror","gaming","finanças","fitness","tech","lifestyle","anime","motivacional"].map(n=>(
 
                   <option key={n} value={n}>{n.charAt(0).toUpperCase()+n.slice(1)}</option>
 
@@ -7342,7 +7349,7 @@ function VortexStudio() {
 
                 {MOTORES.map(m=>(
 
-                  <option key={m.id} value={m.id}>{m.nome} � {m.creditos}cr</option>
+                  <option key={m.id} value={m.id}>{m.nome} — {m.creditos}cr</option>
 
                 ))}
 
@@ -7362,7 +7369,7 @@ function VortexStudio() {
 
             <span style={{fontSize:12,color:"var(--text3)"}}>
 
-              ?? <strong style={{color:"var(--text)"}}>{motorAtual.creditos} cr�ditos</strong> � {motorAtual.desc}
+              💎 <strong style={{color:"var(--text)"}}>{motorAtual.creditos} créditos</strong> — {motorAtual.desc}
 
             </span>
 
@@ -7384,7 +7391,7 @@ function VortexStudio() {
 
           {erro&&<div style={{color:"#f87171",fontSize:12,marginBottom:8,
 
-            padding:"8px 12px",background:"#f8717118",borderRadius:8}}>?? {erro}</div>}
+            padding:"8px 12px",background:"#f8717118",borderRadius:8}}>⚠️ {erro}</div>}
 
 
 
@@ -7398,7 +7405,7 @@ function VortexStudio() {
 
               border:"none",fontSize:14,padding:"14px",fontWeight:700}}>
 
-            ?? Criar V�deo � {motorAtual.creditos} cr�ditos
+            🎬  Criar Vídeo — {motorAtual.creditos} créditos
 
           </button>
 
@@ -7414,19 +7421,19 @@ function VortexStudio() {
 
         <div className="card" style={{textAlign:"center",padding:"2rem 1rem"}}>
 
-          <div style={{fontSize:48,marginBottom:16,animation:"pulse 1.5s infinite"}}>??</div>
+          <div style={{fontSize:48,marginBottom:16,animation:"pulse 1.5s infinite"}}>✨</div>
 
           <div style={{fontFamily:"var(--fh)",fontSize:20,fontWeight:800,
 
             marginBottom:8,color:"var(--text)"}}>
 
-            Vortex Studio est� criando...
+            Vortex Studio está criando...
 
           </div>
 
           <div style={{fontSize:13,color:"var(--text3)",marginBottom:24}}>
 
-            Isso pode levar at� 1 minuto. N�o feche essa tela.
+            Isso pode levar até 1 minuto. Não feche essa tela.
 
           </div>
 
@@ -7460,7 +7467,7 @@ function VortexStudio() {
 
                     border:`.5px solid ${feito?"#34d399":atual?"var(--purple)":"var(--border)"}`}}>
 
-                    {feito?"?":atual?"?":et.icon}
+                    {feito?"✓":atual?"●":et.icon}
 
                   </div>
 
@@ -7500,7 +7507,7 @@ function VortexStudio() {
 
           <div style={{fontWeight:800,marginBottom:12,fontSize:16,color:"var(--text)"}}>
 
-            ? Seu v�deo est� pronto!
+            🎬  Seu vídeo está pronto!
 
           </div>
 
@@ -7516,7 +7523,7 @@ function VortexStudio() {
 
               style={{textDecoration:"none",textAlign:"center",fontSize:13}}>
 
-              ?? Baixar v�deo
+              🎬  Baixar vídeo
 
             </a>
 
@@ -7524,7 +7531,7 @@ function VortexStudio() {
 
               onClick={()=>{setResultado(null);setEtapaAtual(0);}}>
 
-              ? Criar outro
+              ✨  Criar outro
 
             </button>
 
@@ -7536,7 +7543,7 @@ function VortexStudio() {
 
             fontSize:11,color:"var(--purple2)",textAlign:"center",fontWeight:600}}>
 
-            ? Criado com tecnologia exclusiva Vortex Studio
+            🎬  Criado com tecnologia exclusiva Vortex Studio
 
           </div>
 
@@ -7556,45 +7563,45 @@ function VortexStudio() {
 
 function GeradorVideos() {
 
-  // MODELOS de v�deo
+  // MODELOS de vídeo
 
   const MODELOS_VIDEO = [
 
-    { id:"studio",     nome:"? Vortex Studio",  tag:"Exclusivo",       creditos:90, cor:"#9333ea", api:"studio", plano_min:"creator", desc:"Pipeline completo � roteiro, voz, imagem e v�deo", aviso:null, studio:true },
+    { id:"studio",     nome:"🎙️ Vortex Studio",  tag:"Exclusivo",       creditos:90, cor:"#9333ea", api:"studio", plano_min:"creator", desc:"Pipeline completo — roteiro, voz, imagem e vídeo", aviso:null, studio:true },
 
-    { id:"hf_ltx",     nome:"?? LTX-Video",      tag:"Gr�tis",          creditos:0,  cor:"#F59E0B", api:"hf",  free:true,   plano_min:"free",    desc:"HuggingFace � Open source",         aviso:null },
+    { id:"hf_ltx",     nome:"🎙️ LTX-Video",      tag:"Grátis",          creditos:0,  cor:"#F59E0B", api:"hf",  free:true,   plano_min:"free",    desc:"HuggingFace — Open source",         aviso:null },
 
-    { id:"wan26_fast", nome:"? WAN 2.6 Fast",    tag:"Open source",     creditos:5,  cor:"#7C3AED", api:"fal", fal_model:"fal-ai/wan/t2v-1.3b",               plano_min:"starter", desc:"Alibaba � R�pido",           aviso:null },
+    { id:"wan26_fast", nome:"🖼️ WAN 2.6 Fast",    tag:"Open source",     creditos:5,  cor:"#7C3AED", api:"fal", fal_model:"fal-ai/wan/t2v-1.3b",               plano_min:"starter", desc:"Alibaba — Rápido",           aviso:null },
 
-    { id:"hailuo23",   nome:"?? Hailuo 2.3",      tag:"Custo-benef�cio", creditos:10, cor:"#8B5CF6", api:"fal", fal_model:"fal-ai/minimax/video-01-live",       plano_min:"starter", desc:"MiniMax � menos de 30s",    aviso:null },
+    { id:"hailuo23",   nome:"🎬 Hailuo 2.3",      tag:"Custo-benefício", creditos:10, cor:"#8B5CF6", api:"fal", fal_model:"fal-ai/minimax/video-01-live",       plano_min:"starter", desc:"MiniMax — menos de 30s",    aviso:null },
 
-    { id:"hunyuan_vid",nome:"?? Hunyuan Video",   tag:"Open source",     creditos:10, cor:"#EF4444", api:"fal", fal_model:"fal-ai/hunyuan-video",              plano_min:"starter", desc:"Tencent � 1080p",           aviso:null },
+    { id:"hunyuan_vid",nome:"🎬 Hunyuan Video",   tag:"Open source",     creditos:10, cor:"#EF4444", api:"fal", fal_model:"fal-ai/hunyuan-video",              plano_min:"starter", desc:"Tencent — 1080p",           aviso:null },
 
-    { id:"wan26_hd",   nome:"?? WAN 2.6 HD",      tag:"Alta qualidade",  creditos:15, cor:"#7C3AED", api:"fal", fal_model:"fal-ai/wan/t2v-5b-720p",            plano_min:"creator", desc:"Alibaba � 720p",            aviso:null },
+    { id:"wan26_hd",   nome:"💎 WAN 2.6 HD",      tag:"Alta qualidade",  creditos:15, cor:"#7C3AED", api:"fal", fal_model:"fal-ai/wan/t2v-5b-720p",            plano_min:"creator", desc:"Alibaba — 720p",            aviso:null },
 
-    { id:"seedance2",  nome:"?? Seedance 2.0",     tag:"#1 sem �udio",   creditos:15, cor:"#F59E0B", api:"fal", fal_model:"fal-ai/bytedance/seedance-1-lite",  plano_min:"creator", desc:"ByteDance � Top movement",  aviso:null },
+    { id:"seedance2",  nome:"🎙️ Seedance 2.0",     tag:"#1 sem áudio",   creditos:15, cor:"#F59E0B", api:"fal", fal_model:"fal-ai/bytedance/seedance-1-lite",  plano_min:"creator", desc:"ByteDance — Top movement",  aviso:null },
 
-    { id:"minimax_vid",nome:"?? Minimax Video",    tag:"Personagens",     creditos:15, cor:"#EC4899", api:"fal", fal_model:"fal-ai/minimax-video/video-01",     plano_min:"creator", desc:"MiniMax � Personagens",     aviso:null },
+    { id:"minimax_vid",nome:"🎬 Minimax Video",    tag:"Personagens",     creditos:15, cor:"#EC4899", api:"fal", fal_model:"fal-ai/minimax-video/video-01",     plano_min:"creator", desc:"MiniMax — Personagens",     aviso:null },
 
-    { id:"kling3_std", nome:"?? Kling 3.0",        tag:"4K � 60fps",      creditos:20, cor:"#0EA5E9", api:"fal", fal_model:"fal-ai/kling-video/v1.6/standard/text-to-video", plano_min:"creator", desc:"Kuaishou � 4K",  aviso:null },
+    { id:"kling3_std", nome:"🎬 Kling 3.0",        tag:"4K — 60fps",      creditos:20, cor:"#0EA5E9", api:"fal", fal_model:"fal-ai/kling-video/v1.6/standard/text-to-video", plano_min:"creator", desc:"Kuaishou — 4K",  aviso:null },
 
-    { id:"luma_dream", nome:"?? Luma Dream",       tag:"Surreal",         creditos:20, cor:"#10B981", api:"fal", fal_model:"fal-ai/luma-dream-machine",         plano_min:"creator", desc:"Luma AI � Cenas surreais",  aviso:null },
+    { id:"luma_dream", nome:"💎 Luma Dream",       tag:"Surreal",         creditos:20, cor:"#10B981", api:"fal", fal_model:"fal-ai/luma-dream-machine",         plano_min:"creator", desc:"Luma AI — Cenas surreais",  aviso:null },
 
-    { id:"happyhorse", nome:"?? HappyHorse 1.0",   tag:"#1 mundial",      creditos:30, cor:"#f472b6", api:"fal", fal_model:"fal-ai/alibaba/happyhorse",         plano_min:"pro",     desc:"Alibaba � lip-sync 7 idiomas", aviso:null },
+    { id:"happyhorse", nome:"💎 HappyHorse 1.0",   tag:"#1 mundial",      creditos:30, cor:"#f472b6", api:"fal", fal_model:"fal-ai/alibaba/happyhorse",         plano_min:"pro",     desc:"Alibaba — lip-sync 7 idiomas", aviso:null },
 
-    { id:"luma_ray3",  nome:"?? Luma Ray 3",       tag:"HDR 16-bit",      creditos:35, cor:"#10B981", api:"fal", fal_model:"fal-ai/luma-dream-machine/ray-3",   plano_min:"pro",     desc:"Luma AI � Primeiro HDR",    aviso:null },
+    { id:"luma_ray3",  nome:"💎 Luma Ray 3",       tag:"HDR 16-bit",      creditos:35, cor:"#10B981", api:"fal", fal_model:"fal-ai/luma-dream-machine/ray-3",   plano_min:"pro",     desc:"Luma AI — Primeiro HDR",    aviso:null },
 
-    { id:"kling3_pro", nome:"?? Kling 3.0 Pro",    tag:"Top � 4K 60fps",  creditos:40, cor:"#F59E0B", api:"fal", fal_model:"fal-ai/kling-video/v1.6/pro/text-to-video", plano_min:"pro",  desc:"Kuaishou � AI Director",  aviso:null },
+    { id:"kling3_pro", nome:"🎬 Kling 3.0 Pro",    tag:"Top — 4K 60fps",  creditos:40, cor:"#F59E0B", api:"fal", fal_model:"fal-ai/kling-video/v1.6/pro/text-to-video", plano_min:"pro",  desc:"Kuaishou — AI Director",  aviso:null },
 
-    { id:"runway_gen4",nome:"?? Runway Gen-4.5",   tag:"Melhor controle", creditos:35, cor:"#74AA9C", api:"fal", fal_model:"fal-ai/runway/gen-4",               plano_min:"pro",     desc:"Runway � Motion brushes",   aviso:null },
+    { id:"runway_gen4",nome:"💎 Runway Gen-4.5",   tag:"Melhor controle", creditos:35, cor:"#74AA9C", api:"fal", fal_model:"fal-ai/runway/gen-4",               plano_min:"pro",     desc:"Runway — Motion brushes",   aviso:null },
 
-    { id:"veo31_lite", nome:"? Veo 3.1 Lite",     tag:"Google",          creditos:15, cor:"#9d5cff", api:"fal", fal_model:"fal-ai/veo3/lite",                  plano_min:"pro",     desc:"Google � �udio nativo",     aviso:null },
+    { id:"veo31_lite", nome:"💎 Veo 3.1 Lite",     tag:"Google",          creditos:15, cor:"#9d5cff", api:"fal", fal_model:"fal-ai/veo3/lite",                  plano_min:"pro",     desc:"Google — áudio nativo",     aviso:null },
 
-    { id:"sora2",      nome:"?? Sora 2 Pro",       tag:"OpenAI",          creditos:120,cor:"#74AA9C", api:"fal", fal_model:"fal-ai/sora",                       plano_min:"elite",   desc:"OpenAI � API at� set/2026", aviso:"?? Consome 120 cr�ditos por v�deo." },
+    { id:"sora2",      nome:"🎙️ Sora 2 Pro",       tag:"OpenAI",          creditos:120,cor:"#74AA9C", api:"fal", fal_model:"fal-ai/sora",                       plano_min:"elite",   desc:"OpenAI — API até set/2026", aviso:"🎬 Consome 120 créditos por vídeo." },
 
-    { id:"veo31_fast", nome:"?? Veo 3.1 Fast",     tag:"Google Premium",  creditos:160,cor:"#EF4444", api:"fal", fal_model:"fal-ai/veo3/fast",                  plano_min:"elite",   desc:"Google � 4K + �udio",       aviso:"?? Consome 160 cr�ditos por v�deo." },
+    { id:"veo31_fast", nome:"🎬 Veo 3.1 Fast",     tag:"Google Premium",  creditos:160,cor:"#EF4444", api:"fal", fal_model:"fal-ai/veo3/fast",                  plano_min:"elite",   desc:"Google — 4K + áudio",       aviso:"🎙️ Consome 160 créditos por vídeo." },
 
-    { id:"veo31",      nome:"? Veo 3.1 Quality",  tag:"Melhor do mundo", creditos:325,cor:"#f72faa", api:"fal", fal_model:"fal-ai/veo3",                       plano_min:"elite",   desc:"Google � M�xima qualidade", aviso:"?? Consome 325 cr�ditos por v�deo." },
+    { id:"veo31",      nome:"🎬 Veo 3.1 Quality",  tag:"Melhor do mundo", creditos:325,cor:"#f72faa", api:"fal", fal_model:"fal-ai/veo3",                       plano_min:"elite",   desc:"Google — Máxima qualidade", aviso:"🎬 Consome 325 créditos por vídeo." },
 
   ];
 
@@ -7636,7 +7643,7 @@ function GeradorVideos() {
 
     setLoading(true); setErro(""); setResultado(null); setProgresso(0);
 
-    const msgs = ["?? Enviando prompt...","?? IA gerando v�deo...","?? Renderizando...","?? Finalizando..."];
+    const msgs = ["🎬 Enviando prompt...","🎬 IA gerando vídeo...","🎬 Renderizando...","🎬 Finalizando..."];
 
     let mi = 0; setProgMsg(msgs[0]); setProgresso(10);
 
@@ -7652,7 +7659,7 @@ function GeradorVideos() {
 
     try {
 
-      // Se for Vortex Studio � pipeline completo
+      // Se for Vortex Studio — pipeline completo
 
       if(modelo.studio) {
 
@@ -7700,7 +7707,7 @@ function GeradorVideos() {
 
       clearInterval(tick);
 
-      setErro(e.message || "Erro ao gerar v�deo");
+      setErro(e.message || "Erro ao gerar vídeo");
 
     } finally {
 
@@ -7718,9 +7725,9 @@ function GeradorVideos() {
 
       <div className="page-header">
 
-        <div className="eyebrow"><div className="eyebrow-dot"/>IA & Cria��o</div>
+        <div className="eyebrow"><div className="eyebrow-dot"/>IA & Criação</div>
 
-        <h1 className="page-title">Gerador de <em>V�deo</em></h1>
+        <h1 className="page-title">Gerador de <em>Vídeo</em></h1>
 
         <p className="page-sub">Escolha a IA, descreva a cena e gere em segundos</p>
 
@@ -7758,7 +7765,7 @@ function GeradorVideos() {
 
                     background:"rgba(251,191,36,.1)",padding:"1px 5px",borderRadius:4,fontWeight:700}}>
 
-                    {"?? "+(m.plano_min||"starter").toUpperCase()+"+"}
+                    {"🔒 "+(m.plano_min||"starter").toUpperCase()+"+"}
 
                   </div>}
 
@@ -7770,7 +7777,7 @@ function GeradorVideos() {
 
                     <span style={{fontSize:10,background:m.cor+"22",color:m.cor,padding:"1px 6px",borderRadius:4,fontWeight:600}}>{m.tag}</span>
 
-                    {m.creditos>0 && <span style={{fontSize:10,color:"var(--text3)"}}>{"?? "+m.creditos+"cr"}</span>}
+                    {m.creditos>0 && <span style={{fontSize:10,color:"var(--text3)"}}>{"💎 "+m.creditos+" cr"}</span>}
 
                   </div>
 
@@ -7810,7 +7817,7 @@ function GeradorVideos() {
 
               onChange={e=>setPrompt(e.target.value)}
 
-              placeholder="Ex: Uma floresta densa � noite, neblina surgindo entre as �rvores..."
+              placeholder="Ex: Uma floresta densa — noite, neblina surgindo entre as árvores..."
 
               style={{resize:"vertical",marginBottom:10}}/>
 
@@ -7820,7 +7827,7 @@ function GeradorVideos() {
 
               <div style={{flex:1}}>
 
-                <label className="label">Dura��o</label>
+                <label className="label">Duração</label>
 
                 <div style={{display:"flex",gap:4}}>
 
@@ -7888,13 +7895,13 @@ function GeradorVideos() {
 
                 <span style={{fontSize:12,color:"var(--text3)"}}>
 
-                  {"?? Custo: "}<strong style={{color:"var(--text)"}}>{modelo.creditos+" cr�ditos"}</strong>
+                  {"💎 Custo: "}<strong style={{color:"var(--text)"}}>{modelo.creditos+" créditos"}</strong>
 
                 </span>
 
                 <span style={{fontSize:11,color:modelo.creditos>50?"#fbbf24":"var(--text3)"}}>
 
-                  {modelo.creditos>100?"?? Alto consumo":modelo.creditos>30?"?? Moderado":"? Econ�mico"}
+                  {modelo.creditos>100?"💎 Alto consumo":modelo.creditos>30?"💎 Moderado":"💎 Econômico"}
 
                 </span>
 
@@ -7904,7 +7911,7 @@ function GeradorVideos() {
 
 
 
-            {erro && <div style={{color:"#f87171",fontSize:13,marginBottom:8,padding:"8px 12px",background:"#f8717118",borderRadius:8}}>{"?? "+erro}</div>}
+            {erro && <div style={{color:"#f87171",fontSize:13,marginBottom:8,padding:"8px 12px",background:"#f8717118",borderRadius:8}}>{"⚠️ "+erro}</div>}
 
 
 
@@ -7916,7 +7923,7 @@ function GeradorVideos() {
 
                   color:!prompt.trim()?"var(--text3)":"white",border:"none"}}>
 
-                {"?? Gerar V�deo � "+modelo.creditos+" cr�ditos"}
+                {"🎬 Gerar Vídeo — "+modelo.creditos+" créditos"}
 
               </button>
 
@@ -7956,7 +7963,7 @@ function GeradorVideos() {
 
             <div className="card">
 
-              <div style={{fontWeight:700,marginBottom:12,color:"#7C3AED"}}>{"? V�deo gerado!"}</div>
+              <div style={{fontWeight:700,marginBottom:12,color:"#7C3AED"}}>{"🎬 Vídeo gerado!"}</div>
 
               <video controls style={{width:"100%",borderRadius:10,background:"#000"}} src={resultado}/>
 
@@ -7968,7 +7975,7 @@ function GeradorVideos() {
 
                     textAlign:"center",fontSize:14,fontWeight:600,textDecoration:"none"}}>
 
-                  {"?? Baixar"}
+                  {"⬇️ Baixar"}
 
                 </a>
 
@@ -7978,7 +7985,7 @@ function GeradorVideos() {
 
                     borderRadius:8,cursor:"pointer",fontSize:14}}>
 
-                  {"?? Novo"}
+                  {"✨ Novo"}
 
                 </button>
 
@@ -8006,17 +8013,17 @@ function ClonadorVoz() {
 
   const VOZES=[
 
-    {id:"onwK4e9ZLuTAKqWW03F9",nome:"VORTEX",icon:"??",desc:"Voz oficial do Vortex � dram�tica e envolvente",estilo:"�pico"},
+    {id:"onwK4e9ZLuTAKqWW03F9",nome:"VORTEX",icon:"🎙️",desc:"Voz oficial do Vortex — dramática e envolvente",estilo:"épico"},
 
-    {id:"pNInz6obpgDQGcFmaJgB",nome:"Adam",icon:"???",desc:"Grave e autorit�rio � ideal para terror e suspense",estilo:"Grave"},
+    {id:"pNInz6obpgDQGcFmaJgB",nome:"Adam",icon:"✨",desc:"Grave e autoritário — ideal para terror e suspense",estilo:"Grave"},
 
-    {id:"TX3LPaxmHKxFdv7VOQHJ",nome:"Liam",icon:"?",desc:"Jovem e energ�tico � perfeito para gaming",estilo:"Energ�tico"},
+    {id:"TX3LPaxmHKxFdv7VOQHJ",nome:"Liam",icon:"✨",desc:"Jovem e energético — perfeito para gaming",estilo:"Energético"},
 
-    {id:"ErXwobaYiN019PkySvjV",nome:"Antoni",icon:"??",desc:"Tom suave e narrativo � �timo para storytelling",estilo:"Narrativo"},
+    {id:"ErXwobaYiN019PkySvjV",nome:"Antoni",icon:"✨",desc:"Tom suave e narrativo — ótimo para storytelling",estilo:"Narrativo"},
 
-    {id:"VR6AewLTigWG4xSOukaG",nome:"Arnold",icon:"??",desc:"Imponente e confiante � autoridade m�xima",estilo:"Imponente"},
+    {id:"VR6AewLTigWG4xSOukaG",nome:"Arnold",icon:"✨",desc:"Imponente e confiante — autoridade máxima",estilo:"Imponente"},
 
-    {id:"EXAVITQu4vr4xnSDxMaL",nome:"Bella",icon:"??",desc:"Feminina e carism�tica � engajamento alto",estilo:"Carism�tico"},
+    {id:"EXAVITQu4vr4xnSDxMaL",nome:"Bella",icon:"📊",desc:"Feminina e carismática — engajamento alto",estilo:"Carismático"},
 
   ];
 
@@ -8084,17 +8091,17 @@ function ClonadorVoz() {
 
       <div className="page-header">
 
-        <div className="eyebrow"><div className="eyebrow-dot"/>IA & Cria��o</div>
+        <div className="eyebrow"><div className="eyebrow-dot"/>IA & Criação</div>
 
-        <h1 className="page-title">Narra��o com IA</h1>
+        <h1 className="page-title">Narração com IA</h1>
 
-        <p className="page-sub">Transforme seu roteiro em narra��o profissional</p>
+        <p className="page-sub">Transforme seu roteiro em narração profissional</p>
 
       </div>
 
 
 
-      {/* Player de demo de narra��o */}
+      {/* Player de demo de narração */}
 
       <div style={{marginBottom:"1rem"}}>
 
@@ -8102,7 +8109,7 @@ function ClonadorVoz() {
 
           <span style={{width:6,height:6,borderRadius:"50%",background:"#7C3AED",display:"inline-block"}}/>
 
-          Estilos de narra��o � clique para usar o texto
+          Estilos de narração — clique para usar o texto
 
         </div>
 
@@ -8110,13 +8117,13 @@ function ClonadorVoz() {
 
           {[
 
-            {icon:"??",cor:"#ef4444",bg:"linear-gradient(135deg,#1a0000,#3d0000)",titulo:"Terror & Suspense",sub:"Voz grave e dram�tica",exemplo:"Ningu�m sabia o que estava prestes a acontecer naquela noite. O sil�ncio era ensurdecedor..."},
+            {icon:"🎙️",cor:"#ef4444",bg:"linear-gradient(135deg,#1a0000,#3d0000)",titulo:"Terror & Suspense",sub:"Voz grave e dramática",exemplo:"Ninguém sabia o que estava prestes a acontecer naquela noite. O silêncio era ensurdecedor..."},
 
-            {icon:"?",cor:"#3b82f6",bg:"linear-gradient(135deg,#00051a,#001040)",titulo:"Gaming Hype",sub:"Energ�tico e r�pido",exemplo:"Esse glitch quebrou o jogo INTEIRO! Ningu�m consegue passar desse n�vel... at� agora!"},
+            {icon:"✨",cor:"#3b82f6",bg:"linear-gradient(135deg,#00051a,#001040)",titulo:"Gaming Hype",sub:"Energético e rápido",exemplo:"Esse glitch quebrou o jogo INTEIRO! Ninguém consegue passar desse nível... até agora!"},
 
-            {icon:"??",cor:"#f59e0b",bg:"linear-gradient(135deg,#1a0d00,#3d1f00)",titulo:"Finan�as",sub:"Autorit�rio e confiante",exemplo:"Esse ativo vai triplicar em 2025. Aqui est� o motivo que ningu�m est� te contando..."},
+            {icon:"✨",cor:"#f59e0b",bg:"linear-gradient(135deg,#1a0d00,#3d1f00)",titulo:"Finanças",sub:"Autoritário e confiante",exemplo:"Esse ativo vai triplicar em 2025. Aqui está o motivo que ninguém está te contando..."},
 
-            {icon:"??",cor:"#a855f7",bg:"linear-gradient(135deg,#0d0020,#2d0057)",titulo:"Storytelling",sub:"Narrativo e envolvente",exemplo:"Era uma noite fria quando tudo mudou para sempre. Eu n�o sabia que aquela seria minha �ltima chance..."},
+            {icon:"✨",cor:"#a855f7",bg:"linear-gradient(135deg,#0d0020,#2d0057)",titulo:"Storytelling",sub:"Narrativo e envolvente",exemplo:"Era uma noite fria quando tudo mudou para sempre. Eu não sabia que aquela seria minha última chance..."},
 
           ].map((d,i)=>(
 
@@ -8156,7 +8163,7 @@ function ClonadorVoz() {
 
               <div style={{fontSize:11,color:"rgba(255,255,255,.6)",lineHeight:1.5,paddingBottom:8}}>"{d.exemplo.slice(0,60)}..."</div>
 
-              <div style={{fontSize:10,color:d.cor,fontWeight:600}}>? Clique para usar este texto</div>
+              <div style={{fontSize:10,color:d.cor,fontWeight:600}}>🎙️  Clique para usar este texto</div>
 
             </div>
 
@@ -8222,15 +8229,15 @@ function ClonadorVoz() {
 
         <div style={{background:"#7C3AED12",border:"1px solid #7C3AED30",borderRadius:8,padding:"8px 12px",marginBottom:12,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
 
-          <span style={{fontSize:13,color:"#7C3AED",fontWeight:600}}>{voz.icon} {voz.nome} � {voz.estilo}</span>
+          <span style={{fontSize:13,color:"#7C3AED",fontWeight:600}}>{voz.icon} {voz.nome} — {voz.estilo}</span>
 
-          <span style={{fontSize:13,color:"var(--text2)"}}>?? {Math.ceil(texto.length/100)} cr�ditos</span>
+          <span style={{fontSize:13,color:"var(--text2)"}}>💎 {Math.ceil(texto.length/100)} créditos</span>
 
         </div>
 
 
 
-        {erro&&<div style={{color:"#f87171",fontSize:13,marginBottom:8,padding:"8px 12px",background:"#f8717118",borderRadius:8}}>?? {erro}</div>}
+        {erro&&<div style={{color:"#f87171",fontSize:13,marginBottom:8,padding:"8px 12px",background:"#f8717118",borderRadius:8}}>⚠️ {erro}</div>}
 
 
 
@@ -8238,7 +8245,7 @@ function ClonadorVoz() {
 
           style={{background:loading||!texto.trim()?"var(--surface2)":"linear-gradient(135deg,#7C3AED,#A855F7)",color:loading||!texto.trim()?"var(--text3)":"white",border:"none"}}>
 
-          {loading?"? Narrando...":"??? Narrar com IA"}
+          {loading?"🎙️ Narrando...":"🎙️ Narrar com IA"}
 
         </button>
 
@@ -8246,13 +8253,13 @@ function ClonadorVoz() {
 
 
 
-      {/* Player de �udio */}
+      {/* Player de áudio */}
 
       {resultado&&(
 
         <div className="card">
 
-          <div style={{fontWeight:700,marginBottom:16,color:"#7C3AED"}}>? Narra��o pronta!</div>
+          <div style={{fontWeight:700,marginBottom:16,color:"#7C3AED"}}>🎙️  Narração pronta!</div>
 
 
 
@@ -8264,7 +8271,7 @@ function ClonadorVoz() {
 
               style={{width:48,height:48,borderRadius:"50%",background:"linear-gradient(135deg,#7C3AED,#A855F7)",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,color:"white",flexShrink:0}}>
 
-              {tocando?"?":"??"}
+              {tocando?"⏸️":"▶️"}
 
             </button>
 
@@ -8300,7 +8307,7 @@ function ClonadorVoz() {
 
               style={{padding:"10px",background:"#7C3AED",color:"white",borderRadius:8,textAlign:"center",fontSize:14,fontWeight:600,textDecoration:"none"}}>
 
-              ?? Baixar MP3
+              ⬇️  Baixar MP3
 
             </a>
 
@@ -8308,7 +8315,7 @@ function ClonadorVoz() {
 
               style={{padding:"10px",background:"var(--surface2)",border:"1px solid var(--border)",borderRadius:8,cursor:"pointer",fontSize:14}}>
 
-              ?? Nova narra��o
+              🎙️  Nova narração
 
             </button>
 
@@ -8330,21 +8337,21 @@ function GeradorMusica() {
 
   const ESTILOS=[
 
-    {id:"dark_electronic",label:"?? Dark Electronic",desc:"Tens�o � terror/thriller",provider:"elevenlabs"},
+    {id:"dark_electronic",label:"🎵 Dark Electronic",desc:"Tensão — terror/thriller",provider:"elevenlabs"},
 
-    {id:"cinematic",label:"?? Cinematogr�fico",desc:"�pico � trailers",provider:"elevenlabs"},
+    {id:"cinematic",label:"✨ Cinematográfico",desc:"épico — trailers",provider:"elevenlabs"},
 
-    {id:"lofi_chill",label:"?? Lo-fi Chill",desc:"Relaxante � lifestyle",provider:"elevenlabs"},
+    {id:"lofi_chill",label:"✨ Lo-fi Chill",desc:"Relaxante — lifestyle",provider:"elevenlabs"},
 
-    {id:"hype_trap",label:"? Hype Trap",desc:"Energia � gaming",provider:"elevenlabs"},
+    {id:"hype_trap",label:"✨ Hype Trap",desc:"Energia — gaming",provider:"elevenlabs"},
 
-    {id:"ambient",label:"?? Ambient",desc:"Atmosf�rico � ASMR",provider:"elevenlabs"},
+    {id:"ambient",label:"✨ Ambient",desc:"Atmosférico — ASMR",provider:"elevenlabs"},
 
-    {id:"horror",label:"?? Horror",desc:"Assustador � true crime",provider:"elevenlabs"},
+    {id:"horror",label:"🎵 Horror",desc:"Assustador — true crime",provider:"elevenlabs"},
 
-    {id:"suno",label:"?? Suno AI",desc:"M�sica completa com melodia",provider:"suno"},
+    {id:"suno",label:"🎙️ Suno AI",desc:"Música completa com melodia",provider:"suno"},
 
-    {id:"udio",label:"?? Udio",desc:"M�sica + voz cantada",provider:"udio"},
+    {id:"udio",label:"🎙️ Udio",desc:"Música + voz cantada",provider:"udio"},
 
   ];
 
@@ -8380,7 +8387,7 @@ function GeradorMusica() {
 
     <div className="page">
 
-      <div className="page-header"><div className="eyebrow"><div className="eyebrow-dot"/>IA & Cria��o</div><h1 className="page-title">Gerador de <em>M�sica</em></h1><p className="page-sub">Trilhas com ElevenLabs, Suno AI e Udio.</p></div>
+      <div className="page-header"><div className="eyebrow"><div className="eyebrow-dot"/>IA & Criação</div><h1 className="page-title">Gerador de <em>Música</em></h1><p className="page-sub">Trilhas com ElevenLabs, Suno AI e Udio.</p></div>
 
       <div className="card" style={{marginBottom:"1rem"}}>
 
@@ -8388,13 +8395,13 @@ function GeradorMusica() {
 
         <div className="field"><label className="label">Descreva <span style={{color:"var(--text3)",fontSize:10}}>(opcional)</span></label><input className="input" placeholder="Ex: suspense com violinos pesados..." value={prompt} onChange={e=>setPrompt(e.target.value)} disabled={loading}/></div>
 
-        <div className="field"><label className="label">Dura��o</label><div className="chips">{[5,10,15,22].map(d=><button key={d} className={"chip "+(duracao===d?"active":"")} onClick={()=>setDuracao(d)} disabled={loading}>{d}s</button>)}</div></div>
+        <div className="field"><label className="label">Duração</label><div className="chips">{[5,10,15,22].map(d=><button key={d} className={"chip "+(duracao===d?"active":"")} onClick={()=>setDuracao(d)} disabled={loading}>{d}s</button>)}</div></div>
 
-        {loading&&<div style={{marginBottom:12}}><div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"var(--text3)",marginBottom:4}}><span>?? Compondo...</span><span>{Math.round(progresso)}%</span></div><div style={{height:6,background:"rgba(123,47,255,.1)",borderRadius:99,overflow:"hidden"}}><div style={{height:"100%",width:progresso+"%",background:"linear-gradient(90deg,#7b2fff,#f472b6)",borderRadius:99,transition:"width .4s"}}/></div></div>}
+        {loading&&<div style={{marginBottom:12}}><div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"var(--text3)",marginBottom:4}}><span>✨  Compondo...</span><span>{Math.round(progresso)}%</span></div><div style={{height:6,background:"rgba(123,47,255,.1)",borderRadius:99,overflow:"hidden"}}><div style={{height:"100%",width:progresso+"%",background:"linear-gradient(90deg,#7b2fff,#f472b6)",borderRadius:99,transition:"width .4s"}}/></div></div>}
 
-        {erro&&<div style={{color:"#f87171",fontSize:13,marginBottom:8}}>?? {erro}</div>}
+        {erro&&<div style={{color:"#f87171",fontSize:13,marginBottom:8}}>⚠️ {erro}</div>}
 
-        <button className="btn btn-full" onClick={gerar} disabled={loading}>{loading?"? Compondo...":"?? Gerar M�sica � 3 cr�ditos"}</button>
+        <button className="btn btn-full" onClick={gerar} disabled={loading}>{loading?"🎵 Compondo...":"🎵 Gerar Música — 3 créditos"}</button>
 
       </div>
 
@@ -8402,7 +8409,7 @@ function GeradorMusica() {
 
       <div className="card">
 
-        <div className="card-title" style={{marginBottom:12}}>? M�sica gerada!</div>
+        <div className="card-title" style={{marginBottom:12}}>🎙️  Música gerada!</div>
 
         <audio src={resultado} controls style={{width:"100%",marginBottom:10}}/>
 
@@ -8412,7 +8419,7 @@ function GeradorMusica() {
 
             style={{textDecoration:"none",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12}}>
 
-            ?? Baixar MP3
+            📋  Baixar MP3
 
           </a>
 
@@ -8420,17 +8427,17 @@ function GeradorMusica() {
 
             navigator.clipboard.writeText(resultado);
 
-            alert("? Link copiado!");
+            alert("📋 Link copiado!");
 
-          }}>?? Copiar link</button>
+          }}>📋  Copiar link</button>
 
         </div>
 
         <div style={{display:"flex",gap:8,justifyContent:"center"}}>
 
-          <button onClick={()=>{fetch(`${BACKEND}/cerebro/feedback`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tipo:"musica",conteudo:resultado,aprovado:true,estilo:estilo})});alert("? Vortex aprendeu!");}} style={{fontSize:18,background:"none",border:"none",cursor:"pointer"}}>??</button>
+          <button onClick={()=>{fetch(`${BACKEND}/cerebro/feedback`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tipo:"musica",conteudo:resultado,aprovado:true,estilo:estilo})});alert("🎵 Vortex aprendeu!");}} style={{fontSize:18,background:"none",border:"none",cursor:"pointer"}}>🧠</button>
 
-          <button onClick={()=>{fetch(`${BACKEND}/cerebro/feedback`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tipo:"musica",conteudo:resultado,aprovado:false,estilo:estilo})});alert("?? Obrigado!");}} style={{fontSize:18,background:"none",border:"none",cursor:"pointer"}}>??</button>
+          <button onClick={()=>{fetch(`${BACKEND}/cerebro/feedback`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tipo:"musica",conteudo:resultado,aprovado:false,estilo:estilo})});alert("🎵 Obrigado!");}} style={{fontSize:18,background:"none",border:"none",cursor:"pointer"}}>📈</button>
 
         </div>
 
@@ -8500,15 +8507,15 @@ function ScoreViral() {
 
     const dims=[
 
-      {key:"hook",label:"Hook",icon:"??",color:"#f472b6"},
+      {key:"hook",label:"Hook",icon:"✍️",color:"#f472b6"},
 
-      {key:"retencao",label:"Reten��o",icon:"???",color:"#22d3ee"},
+      {key:"retencao",label:"Retenção",icon:"✍️",color:"#22d3ee"},
 
-      {key:"emocao",label:"Emo��o",icon:"??",color:"#f87171"},
+      {key:"emocao",label:"Emoção",icon:"✨",color:"#f87171"},
 
-      {key:"shares",label:"Shares",icon:"??",color:"#34d399"},
+      {key:"shares",label:"Shares",icon:"💬",color:"#34d399"},
 
-      {key:"comentario",label:"Coment�rios",icon:"??",color:"#fbbf24"},
+      {key:"comentario",label:"Comentários",icon:"📈",color:"#fbbf24"},
 
     ];
 
@@ -8534,7 +8541,7 @@ function ScoreViral() {
 
     });
 
-    const mediaMatch=txt.match(/m�dia[^0-9]*(\d+(?:\.\d+)?)/i)||txt.match(/score[^0-9]*(\d+(?:\.\d+)?)/i)||txt.match(/M�DIA[^0-9]*(\d+(?:\.\d+)?)/i);
+    const mediaMatch=txt.match(/média[^0-9]*(\d+(?:\.\d+)?)/i)||txt.match(/score[^0-9]*(\d+(?:\.\d+)?)/i)||txt.match(/MÉDIA[^0-9]*(\d+(?:\.\d+)?)/i);
 
     const media=mediaMatch?parseFloat(mediaMatch[1]):scores.length>0?scores.reduce((a,b)=>a+b.valor,0)/scores.length:0;
 
@@ -8548,7 +8555,7 @@ function ScoreViral() {
 
   const mediaColor=sc?.media>=8?"#34d399":sc?.media>=6?"#fbbf24":"#f87171";
 
-  const mediaLabel=sc?.media>=8?"?? Alto potencial viral":sc?.media>=6?"? Potencial moderado":"?? Precisa melhorar";
+  const mediaLabel=sc?.media>=8?"📈 Alto potencial viral":sc?.media>=6?"📈 Potencial moderado":"📈 Precisa melhorar";
 
 
 
@@ -8558,11 +8565,11 @@ function ScoreViral() {
 
       <div className="page-header">
 
-        <div className="eyebrow"><div className="eyebrow-dot"/>An�lise</div>
+        <div className="eyebrow"><div className="eyebrow-dot"/>Análise</div>
 
         <h1 className="page-title">Score <em>Viral</em></h1>
 
-        <p className="page-sub">Analise o potencial do seu roteiro em 5 dimens�es.</p>
+        <p className="page-sub">Analise o potencial do seu roteiro em 5 dimensões.</p>
 
         <div style={{display:"inline-flex",alignItems:"center",gap:6,marginTop:6,
 
@@ -8570,9 +8577,9 @@ function ScoreViral() {
 
           borderRadius:20,padding:"4px 12px"}}>
 
-          <span style={{fontSize:12}}>?</span>
+          <span style={{fontSize:12}}>✨</span>
 
-          <span style={{fontSize:11,color:"#34d399",fontWeight:600}}>Gr�tis e ilimitado � use sem cr�ditos</span>
+          <span style={{fontSize:11,color:"#34d399",fontWeight:600}}>Grátis e ilimitado — use sem créditos</span>
 
         </div>
 
@@ -8596,15 +8603,15 @@ function ScoreViral() {
 
         <div style={{fontSize:11,color:"var(--text3)",marginBottom:10}}>
 
-          {roteiro.length} caracteres � ~{Math.ceil(roteiro.split(" ").length/2)} seg de fala
+          {roteiro.length} caracteres — ~{Math.ceil(roteiro.split(" ").length/2)} seg de fala
 
         </div>
 
-        {erro&&<div className="erro">?? {erro}</div>}
+        {erro&&<div className="erro">⚠️ {erro}</div>}
 
         <button className="btn btn-full" onClick={analisar} disabled={loading||!roteiro.trim()}>
 
-          {loading?<><div className="spinner"/>Analisando com IA...</>:"? Analisar Score Viral � Gr�tis 8"}
+          {loading?<><div className="spinner"/>Analisando com IA...</>:"📈 Analisar Score Viral — Grátis 8"}
 
         </button>
 
@@ -8638,13 +8645,13 @@ function ScoreViral() {
 
 
 
-          {/* Dimens�es */}
+          {/* Dimensões */}
 
           {sc.dims.length>0&&(
 
             <div className="card" style={{marginBottom:12}}>
 
-              <div className="card-title" style={{marginBottom:12}}>?? 5 Dimens�es</div>
+              <div className="card-title" style={{marginBottom:12}}>📊 5 Dimensões</div>
 
               {sc.dims.map((d,i)=>(
 
@@ -8680,7 +8687,7 @@ function ScoreViral() {
 
           <div className="card" style={{marginBottom:12}}>
 
-            <div className="card-title" style={{marginBottom:10}}>?? An�lise completa</div>
+            <div className="card-title" style={{marginBottom:10}}>📊  Análise completa</div>
 
             <div style={{whiteSpace:"pre-wrap",fontSize:13,lineHeight:1.8,color:"var(--text2)"}}>{sc.txt}</div>
 
@@ -8688,7 +8695,7 @@ function ScoreViral() {
 
 
 
-          {/* Feedback c�rebro */}
+          {/* Feedback cérebro */}
 
           {!feedbackDado&&(
 
@@ -8696,7 +8703,7 @@ function ScoreViral() {
 
               <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
 
-                <span style={{fontSize:12,color:"var(--text3)",flex:1}}>?? Esse score foi �til?</span>
+                <span style={{fontSize:12,color:"var(--text3)",flex:1}}>📈  Esse score foi útil?</span>
 
               </div>
 
@@ -8710,7 +8717,7 @@ function ScoreViral() {
 
                   setFeedbackDado(true);
 
-                }} className="btn" style={{flex:1,fontSize:13}}>?? �til</button>
+                }} className="btn" style={{flex:1,fontSize:13}}>🧠  útil</button>
 
                 <button onClick={()=>{
 
@@ -8720,7 +8727,7 @@ function ScoreViral() {
 
                   setFeedbackDado(true);
 
-                }} className="btn" style={{flex:1,fontSize:13,background:"rgba(255,100,100,.08)",borderColor:"rgba(255,100,100,.2)"}}>?? Melhorar</button>
+                }} className="btn" style={{flex:1,fontSize:13,background:"rgba(255,100,100,.08)",borderColor:"rgba(255,100,100,.2)"}}>🛠️  Melhorar</button>
 
               </div>
 
@@ -8728,7 +8735,7 @@ function ScoreViral() {
 
           )}
 
-          {feedbackDado&&<div style={{textAlign:"center",fontSize:13,color:"#34d399",padding:8}}>? Vortex aprendeu! Obrigado.</div>}
+          {feedbackDado&&<div style={{textAlign:"center",fontSize:13,color:"#34d399",padding:8}}>🧠  Vortex aprendeu! Obrigado.</div>}
 
         </div>
 
@@ -8786,17 +8793,17 @@ function MemoriaVortex() {
 
   const CAMPOS=[
 
-    {key:"estilo_escrita",label:"Estilo de escrita",icon:"??",placeholder:"Ex: informal, com humor, direto ao ponto"},
+    {key:"estilo_escrita",label:"Estilo de escrita",icon:"👥",placeholder:"Ex: informal, com humor, direto ao ponto"},
 
-    {key:"publico_alvo",label:"P�blico-alvo",icon:"??",placeholder:"Ex: jovens 18-25, gamers, m�es empreendedoras"},
+    {key:"publico_alvo",label:"Público-alvo",icon:"👥",placeholder:"Ex: jovens 18-25, gamers, mães empreendedoras"},
 
-    {key:"formatos_favoritos",label:"Formatos favoritos",icon:"??",placeholder:"Ex: talking head, POV, trending sounds"},
+    {key:"formatos_favoritos",label:"Formatos favoritos",icon:"📈",placeholder:"Ex: talking head, POV, trending sounds"},
 
-    {key:"evitar",label:"O que evitar",icon:"??",placeholder:"Ex: palavr�o, pol�tica, assuntos pesados"},
+    {key:"evitar",label:"O que evitar",icon:"📈",placeholder:"Ex: palavrão, política, assuntos pesados"},
 
-    {key:"cta_favorito",label:"CTA favorito",icon:"??",placeholder:"Ex: Me segue pra mais! Comenta X se concordar"},
+    {key:"cta_favorito",label:"CTA favorito",icon:"✨",placeholder:"Ex: Me segue pra mais! Comenta X se concordar"},
 
-    {key:"referencias",label:"Refer�ncias/inspira��es",icon:"?",placeholder:"Ex: @fulano, Nubank, estilo Hormozi"},
+    {key:"referencias",label:"Referências/inspirações",icon:"✨",placeholder:"Ex: @fulano, Nubank, estilo Hormozi"},
 
   ];
 
@@ -8808,11 +8815,11 @@ function MemoriaVortex() {
 
       <div className="page-header">
 
-        <div className="eyebrow"><div className="eyebrow-dot"/>Personaliza��o</div>
+        <div className="eyebrow"><div className="eyebrow-dot"/>Personalização</div>
 
-        <h1 className="page-title">Mem�ria do <em>Vortex</em></h1>
+        <h1 className="page-title">Memória do <em>Vortex</em></h1>
 
-        <p className="page-sub">O Vortex aprende com voc�. Essas informa��es ficam em todos os roteiros.</p>
+        <p className="page-sub">O Vortex aprende com você. Essas informações ficam em todos os roteiros.</p>
 
       </div>
 
@@ -8828,7 +8835,7 @@ function MemoriaVortex() {
 
             display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,flexShrink:0}}>
 
-            {perfil.nicho==="terror"?"??":perfil.nicho==="gaming"?"??":perfil.nicho==="finan�as"?"??":"??"}
+            {perfil.nicho==="terror"?"👻":perfil.nicho==="gaming"?"🎮":perfil.nicho==="finanças"?"💰":"🎯"}
 
           </div>
 
@@ -8838,7 +8845,7 @@ function MemoriaVortex() {
 
             <div style={{fontSize:12,color:"var(--text3)"}}>
 
-              {perfil.nicho||"nicho n�o definido"} � {perfil.plataforma||"plataforma n�o definida"}
+              {perfil.nicho||"nicho não definido"} — {perfil.plataforma||"plataforma não definida"}
 
             </div>
 
@@ -8846,7 +8853,7 @@ function MemoriaVortex() {
 
           <div style={{marginLeft:"auto",fontSize:11,color:"#7b2fff"}}>
 
-            {Object.keys(mem).length} mem�rias salvas
+            {Object.keys(mem).length} memórias salvas
 
           </div>
 
@@ -8856,7 +8863,7 @@ function MemoriaVortex() {
 
 
 
-      {/* Campos de mem�ria */}
+      {/* Campos de memória */}
 
       {CAMPOS.map(c=>(
 
@@ -8880,7 +8887,7 @@ function MemoriaVortex() {
 
                 {!mem[c.key]&&editando!==c.key&&(
 
-                  <div style={{fontSize:11,color:"var(--text3)"}}>N�o definido</div>
+                  <div style={{fontSize:11,color:"var(--text3)"}}>Não definido</div>
 
                 )}
 
@@ -8892,7 +8899,7 @@ function MemoriaVortex() {
 
               {mem[c.key]&&editando!==c.key&&(
 
-                <button onClick={()=>removerItem(c.key)} style={{fontSize:11,color:"#f87171",background:"none",border:"none",cursor:"pointer"}}>?</button>
+                <button onClick={()=>removerItem(c.key)} style={{fontSize:11,color:"#f87171",background:"none",border:"none",cursor:"pointer"}}>✨</button>
 
               )}
 
@@ -8922,7 +8929,7 @@ function MemoriaVortex() {
 
                 style={{marginBottom:8}} autoFocus/>
 
-              <button className="btn btn-full" onClick={()=>salvarItem(c.key,temp)}>?? Salvar</button>
+              <button className="btn btn-full" onClick={()=>salvarItem(c.key,temp)}>⚙️  Salvar</button>
 
             </div>
 
@@ -8936,7 +8943,7 @@ function MemoriaVortex() {
 
       <div style={{textAlign:"center",fontSize:12,color:"var(--text3)",padding:"8px 0"}}>
 
-        ?? Essas mem�rias s�o usadas automaticamente em roteiros, chat e an�lises.
+        ✍️  Essas memórias são usadas automaticamente em roteiros, chat e análises.
 
       </div>
 
@@ -8956,9 +8963,9 @@ function MeusProjetos() {
 
   useEffect(()=>{fetch(`${BACKEND}/creditos/historico`).then(r=>r.json()).then(d=>setHistorico(d.historico||[])).catch(()=>{});},[]);
 
-  const ICONS={chat:"??",roteiro:"??",gerar_imagem:"??",gerar_video:"??",gerar_voz:"???",gerar_musica:"??",score_viral:"?"};
+  const ICONS={chat:"💬",roteiro:"✍️",gerar_imagem:"🖼️",gerar_video:"🎬",gerar_voz:"🎙️",gerar_musica:"🎵",score_viral:"📈"};
 
-  return(<div className="page"><div className="page-header"><div className="eyebrow"><div className="eyebrow-dot"/>meu espa�o</div><h1 className="page-title">Meus <em>Projetos</em></h1><p className="page-sub">Hist�rico de cria��es.</p></div>{historico.length===0&&<div className="card" style={{textAlign:"center",padding:"3rem"}}><div style={{fontSize:48,marginBottom:12}}>??</div><p style={{color:"var(--text3)"}}>Nenhum projeto ainda.</p></div>}{historico.filter(h=>h.tipo==="debito").reverse().map((h,i)=><div key={i} className="card" style={{display:"flex",alignItems:"center",gap:12,padding:"12px 14px",marginBottom:6}}><span style={{fontSize:22,flexShrink:0}}>{ICONS[h.operacao?.split("_").slice(0,2).join("_")]||"??"}</span><div style={{flex:1}}><div style={{fontSize:13,fontWeight:500,color:"var(--text)",textTransform:"capitalize"}}>{(h.operacao||"").replace(/_/g," ")}</div><div style={{fontSize:11,color:"var(--text3)"}}>{new Date(h.timestamp).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</div></div><div style={{fontSize:12,color:"#f87171",fontWeight:600,flexShrink:0}}>-{h.quantidade} ??</div></div>)}</div>);
+  return(<div className="page"><div className="page-header"><div className="eyebrow"><div className="eyebrow-dot"/>meu espaço</div><h1 className="page-title">Meus <em>Projetos</em></h1><p className="page-sub">Histórico de criações.</p></div>{historico.length===0&&<div className="card" style={{textAlign:"center",padding:"3rem"}}><div style={{fontSize:48,marginBottom:12}}>🗂️</div><p style={{color:"var(--text3)"}}>Nenhum projeto ainda.</p></div>}{historico.filter(h=>h.tipo==="debito").reverse().map((h,i)=><div key={i} className="card" style={{display:"flex",alignItems:"center",gap:12,padding:"12px 14px",marginBottom:6}}><span style={{fontSize:22,flexShrink:0}}>{ICONS[h.operacao?.split("_").slice(0,2).join("_")]||"✨"}</span><div style={{flex:1}}><div style={{fontSize:13,fontWeight:500,color:"var(--text)",textTransform:"capitalize"}}>{(h.operacao||"").replace(/_/g," ")}</div><div style={{fontSize:11,color:"var(--text3)"}}>{new Date(h.timestamp).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</div></div><div style={{fontSize:12,color:"#f87171",fontWeight:600,flexShrink:0}}>-{h.quantidade} créditos</div></div>)}</div>);
 
 }
 
@@ -8972,7 +8979,7 @@ const CURRENCIES = {
 
   USD:{ symbol:"$",  code:"USD", rate:0.20 },
 
-  EUR:{ symbol:"�",  code:"EUR", rate:0.18 },
+  EUR:{ symbol:"…",  code:"EUR", rate:0.18 },
 
 };
 
@@ -9008,7 +9015,7 @@ async function detectCurrency() {
 
 function useCurrency() {
 
-  // Moedas internacionais desativadas � s� BRL por enquanto
+  // Moedas internacionais desativadas — só BRL por enquanto
 
   const currency = "BRL";
 
@@ -9088,7 +9095,7 @@ function Creditos() {
 
         <h1 className="page-title">Escolha seu <em>Plano</em></h1>
 
-        <p className="page-sub">Todos os planos com cr�ditos que renovam todo m�s.</p>
+        <p className="page-sub">Todos os planos com créditos que renovam todo mês.</p>
 
       </div>
 
@@ -9102,7 +9109,7 @@ function Creditos() {
 
           <div style={{fontSize:11,color:"var(--text3)",marginBottom:6,letterSpacing:".1em"}}>
 
-            {preLaunch?"?? LAN�AMENTO EM":"? PRE�O DE LAN�AMENTO POR"}
+            {preLaunch?"💎 LANÇAMENTO EM":"💎 PREÇO DE LANÇAMENTO POR"}
 
           </div>
 
@@ -9122,7 +9129,7 @@ function Creditos() {
 
           </div>
 
-          {showPromo&&<div style={{fontSize:11,color:"#34d399",marginTop:6}}>?? Pre�o de lan�amento � garanta agora e mant�m para sempre!</div>}
+          {showPromo&&<div style={{fontSize:11,color:"#34d399",marginTop:6}}>💎  Preço de lançamento — garanta agora e mantém para sempre!</div>}
 
         </div>
 
@@ -9140,7 +9147,7 @@ function Creditos() {
 
             <button key={t} onClick={()=>setTab(t)} style={{padding:"7px 18px",borderRadius:99,border:`.5px solid ${tab===t?"rgba(123,47,255,.5)":"var(--border2)"}`,background:tab===t?"rgba(123,47,255,.15)":"transparent",color:tab===t?"var(--purple2)":"var(--text3)",fontFamily:"var(--fh)",fontSize:12,fontWeight:700,cursor:"pointer"}}>
 
-              {t==="mensal"?"?? Mensal":"?? Cr�ditos Avulsos"}
+              {t==="mensal"?"💎 Mensal":"💎 Créditos Avulsos"}
 
             </button>
 
@@ -9162,13 +9169,13 @@ function Creditos() {
 
             <div style={{display:"flex",alignItems:"center",gap:10}}>
 
-              <span style={{fontSize:24}}>??</span>
+              <span style={{fontSize:24}}>✨</span>
 
               <div>
 
-                <div style={{fontSize:14,fontWeight:700,color:"var(--text)"}}>Plano Free � R$0/m�s</div>
+                <div style={{fontSize:14,fontWeight:700,color:"var(--text)"}}>Plano Free — R$0/mês</div>
 
-                <div style={{fontSize:11,color:"var(--text3)"}}>50 cr�ditos � ?? Tend�ncias ilimitado � ? Score ilimitado � 3 roteiros/dia</div>
+                <div style={{fontSize:11,color:"var(--text3)"}}>50 créditos — ∞ Tendências ilimitadas — ∞ Score ilimitado — 3 roteiros/dia</div>
 
               </div>
 
@@ -9178,7 +9185,7 @@ function Creditos() {
 
               <span style={{fontSize:11,color:"#34d399",background:"rgba(52,211,153,.1)",border:".5px solid rgba(52,211,153,.3)",padding:"3px 10px",borderRadius:20,fontWeight:700}}>PLANO ATUAL</span>
 
-              <button className="btn" style={{fontSize:12,padding:"6px 14px"}} onClick={()=>setSel("starter")}>?? Fazer upgrade</button>
+              <button className="btn" style={{fontSize:12,padding:"6px 14px"}} onClick={()=>setSel("starter")}>🖼️  Fazer upgrade</button>
 
             </div>
 
@@ -9204,9 +9211,9 @@ function Creditos() {
 
             <div key={p.id} onClick={()=>setSel(p.id)} style={{background:sel===p.id?p.cor+"18":"var(--bg3)",border:`1.5px solid ${sel===p.id?p.cor:"var(--border)"}`,borderRadius:"var(--r-lg)",padding:"1.25rem 1rem",cursor:"pointer",transition:"all .2s",position:"relative"}}>
 
-              {p.popular&&<div style={{position:"absolute",top:-1,right:12,fontSize:9,fontWeight:700,background:"var(--purple)",color:"#fff",padding:"2px 8px",borderRadius:"0 0 6px 6px",letterSpacing:".06em"}}>? POPULAR</div>}
+              {p.popular&&<div style={{position:"absolute",top:-1,right:12,fontSize:9,fontWeight:700,background:"var(--purple)",color:"#fff",padding:"2px 8px",borderRadius:"0 0 6px 6px",letterSpacing:".06em"}}>✨  POPULAR</div>}
 
-              {p.id==="elite"&&<div style={{position:"absolute",top:-1,left:12,fontSize:9,fontWeight:700,background:"linear-gradient(90deg,#f472b6,#7b2fff)",color:"#fff",padding:"2px 8px",borderRadius:"0 0 6px 6px",letterSpacing:".06em"}}>? ELITE</div>}
+              {p.id==="elite"&&<div style={{position:"absolute",top:-1,left:12,fontSize:9,fontWeight:700,background:"linear-gradient(90deg,#f472b6,#7b2fff)",color:"#fff",padding:"2px 8px",borderRadius:"0 0 6px 6px",letterSpacing:".06em"}}>✨  ELITE</div>}
 
               <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
 
@@ -9222,7 +9229,7 @@ function Creditos() {
 
               </div>
 
-              {p.modelo&&<div style={{fontSize:10,color:p.cor,background:p.cor+"18",border:`.5px solid ${p.cor}44`,padding:"2px 8px",borderRadius:20,display:"inline-block",marginBottom:8,fontWeight:600}}>?? {p.modelo}</div>}
+              {p.modelo&&<div style={{fontSize:10,color:p.cor,background:p.cor+"18",border:`.5px solid ${p.cor}44`,padding:"2px 8px",borderRadius:20,display:"inline-block",marginBottom:8,fontWeight:600}}>🤖 {p.modelo}</div>}
 
               <div style={{display:"flex",alignItems:"baseline",gap:6,marginBottom:4}}>
 
@@ -9230,13 +9237,13 @@ function Creditos() {
 
                 <span style={{fontFamily:"var(--fh)",fontSize:"1.8rem",fontWeight:800,letterSpacing:"-.04em",color:sel===p.id?p.cor:"var(--text)"}}>{fmt(preco(p))}</span>
 
-                <span style={{fontSize:11,color:"var(--text3)"}}>/m�s</span>
+                <span style={{fontSize:11,color:"var(--text3)"}}>/mês</span>
 
               </div>
 
-              {showPromo&&<div style={{fontSize:10,color:"#34d399",marginBottom:4}}>?? {Math.round((1-preco(p)/p.normal)*100)}% off lan�amento</div>}
+              {showPromo&&<div style={{fontSize:10,color:"#34d399",marginBottom:4}}>🔥 {Math.round((1-preco(p)/p.normal)*100)}% off lançamento</div>}
 
-              <div style={{fontSize:12,color:"var(--text2)",marginBottom:8,fontWeight:600}}>?? {creditos_tab(p).toLocaleString()} cr�ditos/m�s</div>
+              <div style={{fontSize:12,color:"var(--text2)",marginBottom:8,fontWeight:600}}>💎 {creditos_tab(p).toLocaleString()} créditos/mês</div>
 
               {p.features&&sel===p.id&&(
 
@@ -9246,7 +9253,7 @@ function Creditos() {
 
                     <div key={i} style={{display:"flex",alignItems:"center",gap:6,fontSize:11,color:"var(--text2)"}}>
 
-                      <span style={{color:"#34d399",fontSize:12}}>?</span>{f}
+                      <span style={{color:"#34d399",fontSize:12}}>✨</span>{f}
 
                     </div>
 
@@ -9260,7 +9267,7 @@ function Creditos() {
 
                 onClick={(e)=>{e.stopPropagation();setSel(p.id);}}>
 
-                {sel===p.id?"? Selecionado":"Selecionar"}
+                {sel===p.id?"✨ Selecionado":"Selecionar"}
 
               </button>
 
@@ -9286,11 +9293,11 @@ function Creditos() {
 
             <div key={p.id} onClick={()=>setSel("pack_"+p.id)} style={{background:sel==="pack_"+p.id?"rgba(123,47,255,.08)":"var(--bg3)",border:sel==="pack_"+p.id?"1px solid rgba(123,47,255,.5)":".5px solid var(--border)",borderRadius:"var(--r-lg)",padding:"1.25rem 1rem",cursor:"pointer",transition:"all .2s",position:"relative"}}>
 
-              {p.popular&&<div style={{position:"absolute",top:-1,right:12,fontSize:9,background:"var(--purple)",color:"#fff",padding:"2px 8px",borderRadius:"0 0 6px 6px",fontWeight:700}}>? POPULAR</div>}
+              {p.popular&&<div style={{position:"absolute",top:-1,right:12,fontSize:9,background:"var(--purple)",color:"#fff",padding:"2px 8px",borderRadius:"0 0 6px 6px",fontWeight:700}}>✨  POPULAR</div>}
 
               <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
 
-                <span style={{fontSize:22}}>{p.emoji||"??"}</span>
+                <span style={{fontSize:22}}>{p.emoji||"✨"}</span>
 
                 <div style={{fontFamily:"var(--fh)",fontSize:"1rem",fontWeight:700,color:sel==="pack_"+p.id?p.cor||"var(--accent)":"var(--text)"}}>{p.nome}</div>
 
@@ -9300,9 +9307,9 @@ function Creditos() {
 
               <div style={{fontFamily:"var(--fh)",fontSize:"1.8rem",fontWeight:800,letterSpacing:"-.04em",color:p.cor||"var(--accent)",marginBottom:4}}>{fmt(showPromo?p.promo:p.normal)}</div>
 
-              <div style={{fontSize:14,fontWeight:700,color:p.cor||"var(--accent)"}}>?? {p.creditos.toLocaleString()} cr�ditos</div>
+              <div style={{fontSize:14,fontWeight:700,color:p.cor||"var(--accent)"}}>💎 {p.creditos.toLocaleString()} créditos</div>
 
-              <div style={{fontSize:10,color:"var(--text3)",marginTop:2}}>N�o expiram � Uso livre</div>
+              <div style={{fontSize:10,color:"var(--text3)",marginTop:2}}>Não expiram — Uso livre</div>
 
               {sel==="pack_"+p.id&&p.features&&(
 
@@ -9312,7 +9319,7 @@ function Creditos() {
 
                     <div key={i} style={{fontSize:11,color:"var(--text2)",display:"flex",gap:5}}>
 
-                      <span style={{color:"#34d399"}}>?</span>{f}
+                      <span style={{color:"#34d399"}}>✨</span>{f}
 
                     </div>
 
@@ -9358,7 +9365,7 @@ function Creditos() {
 
                   <span>{item.nome}</span>
 
-                  <span style={{fontWeight:700}}>{fmt(valor)}{!isPack?"/m�s":""}</span>
+                  <span style={{fontWeight:700}}>{fmt(valor)}{!isPack?"/mês":""}</span>
 
                 </div>
 
@@ -9436,7 +9443,7 @@ function Configuracoes() {
 
     localStorage.setItem("vortex_user_profile",JSON.stringify(perfil));
 
-    setMsg("? Salvo!");
+    setMsg("👤 Salvo!");
 
     setTimeout(()=>setMsg(""),3000);
 
@@ -9444,11 +9451,11 @@ function Configuracoes() {
 
 
 
-  const NICHOS=["terror","gaming","finan�as","fitness","lifestyle","tech","motivacional","culin�ria","humor","anime","educacional","empreendedorismo"];
+  const NICHOS=["terror","gaming","finanças","fitness","lifestyle","tech","motivacional","culinária","humor","anime","educacional","empreendedorismo"];
 
   const PLATS=["TikTok","Instagram","YouTube","Kwai","Pinterest"];
 
-  const IDIOMAS=["Portugu�s","Ingl�s","Espanhol"];
+  const IDIOMAS=["Português","Inglês","Espanhol"];
 
 
 
@@ -9460,7 +9467,7 @@ function Configuracoes() {
 
         <div className="eyebrow"><div className="eyebrow-dot"/>Sistema</div>
 
-        <h1 className="page-title">Configu<em>ra��es</em></h1>
+        <h1 className="page-title">Configu<em>rações</em></h1>
 
         <p className="page-sub">Personalize o Vortex para o seu perfil.</p>
 
@@ -9472,7 +9479,7 @@ function Configuracoes() {
 
       <div style={{display:"flex",gap:6,marginBottom:16,background:"rgba(255,255,255,.04)",borderRadius:12,padding:4}}>
 
-        {[{id:"perfil",icon:"??",label:"Perfil"},{id:"preferencias",icon:"??",label:"Prefer�ncias"},{id:"funcoes",icon:"??",label:"Fun��es"}].map(t=>(
+        {[{id:"perfil",icon:"⚙️",label:"Perfil"},{id:"preferencias",icon:"⚙️",label:"Preferências"},{id:"funcoes",icon:"⚙️",label:"Funções"}].map(t=>(
 
           <button key={t.id} onClick={()=>setAba(t.id)}
 
@@ -9498,7 +9505,7 @@ function Configuracoes() {
 
         <div className="card" style={{marginBottom:12}}>
 
-          <div className="card-title" style={{marginBottom:14}}>?? Seu perfil de criador</div>
+          <div className="card-title" style={{marginBottom:14}}>👤  Seu perfil de criador</div>
 
 
 
@@ -9506,7 +9513,7 @@ function Configuracoes() {
 
             <label className="label">Nome / Apelido</label>
 
-            <input className="input" placeholder="Ex: Jo�o, @joaocriador" value={perfil.nome||""} onChange={e=>setPer("nome",e.target.value)}/>
+            <input className="input" placeholder="Ex: João, @joaocriador" value={perfil.nome||""} onChange={e=>setPer("nome",e.target.value)}/>
 
           </div>
 
@@ -9542,7 +9549,7 @@ function Configuracoes() {
 
           <div className="field">
 
-            <label className="label">Idioma dos conte�dos</label>
+            <label className="label">Idioma dos conteúdos</label>
 
             <div className="chips">
 
@@ -9556,11 +9563,11 @@ function Configuracoes() {
 
           <div className="field">
 
-            <label className="label">Tom de voz do conte�do</label>
+            <label className="label">Tom de voz do conteúdo</label>
 
             <div className="chips">
 
-              {["Informal","Profissional","Humor�stico","Dram�tico","Educativo"].map(t=>(
+              {["Informal","Profissional","Humorístico","Dramático","Educativo"].map(t=>(
 
                 <button key={t} className={"chip "+(perfil.tom===t?"active":"")} onClick={()=>setPer("tom",t)}>{t}</button>
 
@@ -9586,19 +9593,19 @@ function Configuracoes() {
 
 
 
-      {/* ABA PREFER�NCIAS */}
+      {/* ABA PREFERÊNCIAS */}
 
       {aba==="preferencias"&&(
 
         <div className="card" style={{marginBottom:12}}>
 
-          <div className="card-title" style={{marginBottom:14}}>?? Prefer�ncias do app</div>
+          <div className="card-title" style={{marginBottom:14}}>✍️  Preferências do app</div>
 
 
 
           <div className="field">
 
-            <label className="label">Dura��o padr�o do roteiro</label>
+            <label className="label">Duração padrão do roteiro</label>
 
             <div className="chips">
 
@@ -9616,11 +9623,11 @@ function Configuracoes() {
 
           <div className="field">
 
-            <label className="label">Modelo padr�o de chat</label>
+            <label className="label">Modelo padrão de chat</label>
 
             <div className="chips">
 
-              {["Auto (melhor dispon�vel)","Claude","GPT-4o","Gemini","Groq (r�pido)"].map(m=>(
+              {["Auto (melhor disponível)","Claude","GPT-4o","Gemini","Groq (rápido)"].map(m=>(
 
                 <button key={m} className={"chip "+(config.modelo_padrao===m?"active":"")} onClick={()=>set("modelo_padrao",m)}>{m}</button>
 
@@ -9634,11 +9641,11 @@ function Configuracoes() {
 
           <div className="field">
 
-            <label className="label">Pa�s para tend�ncias</label>
+            <label className="label">País para tendências</label>
 
             <div className="chips">
 
-              {["???? Brasil","???? EUA","???? Portugal","???? M�xico"].map(p=>(
+              {["🇧🇷 Brasil","🇺🇸 EUA","🇵🇹 Portugal","🇲🇽 México"].map(p=>(
 
                 <button key={p} className={"chip "+(config.pais===p?"active":"")} onClick={()=>set("pais",p)}>{p}</button>
 
@@ -9654,31 +9661,31 @@ function Configuracoes() {
 
 
 
-      {/* ABA FUN��ES */}
+      {/* ABA FUNÇÕES */}
 
       {aba==="funcoes"&&(
 
         <div className="card" style={{marginBottom:12}}>
 
-          <div className="card-title" style={{marginBottom:14}}>?? Fun��es ativas</div>
+          <div className="card-title" style={{marginBottom:14}}>📊  Funções ativas</div>
 
           {[
 
-            {key:"analise_perfil",name:"An�lise de Perfil",desc:"Analisa perfis de redes sociais",icon:"??"},
+            {key:"analise_perfil",name:"Análise de Perfil",desc:"Analisa perfis de redes sociais",icon:"✍️"},
 
-            {key:"roteiro",name:"Gerador de Roteiro",desc:"Roteiros virais com IA",icon:"??"},
+            {key:"roteiro",name:"Gerador de Roteiro",desc:"Roteiros virais com IA",icon:"✍️"},
 
-            {key:"tendencias",name:"Tend�ncias",desc:"Google Trends em tempo real",icon:"??"},
+            {key:"tendencias",name:"Tendências",desc:"Google Trends em tempo real",icon:"🖼️"},
 
-            {key:"gerador_imagem",name:"Imagens IA",desc:"FLUX, DALL-E e mais",icon:"??"},
+            {key:"gerador_imagem",name:"Imagens IA",desc:"FLUX, DALL-E e mais",icon:"🎬"},
 
-            {key:"gerador_video",name:"V�deos IA",desc:"Dispon�vel em julho",icon:"??"},
+            {key:"gerador_video",name:"Vídeos IA",desc:"Disponível em julho",icon:"🎙️"},
 
-            {key:"clonador_voz",name:"Clonar Voz",desc:"ElevenLabs voice cloning",icon:"???"},
+            {key:"clonador_voz",name:"Clonar Voz",desc:"ElevenLabs voice cloning",icon:"🎙️"},
 
-            {key:"musica",name:"Gerar M�sica",desc:"Trilhas para v�deos",icon:"??"},
+            {key:"musica",name:"Gerar Música",desc:"Trilhas para vídeos",icon:"🎬"},
 
-            {key:"score_viral",name:"Score Viral",desc:"Analisa potencial viral",icon:"?"},
+            {key:"score_viral",name:"Score Viral",desc:"Analisa potencial viral",icon:"📈"},
 
           ].map(f=>(
 
@@ -9710,7 +9717,7 @@ function Configuracoes() {
 
       {msg&&<div style={{textAlign:"center",fontSize:13,color:"#34d399",padding:8,marginBottom:8}}>{msg}</div>}
 
-      <button className="btn btn-full" onClick={salvar}>?? Salvar configura��es</button>
+      <button className="btn btn-full" onClick={salvar}>⚙️  Salvar configurações</button>
 
     </div>
 
@@ -9756,7 +9763,7 @@ function WelcomeScreen({ onEnter }) {
 
 
 
-    // Canvas s� com part�culas sobre a imagem � sem buraco negro desenhado
+    // Canvas só com partículas sobre a imagem — sem buraco negro desenhado
 
 
 
@@ -9786,7 +9793,7 @@ function WelcomeScreen({ onEnter }) {
 
 
 
-      // Part�culas saindo do centro (buraco negro na imagem)
+      // Partículas saindo do centro (buraco negro na imagem)
 
       stars.forEach(s=>{
 
@@ -9796,7 +9803,7 @@ function WelcomeScreen({ onEnter }) {
 
         cx.fillStyle=s.color;cx.globalAlpha=tw*.7;cx.fill();
 
-        // Move part�culas para fora do centro (efeito v�rtice)
+        // Move partículas para fora do centro (efeito vórtice)
 
         const dx=s.x-CX, dy=s.y-CY;
 
@@ -9866,19 +9873,19 @@ function WelcomeScreen({ onEnter }) {
 
     const LINES=[
 
-      {h:"Crie conte�do\nque viraliza.",s:"Roteiros, hooks e tend�ncias com IA."},
+      {h:"Crie conteúdo\nque viraliza.",s:"Roteiros, hooks e tendências com IA."},
 
 
 
-      {h:"Do nada ao v�deo\nem segundos.",s:"Cole o tema � o Vortex faz o resto."},
+      {h:"Do nada ao vídeo\nem segundos.",s:"Cole o tema — o Vortex faz o resto."},
 
 
 
-      {h:"Trends antes\nde todos.",s:"Fique um passo � frente do algoritmo."},
+      {h:"Trends antes\nde todos.",s:"Fique um passo à frente do algoritmo."},
 
 
 
-      {h:"Seu criativo.\nNossa intelig�ncia.",s:"Est�dio de IA para criadores brasileiros."},
+      {h:"Seu criativo.\nNossa inteligência.",s:"Estúdio de IA para criadores brasileiros."},
 
 
 
@@ -9926,7 +9933,7 @@ function WelcomeScreen({ onEnter }) {
 
         <div style={{fontFamily:"'Syne',sans-serif",fontSize:10,fontWeight:700,letterSpacing:".22em",textTransform:"uppercase",color:"#4a4470",marginBottom:12}}>
 
-          VOR<span style={{color:"#9d5cff",textShadow:"0 0 12px rgba(123,47,255,.8)"}}>TEX</span> � AI Creator Studio
+          VOR<span style={{color:"#9d5cff",textShadow:"0 0 12px rgba(123,47,255,.8)"}}>TEX</span> — AI Creator Studio
 
         </div>
 
@@ -9998,9 +10005,9 @@ function Onboarding({ onConcluir }) {
 
       } catch {}
 
-      if(!boasVindas)setBoasVindas("Vortex configurado para "+dados.nicho+"! ??");
+      if(!boasVindas)setBoasVindas("Vortex configurado para "+dados.nicho+"! ✅");
 
-    } catch { setBoasVindas("Pronto! Vamos criar conte�do viral! ??"); }
+    } catch { setBoasVindas("Pronto! Vamos criar conteúdo viral! ✅"); }
 
     finally { setLoading(false); setStep(3); }
 
@@ -10016,23 +10023,23 @@ function Onboarding({ onConcluir }) {
 
       {step<3&&<div className="ob-dots">{dots}</div>}
 
-      {step===0&&<><div className="ob-title">Qual � o seu<br/><em>nicho?</em></div><p className="ob-sub">O Vortex vai personalizar tudo para voc�.</p><div className="field"><label className="label">Nome do canal (opcional)</label><input className="input" placeholder="Ex: Canal do Crispinho" value={dados.nome_canal} onChange={e=>set("nome_canal",e.target.value)}/></div><div className="field"><label className="label">Nicho</label><div className="ob-chips">{NICHOS_OB.map(n=><button key={n} className={`ob-chip ${dados.nicho===n?"active":""}`} onClick={()=>set("nicho",n)}>{n}</button>)}</div></div><div className="ob-nav"><button className="btn btn-full" onClick={()=>setStep(1)} disabled={!dados.nicho}>Continuar ?</button></div></>}
+      {step===0&&<><div className="ob-title">Qual — o seu<br/><em>nicho?</em></div><p className="ob-sub">O Vortex vai personalizar tudo para você.</p><div className="field"><label className="label">Nome do canal (opcional)</label><input className="input" placeholder="Ex: Canal do Crispinho" value={dados.nome_canal} onChange={e=>set("nome_canal",e.target.value)}/></div><div className="field"><label className="label">Nicho</label><div className="ob-chips">{NICHOS_OB.map(n=><button key={n} className={`ob-chip ${dados.nicho===n?"active":""}`} onClick={()=>set("nicho",n)}>{n}</button>)}</div></div><div className="ob-nav"><button className="btn btn-full" onClick={()=>setStep(1)} disabled={!dados.nicho}>Continuar ?</button></div></>}
 
-      {step===1&&<><div className="ob-title">Onde voc�<br/><em>posta?</em></div><p className="ob-sub">Selecione plataformas e dias.</p><div className="field"><label className="label">Plataformas</label><div className="ob-chips">{PLATS_OB.map(p=><button key={p} className={`ob-chip ${dados.plataformas.includes(p)?"active":""}`} onClick={()=>toggle("plataformas",p)}>{p}</button>)}</div></div><div className="field"><label className="label">Dias de postagem</label><div className="ob-dias">{DIAS_OB.map(d=><button key={d} className={`ob-dia ${dados.dias_postagem.includes(d)?"active":""}`} onClick={()=>toggle("dias_postagem",d)}>{d}</button>)}</div></div><div className="ob-nav"><button className="btn btn-ghost" style={{minWidth:90}} onClick={()=>setStep(0)}>? Voltar</button><button className="btn btn-full" onClick={()=>setStep(2)} disabled={dados.plataformas.length===0}>Continuar ?</button></div></>}
+      {step===1&&<><div className="ob-title">Onde você<br/><em>posta?</em></div><p className="ob-sub">Selecione plataformas e dias.</p><div className="field"><label className="label">Plataformas</label><div className="ob-chips">{PLATS_OB.map(p=><button key={p} className={`ob-chip ${dados.plataformas.includes(p)?"active":""}`} onClick={()=>toggle("plataformas",p)}>{p}</button>)}</div></div><div className="field"><label className="label">Dias de postagem</label><div className="ob-dias">{DIAS_OB.map(d=><button key={d} className={`ob-dia ${dados.dias_postagem.includes(d)?"active":""}`} onClick={()=>toggle("dias_postagem",d)}>{d}</button>)}</div></div><div className="ob-nav"><button className="btn btn-ghost" style={{minWidth:90}} onClick={()=>setStep(0)}>✨  Voltar</button><button className="btn btn-full" onClick={()=>setStep(2)} disabled={dados.plataformas.length===0}>Continuar ?</button></div></>}
 
-      {step===2&&<><div className="ob-title">Como voc�<br/><em>fala?</em></div><p className="ob-sub">Define como o Vortex escreve para voc�.</p><div className="field"><label className="label">Tom de voz</label><div className="ob-chips">{TONS_OB.map(t=><button key={t} className={`ob-chip ${dados.tom_de_voz===t?"active":""}`} onClick={()=>set("tom_de_voz",t)}>{t}</button>)}</div></div><div className="field"><label className="label">Objetivo</label><div className="ob-chips">{OBJS_OB.map(o=><button key={o} className={`ob-chip ${dados.objetivo===o?"active":""}`} onClick={()=>set("objetivo",o)}>{o}</button>)}</div></div><div className="ob-nav"><button className="btn btn-ghost" style={{minWidth:90}} onClick={()=>setStep(1)}>? Voltar</button><button className="btn btn-full" onClick={concluir} disabled={loading||!dados.tom_de_voz}>{loading?<><div className="spinner"/>Configurando...</>:"?? Concluir"}</button></div></>}
+      {step===2&&<><div className="ob-title">Como você<br/><em>fala?</em></div><p className="ob-sub">Define como o Vortex escreve para você.</p><div className="field"><label className="label">Tom de voz</label><div className="ob-chips">{TONS_OB.map(t=><button key={t} className={`ob-chip ${dados.tom_de_voz===t?"active":""}`} onClick={()=>set("tom_de_voz",t)}>{t}</button>)}</div></div><div className="field"><label className="label">Objetivo</label><div className="ob-chips">{OBJS_OB.map(o=><button key={o} className={`ob-chip ${dados.objetivo===o?"active":""}`} onClick={()=>set("objetivo",o)}>{o}</button>)}</div></div><div className="ob-nav"><button className="btn btn-ghost" style={{minWidth:90}} onClick={()=>setStep(1)}>🎙️  Voltar</button><button className="btn btn-full" onClick={concluir} disabled={loading||!dados.tom_de_voz}>{loading?<><div className="spinner"/>Configurando...</>:"🎙️ Concluir"}</button></div></>}
 
       {step===3&&<div className="ob-fim">
 
-        <div className="ob-fim-icon">??</div>
+        <div className="ob-fim-icon">✅</div>
 
         <div className="ob-title" style={{textAlign:"center"}}>Tudo <em>pronto!</em></div>
 
         {boasVindas&&<div className="ob-bv">{boasVindas}</div>}
 
-        {exemploHook&&<div style={{background:"rgba(123,47,255,.1)",border:".5px solid rgba(123,47,255,.3)",borderRadius:12,padding:"12px 14px",margin:"12px 0",textAlign:"left"}}><div style={{fontSize:10,color:"var(--accent)",fontWeight:700,marginBottom:6,letterSpacing:1}}>? PREVIEW � HOOK VIRAL</div><div style={{fontSize:14,fontWeight:700,color:"var(--text)",lineHeight:1.5,fontStyle:"italic"}}>"{exemploHook}"</div></div>}
+        {exemploHook&&<div style={{background:"rgba(123,47,255,.1)",border:".5px solid rgba(123,47,255,.3)",borderRadius:12,padding:"12px 14px",margin:"12px 0",textAlign:"left"}}><div style={{fontSize:10,color:"var(--accent)",fontWeight:700,marginBottom:6,letterSpacing:1}}>✍️  PREVIEW — HOOK VIRAL</div><div style={{fontSize:14,fontWeight:700,color:"var(--text)",lineHeight:1.5,fontStyle:"italic"}}>"{exemploHook}"</div></div>}
 
-        <div style={{fontSize:12,color:"var(--text3)",margin:".5rem 0 1.25rem"}}>{dados.nicho&&<span>Nicho: <strong style={{color:"var(--purple2)"}}>{dados.nicho}</strong></span>}{dados.plataformas.length>0&&<span> � {dados.plataformas.join(", ")}</span>}</div>
+        <div style={{fontSize:12,color:"var(--text3)",margin:".5rem 0 1.25rem"}}>{dados.nicho&&<span>Nicho: <strong style={{color:"var(--purple2)"}}>{dados.nicho}</strong></span>}{dados.plataformas.length>0&&<span> — {dados.plataformas.join(", ")}</span>}</div>
 
         <button className="btn btn-full" onClick={onConcluir}>Entrar no Vortex ?</button>
 
@@ -10086,7 +10093,7 @@ export default function App() {
 
         if(params.get("login")==="ok")window.history.replaceState({},"",window.location.pathname);
 
-        if(params.get("pagamento")==="ok"){window.history.replaceState({},"",window.location.pathname);setTimeout(()=>alert("? Pagamento confirmado! Cr�ditos adicionados."),1000);}
+        if(params.get("pagamento")==="ok"){window.history.replaceState({},"",window.location.pathname);setTimeout(()=>alert("💎 Pagamento confirmado! Créditos adicionados."),1000);}
 
         const r=await fetch(`${BACKEND}/auth/me`).catch(()=>null);
 
@@ -10098,7 +10105,7 @@ export default function App() {
 
           setSaldo(d.usuario.creditos||0);
 
-          setScreen("app"); // j� logado ? pular welcome
+          setScreen("app"); // já logado ? pular welcome
 
         }
 
@@ -10146,7 +10153,7 @@ export default function App() {
 
 
 
-  // Modal de login � aparece quando usu�rio tenta usar feature paga
+  // Modal de login — aparece quando usuário tenta usar feature paga
 
   const [showLogin, setShowLogin] = useState(false);
 
@@ -10154,9 +10161,9 @@ export default function App() {
 
 
 
-  // Fun��o global para pedir login
+  // Função global para pedir login
 
-  window.__vortexPedirLogin = (msg="Fa�a login para continuar") => {
+  window.__vortexPedirLogin = (msg="Faça login para continuar") => {
 
     setLoginMsg(msg);
 
@@ -10174,7 +10181,7 @@ export default function App() {
 
 
 
-      {/* Modal de Login � aparece sobre qualquer tela */}
+      {/* Modal de Login — aparece sobre qualquer tela */}
 
       {showLogin && (
 
@@ -10186,7 +10193,7 @@ export default function App() {
 
             padding:"2rem",maxWidth:380,width:"100%",textAlign:"center"}}>
 
-            <div style={{fontSize:32,marginBottom:12}}>?</div>
+            <div style={{fontSize:32,marginBottom:12}}>✨</div>
 
             <div style={{fontFamily:"var(--fh)",fontSize:20,fontWeight:800,marginBottom:8}}>
 
@@ -10212,7 +10219,7 @@ export default function App() {
 
                 textDecoration:"none",fontWeight:700,fontSize:14,marginBottom:10,width:"100%"}}>
 
-              <span>??</span> Entrar com Google
+              <span>👤</span> Entrar com Google
 
             </a>
 
@@ -10236,7 +10243,7 @@ export default function App() {
 
                 marginBottom:10,width:"100%",cursor:"pointer"}}>
 
-              <span>??</span> Entrar com Email
+              <span>👤</span> Entrar com Email
 
             </button>
 
@@ -10258,7 +10265,7 @@ export default function App() {
 
             <div style={{fontSize:10,color:"#444",marginTop:16}}>
 
-              Ao entrar voc� concorda com nossos termos de uso
+              Ao entrar você concorda com nossos termos de uso
 
             </div>
 
@@ -10332,7 +10339,7 @@ export default function App() {
 
               <div className="topbar-left">
 
-                <button className="hamburger" onClick={()=>setSidebarOpen(o=>!o)}>?</button>
+                <button className="hamburger" onClick={()=>setSidebarOpen(o=>!o)}>✨</button>
 
                 <div><div className="topbar-title">{meta.title}</div><div className="topbar-sub">{meta.sub}</div></div>
 
@@ -10342,7 +10349,7 @@ export default function App() {
 
                 <span className="pill pill-green"><span className="pill-dot" style={{background:"var(--green)"}}/>online</span>
 
-                <span className="pill pill-purple" style={{cursor:"pointer"}} onClick={()=>setAba("creditos")}>? {saldo} cr�ditos</span>
+                <span className="pill pill-purple" style={{cursor:"pointer"}} onClick={()=>setAba("creditos")}>? {saldo} créditos</span>
 
                 {usuario?(
 
