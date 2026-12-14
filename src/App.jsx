@@ -11,6 +11,33 @@ const BACKEND = (
     : "https://vortex-backend1.onrender.com")
 ).replace(/\/$/, "");
 
+// ── Id de usuário por navegador (cada pessoa tem seu saldo) ──
+const VORTEX_UID = (() => {
+  try {
+    let id = localStorage.getItem("vortex_uid");
+    if (!id) {
+      id = "u_" + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : Math.random().toString(36).slice(2) + Date.now().toString(36));
+      localStorage.setItem("vortex_uid", id);
+    }
+    return id;
+  } catch { return "u_anon"; }
+})();
+if (typeof window !== "undefined" && !window.__vortexFetchPatched) {
+  window.__vortexFetchPatched = true;
+  const _fetchOrig = window.fetch.bind(window);
+  window.fetch = (input, init = {}) => {
+    try {
+      const url = typeof input === "string" ? input : (input && input.url) || "";
+      if (url.startsWith(BACKEND)) {
+        const h = new Headers(init.headers || (typeof input !== "string" ? input.headers : undefined) || {});
+        if (!h.has("X-Usuario-Id")) h.set("X-Usuario-Id", VORTEX_UID);
+        init = { ...init, headers: h };
+      }
+    } catch {}
+    return _fetchOrig(input, init);
+  };
+}
+
 
 
 
@@ -10396,3 +10423,4 @@ export default function App() {
   );
 
 }
+
