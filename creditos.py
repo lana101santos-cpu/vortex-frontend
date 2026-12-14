@@ -456,3 +456,44 @@ def get_plano_info(plano_id: str) -> dict:
         plano["preco_brl"] = round(plano["preco_brl"], 2)
     
     return plano
+
+# ── Perfil persistente (arquivo próprio, independente dos créditos) ──
+import json as _json_perfil
+import os as _os_perfil
+
+_ARQ_PERFIL = _os_perfil.path.join(_os_perfil.path.dirname(_os_perfil.path.abspath(__file__)), "perfil.json")
+_ARQ_DNA = _os_perfil.path.join(_os_perfil.path.dirname(_os_perfil.path.abspath(__file__)), "dna.json")
+
+
+def _ler_json(caminho: str) -> dict:
+    try:
+        if _os_perfil.path.exists(caminho):
+            with open(caminho, "r", encoding="utf-8") as f:
+                return _json_perfil.load(f)
+    except Exception as e:
+        print(f"[perfil] erro ao ler {caminho}: {e}")
+    return {}
+
+
+def _gravar_json(caminho: str, dados: dict):
+    try:
+        with open(caminho, "w", encoding="utf-8") as f:
+            _json_perfil.dump(dados, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"[perfil] erro ao gravar {caminho}: {e}")
+
+
+def salvar_perfil(perfil: dict):
+    _gravar_json(_ARQ_PERFIL, perfil)
+
+
+def carregar_perfil() -> dict:
+    return _ler_json(_ARQ_PERFIL)
+
+
+def salvar_dna(dna: dict):
+    _gravar_json(_ARQ_DNA, dna)
+
+
+def carregar_dna() -> dict:
+    return _ler_json(_ARQ_DNA)

@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 .venv/
 dist/
 .env
@@ -16,16 +16,19 @@ fix*.py
 *.gguf
 gitignore
 iniciar.ps1
-pagamento.py
-providers.py
-router.py
-server*.py
-tendecias.py
 ui/
 vortexv3/
 frontend/
 package-lock.json
 index.js
 sucesso.png
-src/api.js
-src/app.css
+*.bak*
+server - Copia.py
+*.mp3
+perfil.json
+dna.json
+vortex_data.json
+voz.txt
+imagem_free.txt
+funcoes_img.txt
+*_bloco.py
