@@ -368,6 +368,10 @@ class AnalisarPerfilIn(BaseModel):
 # ROTAS — STATUS E PERFIL
 # ══════════════════════════════════════════════════════════════
 
+@app.get("/")
+async def raiz():
+    return {"ok": True, "servico": "Vortex AI Backend"}
+
 @app.get("/status")
 def status():
     lim = checar_limite()
@@ -1356,6 +1360,7 @@ if __name__ == "__main__":
     print(f"  Ollama local URL={OLLAMA_URL} | Modelo={OLLAMA_MODEL}")
     print("═" * 60 + "\n")
     uvicorn.run(app, host="127.0.0.1", port=8082, reload=False)
+
 
 
 
