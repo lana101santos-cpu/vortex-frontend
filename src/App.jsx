@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 
 
@@ -8,7 +8,7 @@ const BACKEND = (
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV
     ? "http://127.0.0.1:8082"
-    : "https://vortex-backend1.onrender.com")
+    : "https://vortex-ia.onrender.com")
 ).replace(/\/$/, "");
 
 // ── Id de usuário por navegador (cada pessoa tem seu saldo) ──
@@ -28,10 +28,10 @@ if (typeof window !== "undefined" && !window.__vortexFetchPatched) {
   window.fetch = (input, init = {}) => {
     try {
       const url = typeof input === "string" ? input : (input && input.url) || "";
-      if (url.startsWith(BACKEND)) {
+      if (url === BACKEND || url.startsWith(BACKEND + "/")) {
         const h = new Headers(init.headers || (typeof input !== "string" ? input.headers : undefined) || {});
         if (!h.has("X-Usuario-Id")) h.set("X-Usuario-Id", VORTEX_UID);
-        init = { ...init, headers: h };
+        init = { ...init, headers: h, credentials: "include" };
       }
     } catch {}
     return _fetchOrig(input, init);
@@ -514,7 +514,13 @@ textarea.input { resize: vertical; min-height: 90px; line-height: 1.6; }
 
   .hamburger { display: flex; }
 
-  .topbar-right .pill { display: none; }
+  .topbar-right .pill-green { display: none; }
+  .topbar-right .pill-purple { display: inline-flex; white-space: nowrap; font-size: 11px; }
+  .topbar-left { min-width: 0; flex: 1; }
+  .topbar-left > div { min-width: 0; }
+  .topbar-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-sub { display: none; }
+  .topbar-right { flex-shrink: 0; gap: 4px; }
 
   .quick-grid { grid-template-columns: 1fr 1fr; }
 
@@ -898,12 +904,13 @@ function QuickCreate({ onSend }) {
 // ==============================
 
 const STORAGE_KEY = "vortex_sessions";
+const sessionStorageKey = () => STORAGE_KEY + ":" + (window.__vortexContaId || "visitante");
 
 const MAX_SESSIONS = 30;
 
-function loadSessions() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]"); } catch { return []; } }
+function loadSessions() { try { return JSON.parse(localStorage.getItem(sessionStorageKey())||"[]"); } catch { return []; } }
 
-function saveSessions(s) { try { localStorage.setItem(STORAGE_KEY,JSON.stringify(s)); } catch {} }
+function saveSessions(s) { try { localStorage.setItem(sessionStorageKey(),JSON.stringify(s)); } catch {} }
 
 function newId() { return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
@@ -2617,7 +2624,7 @@ function CapturaV6({modo,onClose,onFile}) {
 }
 
 
-function VortexChat() {
+function VortexChat({usuario}) {
 
   const [sessions,setSessions]=useState(()=>loadSessions());
 
@@ -3034,7 +3041,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
                 <div style={{fontFamily:"var(--fh)",fontSize:18,fontWeight:700,color:"var(--text)",marginBottom:6}}>
 
-                  {window.__vortexModo==="assistente"?"Como posso te ajudar?":"O que criamos hoje?"}
+                  {usuario?.nome ? `Olá, ${usuario.nome.split(" ")[0]}! Como posso te ajudar?` : "Como posso te ajudar?"}
 
                 </div>
 
@@ -9626,13 +9633,14 @@ export default function App() {
 
           const d=await r.json();
 
+          window.__vortexContaId = d.usuario.id;
           setUsuario(d.usuario);
 
           setSaldo(d.usuario.creditos||0);
 
-          setScreen("app"); // já logado ? pular welcome
+          setScreen("app"); // sessão validada pelo servidor
 
-        }
+        } else if(params.get("login")==="ok"){setAuthAviso("O Google retornou, mas a sessão não foi reconhecida. Verifique os cookies e tente novamente.");setScreen("app");}
 
       }catch{}
 
@@ -9640,7 +9648,7 @@ export default function App() {
 
     };
 
-    verificarAuth();buscar();
+    verificarAuth().then(buscar);
 
     const t=setInterval(buscar,300000); // 5 minutos
 
@@ -9654,9 +9662,11 @@ export default function App() {
 
 
 
+  const [authAviso,setAuthAviso]=useState("");
+  const sair=async()=>{try{const r=await fetch(`${BACKEND}/auth/logout`,{method:"POST"});if(!r.ok)throw Error();window.__vortexContaId=null;window.location.reload();}catch{setAuthAviso("Não foi possível sair. Tente novamente.");}};
   const PAGES={
 
-    chat:<VortexChat/>,dashboard:<Dashboard setAba={setAba}/>,analise:<AnalisePerfil setAba={setAba}/>,
+    chat:<VortexChat key={usuario?.id || "visitante"} usuario={usuario}/>,dashboard:<Dashboard setAba={setAba}/>,analise:<AnalisePerfil setAba={setAba}/>,
 
     roteiro:<Roteiro/>,tendencias:<Tendencias/>,
 
@@ -9802,7 +9812,7 @@ export default function App() {
 
 
 
-      {screen==="welcome"&&<WelcomeScreen onEnter={()=>setScreen("app")}/>}
+      {!loadingAuth&&screen==="welcome"&&<WelcomeScreen onEnter={()=>setScreen("app")}/>}
 
       {screen==="app"&&<>
 
@@ -9847,6 +9857,12 @@ export default function App() {
               ))}
 
               <div className="sidebar-footer">
+                <div style={{padding:"8px 0",display:"flex",gap:8,alignItems:"center"}}>
+                  {usuario?.foto ? <img src={usuario.foto} referrerPolicy="no-referrer" alt="" style={{width:36,height:36,borderRadius:"50%"}}/> : <span style={{fontSize:24}}>👤</span>}
+                  <div style={{minWidth:0,flex:1}}><div style={{fontWeight:700,overflowWrap:"anywhere"}}>{usuario?.nome || (loadingAuth?"Verificando…":"Visitante")}</div><div style={{fontSize:11,color:"var(--text3)",overflowWrap:"anywhere"}}>{usuario?.email || "Conta não conectada"}</div></div>
+                </div>
+                {usuario ? <button className="nav-item" onClick={sair}>Sair da conta</button> : <button className="nav-item" onClick={()=>window.location.assign(BACKEND+"/auth/google")}>Entrar com Google</button>}
+                {authAviso && <div role="status" style={{fontSize:12,overflowWrap:"anywhere"}}>{authAviso}</div>}
 
                 <span className="nav-label" style={{display:"block",paddingBottom:4}}>Conta</span>
 
