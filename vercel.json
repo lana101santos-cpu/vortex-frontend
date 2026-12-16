@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/vortex/:path*",
+      "destination": "https://vortex-ia.onrender.com/:path*"
+    }
+  ]
+}
