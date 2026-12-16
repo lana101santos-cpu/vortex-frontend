@@ -122,6 +122,15 @@ async function callClaude(systemPrompt, userPrompt, historico=[]) {
 // ==============================
 
 const STYLE = `
+/* V7 - conversa responsiva */
+.chat-messages .msg-row { width:100%; min-width:0; }
+.chat-messages .msg-row > div:nth-child(2) { min-width:0; flex:1; }
+.chat-messages .msg-row:not(.user) .msg-bubble { width:100%; max-width:100%; font-size:15px; overflow-wrap:anywhere; }
+.chat-messages .msg-row.user > div:nth-child(2) { flex:0 1 auto; max-width:calc(100% - 42px); }
+.chat-messages .msg-row.user .msg-bubble { max-width:100%; width:fit-content; overflow-wrap:anywhere; word-break:normal; }
+.chat-messages .md pre { max-width:100%; overflow-x:auto; }
+@media(max-width:768px){.chat-messages{padding:12px 8px}.chat-messages .msg-row{gap:6px}.chat-messages .msg-bubble{padding:10px 12px}.chat-messages .msg-avatar{width:26px;height:26px}.shell .topbar-right .pill-purple{font-size:11px}}
+
 /* biblioteca-v6 */
 .biblioteca-v6{width:100%;max-width:1100px;margin:auto;padding:24px;box-sizing:border-box;color:#eee9ff;overflow:auto;max-height:100%}.biblioteca-v6 header{margin-bottom:22px}.biblioteca-v6 p,.biblioteca-v6 small{color:#b7accd}.biblioteca-v6 nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.biblioteca-v6 button,.biblioteca-v6 a{background:#1c142b;color:#eee9ff;border:1px solid #493368;border-radius:9px;padding:9px 12px;cursor:pointer;text-decoration:none;font:inherit}.biblioteca-v6 button[aria-pressed=true]{background:#43236c;border-color:#a678ff}.biblioteca-v6-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.biblioteca-v6 article,.biblioteca-v6-empty{background:#151120;border:1px solid #382750;border-radius:14px;overflow:hidden}.biblioteca-v6-empty{text-align:center;padding:35px}.biblioteca-v6 img,.biblioteca-v6 video{width:100%;height:190px;object-fit:contain;background:#0b0910;display:block}.biblioteca-v6 audio{width:100%;margin-top:12px}.biblioteca-v6-info{padding:14px;display:grid;gap:10px;overflow-wrap:anywhere}.biblioteca-v6-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.v6-history-mobile{display:none}@media(max-width:768px){.biblioteca-v6{padding:12px}.v6-history-mobile{display:block;position:absolute;z-index:30;top:45px;left:0;max-width:100%;background:#151120;border:1px solid #493368;border-radius:10px;max-height:75%;overflow:auto}.v6-history-mobile aside{width:min(300px,85vw)!important;max-height:55vh}.v6-history-mobile summary{padding:10px;cursor:pointer;color:#eee9ff}}
 
@@ -3308,7 +3317,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
               <div className="v6-modelo"><select aria-label="Modelo de IA" defaultValue={window.__vortexSelecaoV6 || "v6:auto"} onChange={e=>{window.__vortexSelecaoV6=e.target.value;}} style={{background:"#100c19",color:"var(--v6-model-text, #ffffff)",border:0,maxWidth:"100%",fontSize:12,textShadow:"none",fontWeight:400}}>
 <option value="v6:auto">Vortex Auto</option>
 <option value="v6:gemma">Gemma 4 31B</option>
-<option value="v6:muse">Muse Ember 1.1</option>
+<option value="v6:muse">Gemma 4 26B</option>
 <option value="v6:glm">GLM 5.3</option>
 <option disabled>GPT 6.2 — PRO</option><option disabled>Claude Sonnet 5.5 — PRO</option><option disabled>Gemini 4 Carbon — PRO</option><option disabled>Gemini 4 Neon — PRO</option><option disabled>DeepSeek V4 Pro — PRO</option>
 </select></div>
@@ -9818,7 +9827,7 @@ export default function App() {
 
     <>
 
-      <style>{STYLE}</style><style>{`@media(max-width:768px){.shell{height:100dvh!important;flex-direction:row!important}.shell>.sidebar{position:fixed!important;inset:0 auto 0 0!important;width:min(85vw,300px)!important;min-width:0!important;z-index:100!important;transform:translateX(-105%)!important}.shell>.sidebar.open{transform:translateX(0)!important}.shell>.main{width:100%;min-width:0}.shell .topbar{padding:8px!important;gap:6px!important}.shell .topbar-right{display:flex!important;flex-shrink:0!important}.shell .topbar-right .pill-purple{display:none!important}.shell .topbar-right button{display:flex!important;white-space:nowrap}.shell .sidebar-overlay{z-index:99!important}.shell .bottom-nav{display:none!important}}`}</style>
+      <style>{STYLE}</style><style>{`@media(max-width:768px){.shell{height:100dvh!important;flex-direction:row!important}.shell>.sidebar{position:fixed!important;inset:0 auto 0 0!important;width:min(85vw,300px)!important;min-width:0!important;z-index:100!important;transform:translateX(-105%)!important}.shell>.sidebar.open{transform:translateX(0)!important}.shell>.main{width:100%;min-width:0}.shell .topbar{padding:8px!important;gap:6px!important}.shell .topbar-right{display:flex!important;flex-shrink:0!important}.shell .topbar-right .pill-purple{display:inline-flex!important;flex-shrink:0;white-space:nowrap;padding:5px 9px}.shell .topbar-right button{display:flex!important;white-space:nowrap}.shell .sidebar-overlay{z-index:99!important}.shell .bottom-nav{display:none!important}}`}</style>
       {confirmarInstalacaoV6&&<div style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.75)",display:"grid",placeItems:"center",padding:16}}><section className="v6-panel" style={{background:"var(--bg3)",maxWidth:420,width:"100%"}}><h2>Instalar Vortex AI</h2><p>{instalarV6?"Instale o Vortex neste dispositivo.":"A instalação direta não está disponível neste navegador ou o aplicativo já está instalado."}</p><button onClick={()=>setConfirmarInstalacaoV6(false)}>Cancelar</button> <button onClick={()=>{setConfirmarInstalacaoV6(false);instalarAppV6()}}>Instalar</button></section></div>}
       {avisoV6&&<div role="status" style={{position:"fixed",bottom:80,right:12,zIndex:10000,background:"var(--bg3)",color:"var(--text)",padding:12,border:"1px solid var(--border2)",maxWidth:"90vw"}}>{avisoV6} <button onClick={()=>setAvisoV6("")}>Fechar</button></div>}
       {boasV6&&usuario&&<div style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.65)",display:"grid",placeItems:"center",padding:16}}><form className="v6-panel" style={{background:"var(--bg3)",borderRadius:16,width:"100%"}} onSubmit={e=>{e.preventDefault();if(nomeV6.trim()&&salvarPrefsV6({nome:nomeV6.trim(),personalidade:personalidadeInicialV6,onboardingCompleto:true}))setBoasV6(false);}}><h2>Boas-vindas ao Vortex!</h2><label>Como devo chamar você?<input required maxLength={60} value={nomeV6} onChange={e=>setNomeV6(e.target.value)}/></label><label>Personalidade do Vortex<select value={personalidadeInicialV6} onChange={e=>setPersonalidadeInicialV6(e.target.value)}>{V6_PERSONALIDADES.map(p=><option key={p}>{p}</option>)}</select></label><button type="submit">Começar a usar o Vortex</button></form></div>}
