@@ -94,7 +94,7 @@ async function callClaude(systemPrompt, userPrompt, historico=[]) {
 
       headers: vortexHeaders(),
 
-      body: JSON.stringify({ texto: userPrompt, system_prompt: systemPrompt || "", historico, modo: "assistente" }),
+      body: JSON.stringify({ texto: userPrompt, system_prompt: "V6_PERSONALIDADE:"+(window.__vortexPersonalidadeV6||"Equilibrada"), historico, modo: "assistente", ia: window.__vortexSelecaoV6 || "v6:auto" }),
 
     });
 
@@ -121,6 +121,29 @@ async function callClaude(systemPrompt, userPrompt, historico=[]) {
 // ==============================
 
 const STYLE = `
+/* biblioteca-v6 */
+.biblioteca-v6{width:100%;max-width:1100px;margin:auto;padding:24px;box-sizing:border-box;color:#eee9ff;overflow:auto;max-height:100%}.biblioteca-v6 header{margin-bottom:22px}.biblioteca-v6 p,.biblioteca-v6 small{color:#b7accd}.biblioteca-v6 nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.biblioteca-v6 button,.biblioteca-v6 a{background:#1c142b;color:#eee9ff;border:1px solid #493368;border-radius:9px;padding:9px 12px;cursor:pointer;text-decoration:none;font:inherit}.biblioteca-v6 button[aria-pressed=true]{background:#43236c;border-color:#a678ff}.biblioteca-v6-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.biblioteca-v6 article,.biblioteca-v6-empty{background:#151120;border:1px solid #382750;border-radius:14px;overflow:hidden}.biblioteca-v6-empty{text-align:center;padding:35px}.biblioteca-v6 img,.biblioteca-v6 video{width:100%;height:190px;object-fit:contain;background:#0b0910;display:block}.biblioteca-v6 audio{width:100%;margin-top:12px}.biblioteca-v6-info{padding:14px;display:grid;gap:10px;overflow-wrap:anywhere}.biblioteca-v6-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.v6-history-mobile{display:none}@media(max-width:768px){.biblioteca-v6{padding:12px}.v6-history-mobile{display:block;position:absolute;z-index:30;top:45px;left:0;max-width:100%;background:#151120;border:1px solid #493368;border-radius:10px;max-height:75%;overflow:auto}.v6-history-mobile aside{width:min(300px,85vw)!important;max-height:55vh}.v6-history-mobile summary{padding:10px;cursor:pointer;color:#eee9ff}}
+
+/* suporte-completo-v6 */
+.v6-support-full .v6-topic-desc{display:block;margin:7px 0 0 25px;font-weight:400;color:#b7accd;font-size:12px}.v6-support-full .v6-help-grid details{transition:border-color .2s,background .2s}.v6-support-full .v6-help-grid details:hover{border-color:#a875ff;background:#20162e}.v6-support-full .v6-contact button[type=submit]{width:100%;white-space:normal}.v6-support-full .v6-contact label{display:grid;gap:8px;margin:16px 0}.v6-support-full .v6-contact select,.v6-support-full .v6-contact textarea{width:100%;box-sizing:border-box;background:#100d19;color:#f3edff;border:1px solid #49306a;border-radius:10px;padding:12px;font:inherit}.v6-support-full .v6-contact button[type=submit]{background:#7137bf;color:white;padding:12px;border-radius:10px;cursor:pointer}@media(max-width:600px){.v6-support-full .v6-help-grid{grid-template-columns:1fr}}
+
+/* atendimento-v6 */
+.v6-contact label{display:grid;gap:8px;color:#e5def4;font-size:14px;margin:16px 0}.v6-contact select,.v6-contact textarea{width:100%;box-sizing:border-box;background:#100d19;color:#f3edff;border:1px solid #49306a;border-radius:10px;padding:12px;font:inherit}.v6-contact textarea{resize:vertical;min-height:110px}.v6-contact button[type=submit]{margin-top:16px;background:#7137bf;color:white;padding:12px 20px;border-radius:10px;cursor:pointer}.v6-contact :focus-visible{outline:2px solid #b58aff;outline-offset:3px}
+
+/* visual-suporte-v6 */
+.v6-help,.v6-install{width:100%;max-width:880px;margin:0 auto;padding:clamp(18px,4vw,48px);box-sizing:border-box;overflow-wrap:anywhere}.v6-hero,.v6-install{text-align:center}.v6-hero h2,.v6-install h2{font-size:clamp(24px,4vw,36px);margin:12px 0}.v6-hero p,.v6-install p,.v6-help-note p{color:#b7accd;line-height:1.65}.v6-hero small,.v6-install>small{display:block;color:#bca0ff;letter-spacing:1.5px;font-size:11px}.v6-emblem{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 20px;border:1px solid #7846bf;border-radius:18px;background:#24143d;color:#c5a4ff;font-size:30px;box-shadow:0 0 28px #7738d044}.v6-help-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:28px 0;text-align:left}.v6-help-grid details,.v6-help-note{border:1px solid #49306a;border-radius:14px;background:#151120;padding:18px}.v6-help-grid summary{cursor:pointer;font-weight:600;color:#f1eaff}.v6-help-grid summary span{color:#b88aff;margin-right:10px}.v6-help-grid details p{font-size:14px;color:#c4b9d5;line-height:1.6}.v6-help-note small{display:block;margin-top:12px;color:#b7accd}.v6-orbit{width:230px;height:230px;max-width:100%;position:relative;margin:0 auto 24px;display:grid;place-items:center;isolation:isolate}.v6-orbit i{position:absolute;inset:8%;border:1px solid #8248d0;border-radius:50%;animation:v6-orbit-spin 12s linear infinite;box-shadow:0 0 18px #8046d044}.v6-orbit i:nth-child(2){inset:0;transform:rotate(45deg);border-style:dashed;animation-duration:22s}.v6-orbit i:nth-child(3){inset:17%;border-color:#c4a0ff;animation-direction:reverse}.v6-orbit i:after{content:"";position:absolute;top:12%;left:12%;width:8px;height:8px;border-radius:50%;background:#c5a4ff;box-shadow:0 0 14px #a15cff}.v6-device{z-index:1;width:94px;height:152px;border:2px solid #a875ff;border-radius:20px;background:linear-gradient(145deg,#28174a,#100d19);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:0 0 35px #8248d066;animation:v6-device-float 3s ease-in-out infinite}.v6-device strong{font-size:32px;color:#e1caff}.v6-device span{font-size:9px;letter-spacing:1px;color:#c5a4ff}.v6-device b{font-size:25px;color:white}.v6-panel .v6-install-cta{background:#7137bf;color:white;border:1px solid #a875ff;padding:14px 28px;border-radius:12px;cursor:pointer;font-weight:600;margin:16px 0;box-shadow:0 0 20px #7137bf55}@keyframes v6-orbit-spin{to{transform:rotate(360deg)}}@keyframes v6-device-float{50%{transform:translateY(-8px)}}@media(max-width:600px){.v6-help-grid{grid-template-columns:1fr}.v6-orbit{width:190px;height:190px}}@media(prefers-reduced-motion:reduce){.v6-orbit i,.v6-device{animation:none}}
+
+/* pacote-interface-v6 */
+
+html .v6-modelo select { color:#fff !important; -webkit-text-fill-color:#fff !important; text-shadow:none !important; background:transparent !important; font-weight:400 !important; }
+
+.v6-modelo option {background:var(--bg3);color:var(--text);}
+.v6-theme {border:1px solid var(--border2);background:var(--bg3);color:var(--text);border-radius:50%;width:34px;height:34px;cursor:pointer;flex-shrink:0;}
+.v6-panel {padding:20px;max-width:640px;margin:auto;color:var(--text);}
+.v6-panel input,.v6-panel select,.v6-panel button {font:inherit;color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px;max-width:100%;}
+.v6-panel label {display:block;margin:12px 0;}
+@media(max-width:600px){.shell{height:100dvh}.topbar-right{gap:4px}.v6-theme{width:30px;height:30px}.v6-modelo select{max-width:100%}.chat-input-box{min-width:0}.topbar-title{font-size:14px}.v6-panel{padding:12px}}
+
 
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
 
@@ -376,6 +399,16 @@ textarea.input { resize: vertical; min-height: 90px; line-height: 1.6; }
 
 .chat-input-box { display: flex; align-items: flex-end; gap: 10px; background: var(--bg3); border: .5px solid var(--border2); border-radius: var(--r-lg); padding: 10px 10px 10px 16px; transition: border-color .2s; }
 
+@media(max-width:480px){.v6-credit-label{display:none;}}
+[data-theme="light"] .v6-modelo, .theme-light .v6-modelo { --v6-model-text:#7c3aed; }
+.v6-modelo select { text-shadow:none !important; box-shadow:none !important; }
+/* V6 cor neutra do modelo */
+.v6-modelo select { color:#fff !important; -webkit-text-fill-color:#fff !important; text-shadow:none !important; background-image:none !important; font-weight:400 !important; }
+[data-theme="light"] .v6-modelo select, .theme-light .v6-modelo select { color:#7c3aed !important; -webkit-text-fill-color:#7c3aed !important; }
+.v6-modelo { flex-shrink:0; max-width:140px; align-self:center; }
+.v6-mic { display:grid; place-items:center; width:38px; height:38px; flex-shrink:0; background:transparent; color:var(--text2); border:0; cursor:pointer; }
+.chat-input-box .chat-textarea { min-width:0; }
+@media(max-width:600px){ .chat-input-box { display:grid; grid-template-columns:34px minmax(0,1fr) 38px 38px; gap:8px; padding:10px; } .chat-input-box .chat-textarea { grid-row:1; grid-column:1/-1; width:100%; box-sizing:border-box; font-size:16px; } .chat-input-box > div:first-child { grid-row:2; grid-column:1; } .v6-modelo { grid-row:2; grid-column:2; justify-self:end; max-width:100%; min-width:0; } .v6-mic { grid-row:2; grid-column:3; } .chat-input-box .chat-send { grid-row:2; grid-column:4; } }
 .chat-input-box:focus-within { border-color: rgba(123,47,255,.6); background: var(--bg4); box-shadow: 0 0 0 2px rgba(123,47,255,.1); }
 
 .chat-textarea { flex: 1; background: transparent; border: none; outline: none; font-size: 14px; color: var(--text); font-family: var(--fb); resize: none; max-height: 120px; overflow-y: auto; line-height: 1.6; padding: 3px 0; }
@@ -690,7 +723,10 @@ const GRUPOS = [
   ]},
 ];
 const CONTA = [
-  {id:"projetos",label:"Meus Projetos",icon:"📁"},
+  {id:"suporte",label:"Suporte Vortex",icon:"🎧"},
+  {id:"instalar",label:"Baixar aplicativo",icon:"📲"},
+  {id:"historico_chat",label:"Histórico de conversas",icon:"🕒"},
+  {id:"biblioteca",label:"Minhas criações",icon:"📁"},
   {id:"creditos",label:"Créditos",icon:"💎"},
   {id:"config",label:"Configurações",icon:"⚙️"},
 ];
@@ -698,6 +734,7 @@ const BOTTOM_NAV = [{id:"chat",label:"Chat",icon:"💬"},{id:"imagens",label:"Im
 const GENERAL_PAGES = new Set([...GRUPOS.flatMap(g=>g.itens),...CONTA].map(x=>x.id));
 
 const PAGE_META = {
+  suporte:{title:"Suporte Vortex",sub:"Central de ajuda"},instalar:{title:"Baixar aplicativo",sub:"Instalação"},
 
   chat:{title:"Vortex Chat",sub:"IA conversacional"},dashboard:{title:"Dashboard",sub:"Painel principal"},
 
@@ -715,7 +752,7 @@ const PAGE_META = {
 
   memoria:{title:"Memória do Vortex",sub:"Preferências"},personagens:{title:"Meus Personagens",sub:"Biblioteca"},
 
-  projetos:{title:"Meus Projetos",sub:"Histórico"},creditos:{title:"Comprar Créditos",sub:"Planos"},
+  historico_chat:{title:"Histórico de conversas",sub:"Suas conversas salvas"},biblioteca:{title:"Minhas criações",sub:"Histórico de mídia"},creditos:{title:"Comprar Créditos",sub:"Planos"},
 
   config:{title:"Configurações",sub:"Sistema"},
 
@@ -948,6 +985,26 @@ const HS = {
 
 
 
+
+// biblioteca-v6: armazenamento local separado por conta
+const bibliotecaChaveV6 = () => "vortex_criacoes_v6:" + (window.__vortexContaId || "visitante");
+function lerBibliotecaV6(chave){try{const a=JSON.parse(localStorage.getItem(chave)||"[]");return Array.isArray(a)?a:[];}catch{return [];}}
+function salvarCriacaoV6(chave,tipo,url,prompt,modelo){
+  if(typeof url!=="string" || !/^(https?:\/\/|data:(image|audio|video)\/)/i.test(url))return;
+  try{const a=lerBibliotecaV6(chave);localStorage.setItem(chave,JSON.stringify([{id:newId(),tipo,url,prompt:String(prompt||""),modelo:String(modelo||""),data:Date.now()},...a]));}
+  catch{window.alert("Criação concluída, mas não foi possível salvar na biblioteca. Baixe o arquivo agora para não perdê-lo.");}
+}
+function BibliotecaV6(){
+  const chave=bibliotecaChaveV6();
+  const [tipo,setTipo]=useState("imagem");
+  const [itens,setItens]=useState(()=>lerBibliotecaV6(chave));
+  const [erro,setErro]=useState("");
+  useEffect(()=>{setItens(lerBibliotecaV6(chave));},[chave]);
+  const excluir=id=>{if(!window.confirm("Excluir esta criação do histórico?"))return;try{const a=lerBibliotecaV6(chave).filter(x=>x.id!==id);localStorage.setItem(chave,JSON.stringify(a));setItens(a);}catch{setErro("Não foi possível excluir.");}};
+  const lista=itens.filter(x=>x.tipo===tipo);
+  return <section className="biblioteca-v6"><header><h2>📁 Minhas criações</h2><p>As imagens, vídeos, áudios e músicas que você gerar com o Vortex aparecerão aqui para visualizar, baixar ou excluir.</p><small>Histórico neste navegador. Links externos podem expirar; baixe os arquivos importantes.</small></header><nav aria-label="Tipos de criação">{[["imagem","🖼️ Imagens"],["video","🎬 Vídeos"],["audio","🎙️ Áudios"],["musica","🎵 Músicas"]].map(([id,nome])=><button key={id} aria-pressed={tipo===id} onClick={()=>setTipo(id)}>{nome}</button>)}</nav>{erro&&<p role="alert">{erro}</p>}{!lista.length?<div className="biblioteca-v6-empty">✨ Nenhuma criação nesta categoria ainda.<p>Suas próximas gerações aparecerão aqui.</p></div>:<div className="biblioteca-v6-grid">{lista.map(x=><article key={x.id}>{x.tipo==="imagem"?<img src={x.url} alt="Imagem gerada" loading="lazy"/>:x.tipo==="video"?<video src={x.url} controls preload="none"/>:<audio src={x.url} controls preload="none"/>}<div className="biblioteca-v6-info"><strong>{x.prompt||"Criação Vortex"}</strong><small>{new Date(x.data).toLocaleString("pt-BR")} {x.modelo&&" • "+x.modelo}</small><div className="biblioteca-v6-actions"><a href={x.url} download target="_blank" rel="noopener noreferrer">⬇️ Abrir / baixar</a><button onClick={()=>excluir(x.id)} aria-label="Excluir criação">✕</button></div></div></article>)}</div>}</section>;
+}
+
 function HistoryPanel({ sessions, activeId, onLoad, onNew, onDelete }) {
 
   return (
@@ -978,7 +1035,7 @@ function HistoryPanel({ sessions, activeId, onLoad, onNew, onDelete }) {
 
             </div>
 
-            <button style={HS.del} onClick={e=>{e.stopPropagation();onDelete(s.id);}}>✨</button>
+            <button title="Excluir conversa" aria-label="Excluir conversa" style={{...HS.del,color:"#c9b8e8",fontSize:16,padding:8}} onClick={e=>{e.stopPropagation();if(window.confirm("Excluir esta conversa?"))onDelete(s.id);}}>✕</button>
 
           </div>
 
@@ -2624,13 +2681,20 @@ function CapturaV6({modo,onClose,onFile}) {
 }
 
 
-function VortexChat({usuario}) {
+function HistoricoSeparadoV6({onOpen}) {
+  const [items,setItems]=useState(()=>loadSessions());
+  const [busca,setBusca]=useState("");
+  const excluir=id=>{if(!window.confirm("Excluir esta conversa?"))return;const next=loadSessions().filter(x=>x.id!==id);saveSessions(next);setItems(loadSessions());};
+  return <section style={{maxWidth:850,margin:"auto",padding:"24px 12px",width:"100%",boxSizing:"border-box",color:"#eee9ff"}}><h2>🕒 Histórico de conversas</h2><p style={{color:"#b7accd",margin:"12px 0"}}>Abra uma conversa anterior ou inicie uma nova.</p><div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:20}}><input aria-label="Buscar conversas" placeholder="Buscar conversas..." value={busca} onChange={e=>setBusca(e.target.value)} style={{flex:"1 1 180px",minWidth:0,padding:12,background:"#151120",color:"white",border:"1px solid #493368",borderRadius:10}}/><button className="btn" onClick={()=>onOpen(null)}>＋ Nova conversa</button></div>{!items.length&&<p>Nenhuma conversa salva.</p>}{items.filter(x=>String(x.title||"").toLowerCase().includes(busca.toLowerCase())).map(x=><div key={x.id} style={{display:"flex",gap:10,alignItems:"center",background:"#151120",border:"1px solid #382750",borderRadius:12,padding:12,marginBottom:10}}><button onClick={()=>onOpen(x.id)} style={{flex:1,minWidth:0,textAlign:"left",background:"none",border:0,color:"#eee9ff",cursor:"pointer",overflowWrap:"anywhere"}}>💬 {x.title||"Conversa"}<small style={{display:"block",color:"#b7accd",marginTop:6}}>{relDate(x.updatedAt)}</small></button><button aria-label="Excluir conversa" title="Excluir conversa" onClick={()=>excluir(x.id)} style={{background:"none",border:0,color:"#c9b8e8",fontSize:20,padding:10,cursor:"pointer"}}>✕</button></div>)}</section>;
+}
+function VortexChat({usuario,conversaInicialV6}) {
 
   const [sessions,setSessions]=useState(()=>loadSessions());
 
-  const [activeId,setActiveId]=useState(null);
+  const [activeId,setActiveId]=useState(()=>sessions.find(x=>x.id===conversaInicialV6)?.id || newId());
 
-  const [messages,setMessages]=useState(INITIAL_MSGS);
+  const saudacao=()=>usuario?.nome?[{role:"assistant",text:"Olá, "+usuario.nome+"! Como posso ajudar hoje?"}]:INITIAL_MSGS;
+  const [messages,setMessages]=useState(()=>sessions.find(x=>x.id===conversaInicialV6)?.messages || saudacao());
 
   const [input,setInput]=useState("");
 
@@ -2715,7 +2779,7 @@ function VortexChat({usuario}) {
 
   const loadSession=useCallback(id=>{const s=loadSessions().find(x=>x.id===id);if(s){setActiveId(id);setMessages(s.messages);}},[]);
 
-  const newSession=useCallback(()=>{setActiveId(newId());setMessages(INITIAL_MSGS);},[]);
+  const newSession=useCallback(()=>{setActiveId(newId());setMessages(saudacao());},[usuario?.nome]);
 
   const deleteSession=useCallback(id=>{setSessions(prev=>{const u=prev.filter(s=>s.id!==id);saveSessions(u);return u;});if(activeId===id)newSession();},[activeId,newSession]);
 
@@ -2957,7 +3021,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
     <div style={{display:"flex",height:"100%",width:"100%",overflow:"hidden",minHeight:0}}>
 
-      {window.innerWidth>768&&<HistoryPanel sessions={sessionsMeta} activeId={activeId} onLoad={loadSession} onNew={newSession} onDelete={deleteSession}/>}
+      
 
       <div style={{flex:1,minWidth:0,height:"100%",display:"flex",flexDirection:"column",overflow:"hidden",position:"relative"}}>
 
@@ -2993,7 +3057,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
           }}>
 
-            {window.__vortexModeloAtual||"50+ modelos IA"}
+            {window.__vortexModeloAtual || "Vortex AI"}
 
           </div>
 
@@ -3225,8 +3289,8 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
               <div style={{position:"relative",flexShrink:0,alignSelf:"center"}}>
                 <button type="button" aria-label="Adicionar arquivos" aria-expanded={menuAnexo} title="Adicionar arquivos" onClick={()=>setMenuAnexo(v=>!v)} style={{width:34,height:34,borderRadius:10,border:"1px solid rgba(123,47,255,.3)",background:"rgba(123,47,255,.12)",color:"var(--purple2)",fontSize:24,cursor:"pointer"}}>+</button>
                 {menuAnexo&&<div style={{position:"absolute",bottom:44,left:0,zIndex:30,width:210,padding:6,borderRadius:12,background:"var(--bg3)",border:"1px solid rgba(123,47,255,.4)",boxShadow:"0 8px 30px rgba(0,0,0,.5)"}}>
-                  {[["▧","Enviar imagem","image/*"],["▷","Enviar vídeo","video/*"],["♫","Enviar áudio","audio/*"],["▤","Anexar arquivo",".pdf,.txt,.md,.csv,.json,.docx,.xlsx"]].map(([icone,label,accept])=><button key={label} type="button" onClick={()=>escolherArquivo(accept)} style={{display:"flex",alignItems:"center",gap:10,width:"100%",padding:"10px 8px",border:0,borderRadius:8,background:"transparent",color:"var(--text)",textAlign:"left",cursor:"pointer",fontFamily:"inherit"}}><span style={{color:"var(--purple2)",fontSize:18}}>{icone}</span>{label}</button>)}
-                  {[["foto","Tirar foto"],["audio","Gravar áudio"],["video","Gravar vídeo"]].map(([modo,label])=><button key={modo} type="button" onClick={()=>{setMenuAnexo(false);setCaptura(modo);}} style={{display:"flex",alignItems:"center",gap:10,borderRadius:8,width:"100%",padding:"10px 8px",border:0,background:"transparent",color:"var(--text)",textAlign:"left",cursor:"pointer",fontFamily:"inherit"}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{color:"var(--purple2)",flexShrink:0}}>{modo==="foto"?<><path d="M3 6h4l2-3h6l2 3h4v15H3z"/><circle cx="12" cy="13" r="4"/></>:modo==="audio"?<><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></>:<><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/></>}</svg>{label}</button>)}
+                  {[["▤","Anexar arquivos","image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.json,.docx,.xlsx"]].map(([icone,label,accept])=><button key={label} type="button" onClick={()=>escolherArquivo(accept)} style={{display:"flex",alignItems:"center",gap:10,width:"100%",padding:"10px 8px",border:0,borderRadius:8,background:"transparent",color:"var(--text)",textAlign:"left",cursor:"pointer",fontFamily:"inherit"}}><span style={{color:"var(--purple2)",fontSize:18}}>{icone}</span>{label}</button>)}
+                  {[["foto","Tirar foto"],["video","Gravar vídeo"]].map(([modo,label])=><button key={modo} type="button" onClick={()=>{setMenuAnexo(false);setCaptura(modo);}} style={{display:"flex",alignItems:"center",gap:10,borderRadius:8,width:"100%",padding:"10px 8px",border:0,background:"transparent",color:"var(--text)",textAlign:"left",cursor:"pointer",fontFamily:"inherit"}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{color:"var(--purple2)",flexShrink:0}}>{modo==="foto"?<><path d="M3 6h4l2-3h6l2 3h4v15H3z"/><circle cx="12" cy="13" r="4"/></>:modo==="audio"?<><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></>:<><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/></>}</svg>{label}</button>)}
                 </div>}
                 <input ref={fileRefChat} type="file" style={{display:"none"}} onChange={e=>carregarArquivoChat(e.target.files[0])}/>
               </div>
@@ -3240,7 +3304,15 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
                 onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();enviar();}}}/>
 
-              <button className="chat-send" onClick={()=>enviar()} disabled={loading||(!input.trim()&&!chatFile)}>
+              <div className="v6-modelo"><select aria-label="Modelo de IA" defaultValue={window.__vortexSelecaoV6 || "v6:auto"} onChange={e=>{window.__vortexSelecaoV6=e.target.value;}} style={{background:"#100c19",color:"var(--v6-model-text, #ffffff)",border:0,maxWidth:"100%",fontSize:12,textShadow:"none",fontWeight:400}}>
+<option value="v6:auto">Vortex Auto</option>
+<option value="v6:gemma">Gemma 4 31B</option>
+<option value="v6:muse">Muse Ember 1.1</option>
+<option value="v6:glm">GLM 5.3</option>
+<option disabled>GPT 6.2 — PRO</option><option disabled>Claude Sonnet 5.5 — PRO</option><option disabled>Gemini 4 Carbon — PRO</option><option disabled>Gemini 4 Neon — PRO</option><option disabled>DeepSeek V4 Pro — PRO</option>
+</select></div>
+<button type="button" className="v6-mic" aria-label="Gravar áudio" title="Gravar áudio" onClick={()=>{setMenuAnexo(false);setCaptura("audio");}}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button>
+<button className="chat-send" onClick={()=>enviar()} disabled={loading||(!input.trim()&&!chatFile)}>
 
                 {loading?<div className="spinner" style={{width:16,height:16}}/>:<span style={{fontSize:22}}>↑</span>}
 
@@ -5782,6 +5854,7 @@ function GeradorImagens() {
 
 
   const gerar=async()=>{
+    const chaveCriacaoV6=bibliotecaChaveV6();
 
     if(!prompt.trim())return;
 
@@ -5816,6 +5889,7 @@ function GeradorImagens() {
       const d=await res.json();
 
       setProgresso(100);setResultado(d.imagem);
+      salvarCriacaoV6(chaveCriacaoV6,"imagem",d.imagem,promptFinal,modelo.id);
 
     }catch(e){clearInterval(tick);setErro(e.message);}
 
@@ -7232,6 +7306,7 @@ function GeradorVideos() {
 
 
   const gerar = async () => {
+    const chaveCriacaoV6=bibliotecaChaveV6();
 
     if(!prompt.trim()) return;
 
@@ -7272,6 +7347,7 @@ function GeradorVideos() {
         const data = await res.json();
 
         setResultado(data.resultado?.video_final || null);
+      salvarCriacaoV6(chaveCriacaoV6,"video",data.resultado?.video_final,prompt,modelo.id);
 
         return;
 
@@ -7296,6 +7372,7 @@ function GeradorVideos() {
       const data = await res.json();
 
       setResultado(data.url || data.video_url || data.resultado);
+      salvarCriacaoV6(chaveCriacaoV6,"video",data.url || data.video_url || data.resultado,prompt,modelo.id);
 
     } catch(e) {
 
@@ -7638,6 +7715,7 @@ function ClonadorVoz() {
 
 
   const gerar=async()=>{
+    const chaveCriacaoV6=bibliotecaChaveV6();
 
     if(!texto.trim())return;
 
@@ -7658,6 +7736,7 @@ function ClonadorVoz() {
       const d=await res.json();
 
       setResultado(d.audio_base64||d.audio_url||d.url);
+      salvarCriacaoV6(chaveCriacaoV6,"audio",d.audio_base64||d.audio_url||d.url,texto,voz.id);
 
     }catch(e){setErro(e.message);}
 
@@ -7958,6 +8037,7 @@ function GeradorMusica() {
   const estiloAtual=ESTILOS.find(e=>e.id===estilo)||ESTILOS[0];
 
   const gerar=async()=>{
+    const chaveCriacaoV6=bibliotecaChaveV6();
 
     setLoading(true);setErro("");setResultado(null);setProgresso(0);
 
@@ -7972,6 +8052,7 @@ function GeradorMusica() {
       if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.detail||`HTTP ${res.status}`);}
 
       const d=await res.json();setProgresso(100);setResultado(d.audio_url);
+      salvarCriacaoV6(chaveCriacaoV6,"musica",d.audio_url,prompt||estiloAtual.desc,estilo);
 
     }catch(e){clearInterval(tick);setErro(e.message);}finally{setLoading(false);}
 
@@ -9585,17 +9666,34 @@ function Onboarding({ onConcluir }) {
 
 
 
+const V6_PERSONALIDADES=["Equilibrada","Amigável","Profissional","Criativa","Direta","Didática"];
+function V6ler(k, fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
+function V6salvar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 export default function App() {
 
   const [aba,setAba]=useState("chat");
+  const [conversaInicialV6,setConversaInicialV6]=useState(null);
+  const abrirConversaV6=id=>{setConversaInicialV6(id);setAba("chat");setSidebarOpen(false);};
 
   const [sidebarOpen,setSidebarOpen]=useState(false);
+  const [desktopSidebarV6,setDesktopSidebarV6]=useState(true);
 
   const [screen,setScreen]=useState("welcome");
 
   const [saldo,setSaldo]=useState(0);
 
   const [usuario,setUsuario]=useState(null);
+
+  const [prefsV6,setPrefsV6]=useState({});
+  const [nomeV6,setNomeV6]=useState("");
+  const [boasV6,setBoasV6]=useState(false);
+  const [instalarV6,setInstalarV6]=useState(null);
+  const [avisoV6,setAvisoV6]=useState("");
+  useEffect(()=>{delete document.documentElement.dataset.theme;try{localStorage.removeItem("vortex-tema-v6")}catch{}},[]);
+  useEffect(()=>{const f=e=>{e.preventDefault();setInstalarV6(e)};window.addEventListener("beforeinstallprompt",f);return()=>window.removeEventListener("beforeinstallprompt",f);},[]);
+  useEffect(()=>{const p=usuario?V6ler("vortex-prefs-v6:"+usuario.id,{}):V6ler("vortex-prefs-v6:local",{});setPrefsV6(p);setNomeV6(p.nome||usuario?.nome||"");setBoasV6(!!usuario&&!p.nome);window.__vortexPersonalidadeV6=p.personalidade||"Equilibrada";},[usuario?.id]);
+  const salvarPrefsV6=(p)=>{const n={...prefsV6,...p};if(!V6salvar("vortex-prefs-v6:"+(usuario?.id||"local"),n)){setAvisoV6("Não foi possível salvar neste navegador.");return false;}setPrefsV6(n);window.__vortexPersonalidadeV6=n.personalidade||"Equilibrada";return true;};
+  const instalarAppV6=async()=>{if(instalarV6){try{await instalarV6.prompt();await instalarV6.userChoice;}catch{setAvisoV6("Abra o menu do navegador para instalar.");}finally{setInstalarV6(null);}}else{setAvisoV6(/iPhone|iPad|iPod/i.test(navigator.userAgent)?"No Safari, toque em Compartilhar e depois Adicionar à Tela de Início.":"Abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial, se disponível.");}};
 
   const [loadingAuth,setLoadingAuth]=useState(true);
 
@@ -9666,7 +9764,7 @@ export default function App() {
   const sair=async()=>{try{const r=await fetch(`${BACKEND}/auth/logout`,{method:"POST"});if(!r.ok)throw Error();window.__vortexContaId=null;window.location.reload();}catch{setAuthAviso("Não foi possível sair. Tente novamente.");}};
   const PAGES={
 
-    chat:<VortexChat key={usuario?.id || "visitante"} usuario={usuario}/>,dashboard:<Dashboard setAba={setAba}/>,analise:<AnalisePerfil setAba={setAba}/>,
+    chat:<VortexChat conversaInicialV6={conversaInicialV6} key={usuario?.id || "visitante"} usuario={usuario?{...usuario,nome:prefsV6.nome||usuario.nome}:null}/>,dashboard:<Dashboard setAba={setAba}/>,analise:<AnalisePerfil setAba={setAba}/>,
 
     roteiro:<Roteiro/>,tendencias:<Tendencias/>,
 
@@ -9680,9 +9778,11 @@ export default function App() {
 
     musica:<GeradorMusica/>,
 
-    memoria:<MemoriaVortex/>,projetos:<MeusProjetos/>,
+    memoria:<MemoriaVortex/>,historico_chat:<HistoricoSeparadoV6 onOpen={abrirConversaV6}/>,biblioteca:<BibliotecaV6 key={usuario?.id || "visitante"}/>,
 
-    score_viral:<ScoreViral/>,creditos:<Creditos/>,config:<Configuracoes/>,
+    score_viral:<ScoreViral/>,creditos:<Creditos/>,config:<><section className="v6-panel"><h2>Perfil e interface</h2>{usuario&&<><label>Como deseja ser chamado?<input value={nomeV6} maxLength={60} onChange={e=>setNomeV6(e.target.value)}/></label><button onClick={()=>{if(nomeV6.trim())salvarPrefsV6({nome:nomeV6.trim()})}}>Salvar nome</button><label>Foto de perfil (neste dispositivo)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>500000){setAvisoV6("Escolha uma imagem de até 500 KB.");return;}const r=new FileReader();r.onload=()=>salvarPrefsV6({foto:r.result});r.readAsDataURL(f);}}/></label><button onClick={()=>salvarPrefsV6({foto:null})}>Usar foto do Google</button></>}<label>Personalidade <select value={prefsV6.personalidade||"Equilibrada"} onChange={e=>salvarPrefsV6({personalidade:e.target.value})}>{V6_PERSONALIDADES.map(p=><option key={p}>{p}</option>)}</select></label><small>Preferências salvas neste navegador.</small></section><Configuracoes/></>,
+    suporte:<section className="v6-panel v6-help v6-support-full"><header className="v6-hero"><span className="v6-emblem">🎧</span><small>CENTRAL DE SUPORTE</small><h2>Como podemos ajudar?</h2><p>Encontre soluções, tire dúvidas e compartilhe sugestões com a equipe Vortex.</p></header><div className="v6-help-grid">{[["👤", "Conta e acesso", "Login, perfil e configurações", "Se não conseguir entrar, confira a conexão, tente entrar novamente pelo Google e verifique se o navegador permite cookies. Se o nome ou a foto não aparecerem, informe o problema ao suporte."], ["🤖", "Inteligência artificial", "Modelos, respostas e erros", "Se um modelo estiver indisponível, tente outro modelo gratuito. As respostas podem conter erros; confira informações importantes. Modelos premium bloqueados não podem ser selecionados."], ["⚡", "Créditos e planos", "Saldo, limites e pagamentos", "Confira seu saldo e histórico de créditos. Se um pagamento não aparecer, não pague novamente antes de verificar o status. Informe a referência da transação, nunca dados do cartão."], ["📎", "Arquivos e mídia", "Imagens, vídeos, áudios e documentos", "Use Anexar arquivos no menu +. Confira o formato e tamanho do arquivo. Para câmera e microfone, permita o acesso no navegador."], ["📱", "Aplicativo", "Instalação e compatibilidade", "Use Baixar aplicativo na barra lateral. No Safari do iPhone, use Compartilhar e Adicionar à Tela de Início. No Chrome ou Edge, procure a opção de instalação no menu."], ["💡", "Sugestões", "Ideias e novas funcionalidades", "Conte qual recurso você gostaria de ver e como ele ajudaria no seu dia a dia."]].map(([i,t,d,a])=><details key={t}><summary><span>{i}</span>{t}<small className="v6-topic-desc">{d}</small></summary><p>{a}</p></details>)}</div><form className="v6-help-note v6-contact" onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const email=(import.meta.env.VITE_VORTEX_SUPPORT_EMAIL||"").trim();const assunto="Vortex — "+f.get("categoria");const corpo="Descrição: "+f.get("descricao");if(email){window.location.href="mailto:"+email+"?subject="+encodeURIComponent(assunto)+"&body="+encodeURIComponent(corpo);}else{try{await navigator.clipboard.writeText(assunto+"\n"+corpo);setAvisoV6("Relato copiado. Canal de atendimento ainda não configurado.");}catch{setAvisoV6("Não foi possível copiar. Selecione e copie o texto manualmente.");}}}}><h3>📩 Entre em contato</h3><p>Não encontrou uma solução? Descreva o problema, incluindo os passos para reproduzi-lo e a mensagem de erro, se houver.</p><label>Motivo do contato<select name="categoria" required><option>🐞 Relatar problema</option><option>👤 Conta e acesso</option><option>🤖 Modelos e chat</option><option>⚡ Créditos e pagamentos</option><option>📎 Arquivos e mídia</option><option>📱 Aplicativo</option><option>💡 Sugestão</option><option>💬 Outros assuntos</option></select></label><label>Descrição<textarea name="descricao" required minLength={10} maxLength={3000} rows={5} placeholder="Conte o que aconteceu..."/></label><button type="submit">{import.meta.env.VITE_VORTEX_SUPPORT_EMAIL?"📩 Abrir e-mail para o suporte":"📋 Copiar relato"}</button><small>{import.meta.env.VITE_VORTEX_SUPPORT_EMAIL?"Revise e envie pelo seu aplicativo de e-mail.":"Canal de atendimento ainda não configurado."}</small><small>🔒 Não compartilhe senhas, chaves de API ou dados de cartão.</small></form></section>,
+
 
   };
 
@@ -9713,6 +9813,8 @@ export default function App() {
     <>
 
       <style>{STYLE}</style>
+      {avisoV6&&<div role="status" style={{position:"fixed",bottom:80,right:12,zIndex:10000,background:"var(--bg3)",color:"var(--text)",padding:12,border:"1px solid var(--border2)",maxWidth:"90vw"}}>{avisoV6} <button onClick={()=>setAvisoV6("")}>Fechar</button></div>}
+      {boasV6&&usuario&&<div style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.65)",display:"grid",placeItems:"center",padding:16}}><form className="v6-panel" style={{background:"var(--bg3)",borderRadius:16,width:"100%"}} onSubmit={e=>{e.preventDefault();if(nomeV6.trim()&&salvarPrefsV6({nome:nomeV6.trim()}))setBoasV6(false);}}><h2>Boas-vindas ao Vortex!</h2><label>Como devo chamar você?<input required maxLength={60} value={nomeV6} onChange={e=>setNomeV6(e.target.value)}/></label><button type="submit">Continuar</button></form></div>}
 
 
 
@@ -9818,11 +9920,12 @@ export default function App() {
 
         <div className="ambient"><div className="amb1"/><div className="amb2"/></div>
 
-        <div className="shell">
+        <div className={`shell ${desktopSidebarV6?"":"v6-sidebar-hidden"}`}>
+          <style>{`@media(min-width:769px){.shell.v6-sidebar-hidden > .sidebar{display:none!important}} .shell .v6-sidebar-toggle{display:inline-flex!important;align-items:center;justify-content:center;flex-shrink:0;width:36px;height:36px;color:#eee9ff} .v6-sidebar-close{display:none} @media(max-width:768px){.v6-sidebar-close{display:flex;align-self:flex-end;margin:8px 12px;background:transparent;border:1px solid #594078;border-radius:8px;color:#eee9ff;padding:8px;cursor:pointer}}`}</style>
 
           {sidebarOpen&&<div className="sidebar-overlay" onClick={()=>setSidebarOpen(false)}/>}
 
-          <aside className={`sidebar ${sidebarOpen?"open":""}`}>
+          <aside className={`sidebar ${sidebarOpen?"open":""}`}><button type="button" className="v6-sidebar-close" aria-label="Fechar menu lateral" onClick={()=>setSidebarOpen(false)}>✕</button>
 
             <div className="sidebar-scroll">
 
@@ -9857,16 +9960,12 @@ export default function App() {
               ))}
 
               <div className="sidebar-footer">
-                <div style={{padding:"8px 0",display:"flex",gap:8,alignItems:"center"}}>
-                  {usuario?.foto ? <img src={usuario.foto} referrerPolicy="no-referrer" alt="" style={{width:36,height:36,borderRadius:"50%"}}/> : <span style={{fontSize:24}}>👤</span>}
-                  <div style={{minWidth:0,flex:1}}><div style={{fontWeight:700,overflowWrap:"anywhere"}}>{usuario?.nome || (loadingAuth?"Verificando…":"Visitante")}</div><div style={{fontSize:11,color:"var(--text3)",overflowWrap:"anywhere"}}>{usuario?.email || "Conta não conectada"}</div></div>
-                </div>
-                {usuario ? <button className="nav-item" onClick={sair}>Sair da conta</button> : <button className="nav-item" onClick={()=>window.location.assign(BACKEND+"/auth/google")}>Entrar com Google</button>}
+                {usuario&&<><button className="nav-item" onClick={()=>navTo("config")}>{(prefsV6.foto||usuario.foto)?<img src={prefsV6.foto||usuario.foto} referrerPolicy="no-referrer" alt="" style={{width:36,height:36,borderRadius:"50%",objectFit:"cover"}}/>:<span>👤</span>}<span style={{overflowWrap:"anywhere"}}>{prefsV6.nome||usuario.nome}</span></button><button className="nav-item" onClick={sair}>Sair da conta</button></>}
                 {authAviso && <div role="status" style={{fontSize:12,overflowWrap:"anywhere"}}>{authAviso}</div>}
 
                 <span className="nav-label" style={{display:"block",paddingBottom:4}}>Conta</span>
 
-                {CONTA.map(item=><button key={item.id} className={`nav-item ${aba===item.id?"active":""}`} onClick={()=>navTo(item.id)}><span className="nav-icon">{item.icon}</span>{item.label}</button>)}
+                {CONTA.map(item=><button key={item.id} className={`nav-item ${aba===item.id?"active":""}`} onClick={()=>item.id==="instalar"?instalarAppV6():navTo(item.id)}><span className="nav-icon">{item.icon}</span>{item.label}</button>)}
 
               </div>
 
@@ -9880,17 +9979,18 @@ export default function App() {
 
               <div className="topbar-left">
 
-                <button className="hamburger" onClick={()=>setSidebarOpen(o=>!o)}>✨</button>
+                <button type="button" className="hamburger v6-sidebar-toggle" aria-label="Abrir ou fechar menu lateral" title="Abrir ou fechar menu lateral" onClick={()=>window.matchMedia("(max-width: 768px)").matches?setSidebarOpen(o=>!o):setDesktopSidebarV6(o=>!o)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
 
                 <div><div className="topbar-title">{meta.title}</div><div className="topbar-sub">{meta.sub}</div></div>
 
               </div>
 
               <div className="topbar-right">
+                
 
                 <span className="pill pill-green"><span className="pill-dot" style={{background:"var(--green)"}}/>online</span>
 
-                <span className="pill pill-purple" style={{cursor:"pointer"}} onClick={()=>setAba("creditos")}>? {saldo} créditos</span>
+                <span className="pill pill-purple" style={{cursor:"pointer"}} onClick={()=>setAba("creditos")}>⚡ {saldo} <span className="v6-credit-label">créditos</span></span>
 
                 {usuario?(
 
