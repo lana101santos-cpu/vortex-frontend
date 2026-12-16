@@ -108,6 +108,9 @@ async function callClaude(systemPrompt, userPrompt, historico=[],opcoes={}) {
   if (!res.ok) { const e = await res.json().catch(()=>({})); throw new Error(e?.detail || `HTTP ${res.status}`); }
 
   const data = await res.json();
+  if(data.limite_diario?.is_free && Number.isFinite(data.limite_diario.usado)){
+    window.vortexChatLimiteFreeV7={uid:window.__vortexContaId,usado:data.limite_diario.usado,limite:100};
+  }
 
   // Guardar modelo usado globalmente para mostrar na UI
 
@@ -3272,7 +3275,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
           </div>
 
-          <div className="v7-search-row"><button type="button" aria-pressed={buscaWebV7} onClick={()=>setBuscaWebV7(x=>!x)}>🌐 {buscaWebV7?"Pesquisar na web: ligado":"Pesquisar na web"}</button><small>{buscaWebV7?"Somente sua pergunta será enviada para pesquisa.":"Pesquisa automática para informações atuais, se habilitada."}</small></div><div className="chat-hint">Enter para enviar — Shift+Enter para nova linha</div>
+          <div className="v7-search-row">{usuario?.plano==="free"&&<small style={{color:"#d0b9ff",fontWeight:600}}>{window.vortexChatLimiteFreeV7?.uid===usuario.id?Math.max(0,100-window.vortexChatLimiteFreeV7.usado)+" mensagens gratuitas restantes hoje":"Até 100 mensagens grátis por dia"}</small>}<button type="button" aria-pressed={buscaWebV7} onClick={()=>setBuscaWebV7(x=>!x)}>🌐 {buscaWebV7?"Pesquisar na web: ligado":"Pesquisar na web"}</button><small>{buscaWebV7?"Somente sua pergunta será enviada para pesquisa.":"Pesquisa automática para informações atuais, se habilitada."}</small></div><div className="chat-hint">Enter para enviar — Shift+Enter para nova linha</div>
 
         </div>
 
@@ -5450,7 +5453,7 @@ const PLANO_FREE = {
 
     "✍️ Score Viral — ILIMITADO",
 
-    "Chat com IA (10x/dia)",
+    "Chat com IA grátis — até 100 mensagens/dia",
 
     "3 roteiros por dia",
 
@@ -5460,7 +5463,7 @@ const PLANO_FREE = {
 
   modelo:"Gemini Flash",
 
-  limites:{roteiros_dia:3, chat_dia:10, imagens_mes:5, sem_video:true, sem_voz:true}
+  limites:{roteiros_dia:3, chat_dia:100, imagens_mes:5, sem_video:true, sem_voz:true}
 
 };
 
@@ -8799,7 +8802,7 @@ function Creditos() {
 
                 <div style={{fontSize:14,fontWeight:700,color:"var(--text)"}}>Plano Free — R$0/mês</div>
 
-                <div style={{fontSize:11,color:"var(--text3)"}}>Sem créditos iniciais — uso mediante saldo disponível</div>
+                <div style={{fontSize:11,color:"var(--text3)"}}>Até 100 mensagens grátis por dia nos modelos Free • mídia e recursos pagos exigem créditos</div>
 
               </div>
 
@@ -9636,7 +9639,7 @@ function VortexContaV7({usuario,prefs,nome,setNome,salvar,sair,saldo,navTo,aviso
       <button className="v7-primary" type="button" disabled={!nome.trim()} onClick={()=>{salvar({nome:nome.trim(),ocupacao});}}>Salvar perfil</button></article>}
     {tab==="preferencias"&&<article><h2>Personalize seu assistente</h2><label>Personalidade<select value={prefs.personalidade||"Equilibrada"} onChange={e=>salvar({personalidade:e.target.value})}>{V6_PERSONALIDADES.map(p=><option key={p}>{p}</option>)}</select></label><label className="v7-check"><input type="checkbox" checked={prefs.cumprimentar!==false} onChange={e=>salvar({cumprimentar:e.target.checked})}/> Cumprimentar pelo nome</label><label className="v7-check"><input type="checkbox" checked={prefs.pesquisaAuto!==false} onChange={e=>salvar({pesquisaAuto:e.target.checked})}/> Pesquisar automaticamente informações atuais</label><p>Quando houver pesquisa, a pergunta atual será enviada ao provedor de busca. Você também pode ativá-la no chat.</p></article>}
     {tab==="seguranca"&&<article><h2>Conta e acesso</h2><label>E-mail vinculado<input value={usuario.email||""} readOnly/></label><div className="v7-detail"><span>Provedor de login</span><strong>Google</strong></div><div className="v7-detail"><span>Sessão neste navegador</span><strong>Ativa</strong></div><p>Gerencie senha, verificação em duas etapas e dispositivos na sua conta Google. O Vortex ainda não possui um painel próprio de sessões nem exclusão automatizada.</p><a className="v7-primary" href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer">Segurança da conta Google</a><div className="v7-detail"><span>Precisa excluir sua conta?</span><button onClick={()=>navTo("suporte")}>Falar com suporte</button></div><button className="v7-danger" onClick={sair}>Sair desta conta</button></article>}
-    {tab==="creditos"&&<article><h2>Saldo disponível</h2><div className="v7-balance">⚡ {saldo===null?"—":Number(saldo).toLocaleString("pt-BR")}</div><p>{saldo===null?"Consultando o servidor…":"Créditos disponíveis para uso. Não são concedidos créditos iniciais gratuitos."}</p>{usuario.saldo_em_revisao&&<p role="status">Há um saldo antigo em outra base de dados. O suporte deve reconciliá-lo antes de usar os créditos.</p>}<button className="v7-primary" onClick={()=>navTo("creditos")}>Ver planos e créditos</button></article>}
+    {tab==="creditos"&&<article><h2>Saldo disponível</h2><div className="v7-balance">⚡ {saldo===null?"—":Number(saldo).toLocaleString("pt-BR")}</div><p>{saldo===null?"Consultando o servidor…":"O chat Free inclui até 100 mensagens gratuitas por dia. Os créditos são destinados aos recursos pagos; não são concedidos créditos iniciais."}</p>{usuario.saldo_em_revisao&&<p role="status">Há um saldo antigo em outra base de dados. O suporte deve reconciliá-lo antes de usar os créditos.</p>}<button className="v7-primary" onClick={()=>navTo("creditos")}>Ver planos e créditos</button></article>}
     </>}
   </section>;
 }
