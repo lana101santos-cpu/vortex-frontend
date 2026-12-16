@@ -5,10 +5,9 @@ import { useState, useEffect, useRef, useCallback } from "react";
 // URL do backend — troca aqui quando migrar de servidor
 
 const BACKEND = (
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV
-    ? "http://127.0.0.1:8082"
-    : window.location.origin + "/api/vortex")
+  !import.meta.env.DEV && window.location.hostname.endsWith(".vercel.app")
+    ? window.location.origin + "/api/vortex"
+    : (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://127.0.0.1:8082" : window.location.origin + "/api/vortex"))
 ).replace(/\/$/, "");
 
 // ── Id de usuário por navegador (cada pessoa tem seu saldo) ──
@@ -105,11 +104,15 @@ async function callClaude(systemPrompt, userPrompt, historico=[],opcoes={}) {
 
   }
 
-  if (!res.ok) { const e = await res.json().catch(()=>({})); throw new Error(e?.detail || `HTTP ${res.status}`); }
+  if (!res.ok) {
+    const e=await res.json().catch(()=>({}));
+    if(res.status===401)window.dispatchEvent(new Event("vortexAuthV72"));
+    const erro=new Error(typeof e?.detail==="string"?e.detail:`HTTP ${res.status}`);erro.status=res.status;throw erro;
+  }
 
   const data = await res.json();
-  if(data.limite_diario?.is_free && Number.isFinite(data.limite_diario.usado)){
-    window.vortexChatLimiteFreeV7={uid:window.__vortexContaId,usado:data.limite_diario.usado,limite:100};
+  if(data.limite_diario?.is_free && data.limite_diario?.usuario_id){
+    window.dispatchEvent(new CustomEvent("vortexQuotaV72",{detail:data.limite_diario}));
   }
 
   // Guardar modelo usado globalmente para mostrar na UI
@@ -2695,7 +2698,7 @@ function HistoricoSeparadoV6({onOpen}) {
   const excluir=id=>{if(!window.confirm("Excluir esta conversa?"))return;const next=loadSessions().filter(x=>x.id!==id);saveSessions(next);setItems(loadSessions());};
   return <section style={{maxWidth:850,margin:"auto",padding:"24px 12px",width:"100%",boxSizing:"border-box",color:"#eee9ff"}}><h2>🕒 Histórico de conversas</h2><p style={{color:"#b7accd",margin:"12px 0"}}>Abra uma conversa anterior ou inicie uma nova.</p><div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:20}}><input aria-label="Buscar conversas" placeholder="Buscar conversas..." value={busca} onChange={e=>setBusca(e.target.value)} style={{flex:"1 1 180px",minWidth:0,padding:12,background:"#151120",color:"white",border:"1px solid #493368",borderRadius:10}}/><button className="btn" onClick={()=>onOpen(null)}>＋ Nova conversa</button></div>{!items.length&&<p>Nenhuma conversa salva.</p>}{items.filter(x=>String(x.title||"").toLowerCase().includes(busca.toLowerCase())).map(x=><div key={x.id} style={{display:"flex",gap:10,alignItems:"center",background:"#151120",border:"1px solid #382750",borderRadius:12,padding:12,marginBottom:10}}><button onClick={()=>onOpen(x.id)} style={{flex:1,minWidth:0,textAlign:"left",background:"none",border:0,color:"#eee9ff",cursor:"pointer",overflowWrap:"anywhere"}}>💬 {x.title||"Conversa"}<small style={{display:"block",color:"#b7accd",marginTop:6}}>{relDate(x.updatedAt)}</small></button><button aria-label="Excluir conversa" title="Excluir conversa" onClick={()=>excluir(x.id)} style={{background:"none",border:0,color:"#c9b8e8",fontSize:20,padding:10,cursor:"pointer"}}>✕</button></div>)}</section>;
 }
-function VortexChat({usuario,conversaInicialV6}) {
+function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
   const [sessions,setSessions]=useState(()=>loadSessions());
 
@@ -2744,6 +2747,50 @@ function VortexChat({usuario,conversaInicialV6}) {
 
   const [loading,setLoading]=useState(false);
   const [buscaWebV7,setBuscaWebV7]=useState(false);
+
+  // V7.2: saldo de mensagens da conta autenticada, consultado no servidor.
+  const [quotaV72,setQuotaV72]=useState(null);
+  const [quotaStatusV72,setQuotaStatusV72]=useState("carregando");
+  const [relogioV72,setRelogioV72]=useState(Date.now());
+  useEffect(()=>{
+    let vivo=true, pendente=false;
+    const uid=usuario?.id;
+    setQuotaV72(null);setQuotaStatusV72("carregando");
+    if(!uid)return;
+    const aplicar=d=>{
+      if(!vivo||String(uid)!==String(d?.usuario_id))return;
+      setQuotaStatusV72("ok");
+      setQuotaV72(prev=>{
+        if(prev?.server_now&&d?.server_now&&Date.parse(prev.server_now)>Date.parse(d.server_now))return prev;
+        return {...d,recebidoEm:Date.now()};
+      });
+    };
+    const atualizar=async()=>{
+      if(!vivo||pendente)return;pendente=true;
+      try{
+        const r=await fetch(BACKEND+"/chat/limite",{credentials:"include",cache:"no-store"});
+        if(r.status===401){setQuotaStatusV72("sessao");window.dispatchEvent(new Event("vortexAuthV72"));return;}
+        if(!r.ok)throw Error();
+        aplicar(await r.json());
+      }catch{if(vivo)setQuotaStatusV72("erro");}
+      finally{pendente=false;}
+    };
+    const recebido=e=>{aplicar(e.detail);};
+    atualizar();
+    const poll=setInterval(atualizar,20000), clock=setInterval(()=>setRelogioV72(Date.now()),1000);
+    window.addEventListener("vortexQuotaV72",recebido);
+    window.addEventListener("vortexSaldoV7",atualizar);
+    window.addEventListener("focus",atualizar);
+    window.addEventListener("vortexRenovarV72",atualizar);
+    return()=>{vivo=false;clearInterval(poll);clearInterval(clock);window.removeEventListener("vortexQuotaV72",recebido);window.removeEventListener("vortexSaldoV7",atualizar);window.removeEventListener("focus",atualizar);window.removeEventListener("vortexRenovarV72",atualizar);};
+  },[usuario?.id]);
+  const segundosV72=quotaV72?.renova_em&&quotaV72?.server_now
+    ?Math.max(0,Math.ceil((Date.parse(quotaV72.renova_em)-Date.parse(quotaV72.server_now)-Math.max(0,relogioV72-quotaV72.recebidoEm))/1000)):null;
+  useEffect(()=>{
+    if(segundosV72===0&&quotaV72?.is_free)window.dispatchEvent(new Event("vortexRenovarV72"));
+  },[segundosV72,quotaV72?.renova_em]);
+  const tempoV72=segundosV72==null?"":String(Math.floor(segundosV72/3600)).padStart(2,"0")+":"+String(Math.floor(segundosV72%3600/60)).padStart(2,"0")+":"+String(segundosV72%60).padStart(2,"0");
+
 
   const [isMobile,setIsMobile]=useState(window.innerWidth<=768);
 
@@ -2807,6 +2854,7 @@ function VortexChat({usuario,conversaInicialV6}) {
 
     const t=(texto||input).trim();if((!t&&!chatFile)||loading)return;
 
+    if(loadingAuth){window.dispatchEvent(new Event("vortexAuthV72"));return;}
     if(!usuario){try{sessionStorage.setItem("vortex-v7-draft",t)}catch{};window.__vortexPedirLogin?.("Entre na sua conta para conversar com o Vortex e salvar suas conversas.");return;}
     try{sessionStorage.removeItem("vortex-v7-draft")}catch{}
     setInput("");if(taRef.current)taRef.current.style.height="auto";
@@ -2967,13 +3015,14 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
     }catch(e){
 
+      if(e.status===401){try{sessionStorage.setItem("vortex-v7-draft",t)}catch{};setInput(t);}
       let msg = `⚠️ ${e.message}`;
 
       const withErr=[...comUser,{role:"assistant",text:msg}];setMessages(withErr);persistSession(withErr);
 
     }finally{setLoading(false);window.dispatchEvent(new Event("vortexSaldoV7"));}
 
-  },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario,buscaWebV7]);
+  },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario,buscaWebV7,loadingAuth]);
 
 
 
@@ -3287,7 +3336,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
           </div>
 
-          <div className="v7-search-row">{usuario?.plano==="free"&&<small style={{color:"#d0b9ff",fontWeight:600}}>{window.vortexChatLimiteFreeV7?.uid===usuario.id?Math.max(0,100-window.vortexChatLimiteFreeV7.usado)+" mensagens gratuitas restantes hoje":"Até 100 mensagens grátis por dia"}</small>}<button type="button" aria-pressed={buscaWebV7} onClick={()=>setBuscaWebV7(x=>!x)}>🌐 {buscaWebV7?"Pesquisar próxima mensagem: ligado":"Pesquisar na web"}</button><small>{buscaWebV7?"A próxima pergunta irá para pesquisa; o botão desliga após o envio.":"Pesquisa automática para dados atuais, se habilitada. Em clima, pode usar a cidade já informada."}</small></div><div className="chat-hint">Enter para enviar — Shift+Enter para nova linha</div>
+          <div className="v7-search-row">{usuario&&(quotaV72?.is_free||(!quotaV72&&usuario.plano==="free"))&&<small role="status" style={{color:"#d0b9ff",fontWeight:600}}>{quotaStatusV72==="sessao"?"Verificando sessão…":quotaStatusV72==="erro"?"Cota temporariamente indisponível":quotaV72?.is_free?(quotaV72.restantes+" de "+quotaV72.limite+" mensagens gratuitas • renova em "+tempoV72):"Consultando mensagens disponíveis…"}</small>}<button type="button" aria-pressed={buscaWebV7} onClick={()=>setBuscaWebV7(x=>!x)}>🌐 {buscaWebV7?"Pesquisar próxima mensagem: ligado":"Pesquisar na web"}</button><small>{buscaWebV7?"A próxima pergunta irá para pesquisa; o botão desliga após o envio.":"Pesquisa automática para dados atuais, se habilitada. Em clima, pode usar a cidade já informada."}</small></div><div className="chat-hint">Enter para enviar — Shift+Enter para nova linha</div>
 
         </div>
 
@@ -9697,60 +9746,76 @@ export default function App() {
 
 
 
+
   useEffect(()=>{
-
+    let vivo=true, authPendente=null;
     const buscar=async()=>{
-
-      try{const uid=window.__vortexContaId;if(!uid){setSaldo(0);return;}const r=await fetch(`${BACKEND}/creditos/saldo`,{cache:"no-store"});if(r.ok){const d=await r.json();if(String(d.usuario_id)!==String(uid)||window.__vortexContaId!==uid||!Number.isFinite(d.saldo))return;setSaldo(d.saldo);try{const k="vortex-v7-saldo:"+uid;const raw=localStorage.getItem(k);const previo=raw===null?null:Number(raw);if(previo!==null&&Number.isFinite(previo)&&d.saldo>previo)setAvisoV6("⚡ Saldo atualizado: +"+(d.saldo-previo).toLocaleString("pt-BR")+" créditos.");localStorage.setItem(k,String(d.saldo));}catch{}}}catch{}
-
-    };
-
-    const verificarAuth=async()=>{
-
       try{
-
-        const params=new URLSearchParams(window.location.search);
-
-        const codigo = new URLSearchParams(window.location.hash.slice(1)).get("vortex_login");
-        if(codigo){window.history.replaceState({},"",window.location.pathname);const troca=await fetch(`${BACKEND}/auth/exchange`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({codigo})});if(!troca.ok){setAuthAviso("Não foi possível concluir o login. Tente novamente.");setScreen("app");}}
-        if(params.get("login")==="erro"){setAuthAviso("O login Google não foi concluído. Tente novamente.");setScreen("app");}
-        if(params.get("login")==="ok")window.history.replaceState({},"",window.location.pathname);
-
-        if(params.get("pagamento")==="pendente"){window.history.replaceState({},"",window.location.pathname);setAvisoV6("Pagamento em verificação. Consulte o saldo antes de usar os créditos.");}
-        if(params.get("pagamento")==="ok"){window.history.replaceState({},"",window.location.pathname);setAvisoV6("Consulte seu saldo para verificar a recarga.");}
-
-        const r=await fetch(`${BACKEND}/auth/me`).catch(()=>null);
-
-        if(r&&r.ok){
-
+        const uid=window.__vortexContaId;
+        if(!uid){if(vivo)setSaldo(0);return;}
+        const r=await fetch(BACKEND+"/creditos/saldo",{cache:"no-store",credentials:"include"});
+        if(r.status===401){verificarAuth();return;}
+        if(r.ok){
           const d=await r.json();
-
-          window.__vortexContaId = d.usuario.id;
-          setUsuario(d.usuario);
-
-          setSaldo(null);
-
-          setScreen("app"); // sessão validada pelo servidor
-
-        } else if(params.get("login")==="ok"){setAuthAviso("O Google retornou, mas a sessão não foi reconhecida. Verifique os cookies e tente novamente.");setScreen("app");}
-
+          if(!vivo||String(d.usuario_id)!==String(uid)||window.__vortexContaId!==uid||!Number.isFinite(d.saldo))return;
+          setSaldo(d.saldo);
+          try{const k="vortex-v7-saldo:"+uid;const raw=localStorage.getItem(k);const previo=raw===null?null:Number(raw);if(previo!==null&&Number.isFinite(previo)&&d.saldo>previo)setAvisoV6("⚡ Saldo atualizado: +"+(d.saldo-previo).toLocaleString("pt-BR")+" créditos.");localStorage.setItem(k,String(d.saldo));}catch{}
+        }
       }catch{}
-
-      setLoadingAuth(false);
-
     };
-
-    verificarAuth().then(buscar);
-
-    const t=setInterval(buscar,30000);window.addEventListener("vortexSaldoV7",buscar);window.addEventListener("focus",buscar);
-
-    const navHandler=(e)=>setAba(GENERAL_PAGES.has(e.detail)?e.detail:"chat");
-
+    function verificarAuth(){
+      if(authPendente)return authPendente;
+      authPendente=(async()=>{
+        try{
+          const params=new URLSearchParams(window.location.search);
+          const codigo=new URLSearchParams(window.location.hash.slice(1)).get("vortex_login");
+          if(codigo){
+            // Evita consumir o mesmo código duas vezes em StrictMode.
+            if(window.__vortexTrocaCodigoV72?.codigo!==codigo){
+              window.__vortexTrocaCodigoV72={codigo,promise:fetch(BACKEND+"/auth/exchange",{method:"POST",credentials:"include",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({codigo})})};
+            }
+            const troca=await window.__vortexTrocaCodigoV72.promise.catch(()=>null);
+            if(!troca||troca.status>=500)window.__vortexTrocaCodigoV72=null;
+            if(troca&&(troca.ok||troca.status===401||troca.status===400))window.history.replaceState({},"",window.location.pathname);
+            if(!troca||!troca.ok){if(vivo)setAuthAviso("Verificando se o login foi concluído…");}
+          }
+          if(!vivo)return;
+          if(params.get("login")==="erro"){setAuthAviso("O login Google não foi concluído. Tente novamente.");setScreen("app");}
+          if(params.get("login")==="ok"||params.get("login")==="erro")window.history.replaceState({},"",window.location.pathname);
+          if(params.get("pagamento")==="pendente"){window.history.replaceState({},"",window.location.pathname);setAvisoV6("Pagamento em verificação. Consulte o saldo antes de usar os créditos.");}
+          if(params.get("pagamento")==="ok"){window.history.replaceState({},"",window.location.pathname);setAvisoV6("Consulte seu saldo para verificar a recarga.");}
+          const r=await fetch(BACKEND+"/auth/me",{cache:"no-store",credentials:"include"});
+          if(!vivo)return;
+          if(r.ok){
+            const d=await r.json();if(!vivo)return;
+            if(!d.usuario?.id)throw Error();
+            const anterior=window.__vortexContaId;
+            window.__vortexContaId=d.usuario.id;
+            setUsuario(prev=>prev?.id===d.usuario.id?{...prev,...d.usuario}:d.usuario);
+            if(anterior!==d.usuario.id)setSaldo(null);
+            setAuthAviso("");setScreen("app");setShowLogin(false);
+          }else if(r.status===401){
+            const tinhaConta=!!window.__vortexContaId;
+            window.__vortexContaId=null;
+            setUsuario(null);setSaldo(0);
+            if(tinhaConta||codigo||params.get("login")==="ok"){setAuthAviso("Sua sessão não foi reconhecida pelo servidor. Entre novamente com Google.");setScreen("app");}
+          }else if(window.__vortexContaId){setAuthAviso("Não consegui verificar a sessão agora. Tente novamente em instantes.");}
+        }catch{if(vivo&&window.__vortexContaId)setAuthAviso("Servidor temporariamente indisponível. Sua sessão será verificada novamente.");}
+        finally{if(vivo)setLoadingAuth(false);authPendente=null;}
+      })();
+      return authPendente;
+    }
+    const sincronizar=()=>{verificarAuth().then(buscar);};
+    sincronizar();
+    const t=setInterval(sincronizar,30000);
+    window.addEventListener("vortexSaldoV7",buscar);
+    window.addEventListener("vortexAuthV72",sincronizar);
+    window.addEventListener("focus",sincronizar);
+    const navHandler=e=>setAba(GENERAL_PAGES.has(e.detail)?e.detail:"chat");
     window.addEventListener("navegarVortex",navHandler);
-
-    return()=>{clearInterval(t);window.removeEventListener("navegarVortex",navHandler);window.removeEventListener("vortexSaldoV7",buscar);window.removeEventListener("focus",buscar);};
-
+    return()=>{vivo=false;clearInterval(t);window.removeEventListener("navegarVortex",navHandler);window.removeEventListener("vortexSaldoV7",buscar);window.removeEventListener("vortexAuthV72",sincronizar);window.removeEventListener("focus",sincronizar);};
   },[]);
+
 
 
 
@@ -9758,7 +9823,7 @@ export default function App() {
   const sair=async()=>{try{const r=await fetch(`${BACKEND}/auth/logout`,{method:"POST"});if(!r.ok)throw Error();window.__vortexContaId=null;window.location.reload();}catch{setAuthAviso("Não foi possível sair. Tente novamente.");}};
   const PAGES={
 
-    chat:<VortexChat conversaInicialV6={conversaInicialV6} key={usuario?.id || "visitante"} usuario={usuario?{...usuario,nome:prefsV6.nome||usuario.nome,cumprimentar:prefsV6.cumprimentar,pesquisaAuto:prefsV6.pesquisaAuto}:null}/>,dashboard:<Dashboard setAba={setAba}/>,analise:<AnalisePerfil setAba={setAba}/>,
+    chat:<VortexChat loadingAuth={loadingAuth} conversaInicialV6={conversaInicialV6} key={usuario?.id || "visitante"} usuario={usuario?{...usuario,nome:prefsV6.nome||usuario.nome,cumprimentar:prefsV6.cumprimentar,pesquisaAuto:prefsV6.pesquisaAuto}:null}/>,dashboard:<Dashboard setAba={setAba}/>,analise:<AnalisePerfil setAba={setAba}/>,
 
     roteiro:<Roteiro/>,tendencias:<Tendencias/>,
 
