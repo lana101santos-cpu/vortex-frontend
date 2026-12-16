@@ -125,6 +125,15 @@ async function callClaude(systemPrompt, userPrompt, historico=[],opcoes={}) {
 // ==============================
 
 const STYLE = `
+
+/* V7.1: leitura e pesquisa por mensagem */
+.chat-messages .md {line-height:1.75;min-width:0;max-width:100%;font-size:15px}
+.chat-messages .md .v7-table {max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.chat-messages .md .v7-table table {font-size:14px;line-height:1.55;table-layout:auto}
+.chat-messages .md .v7-table td,.chat-messages .md .v7-table th {word-break:normal;overflow-wrap:break-word;padding:11px 13px}
+.chat-messages .md a {overflow-wrap:anywhere}
+@media(max-width:768px){.chat-messages .md{font-size:14px}.chat-messages .md .v7-table table{font-size:13px}.chat-messages .md .v7-table td,.chat-messages .md .v7-table th{padding:9px 11px}.v7-search-row{flex-wrap:wrap}}
+
 /* V7: contraste, perfil fixo, configurações e Markdown */
 .shell .sidebar .nav-item{color:#d7d1e5}.shell .sidebar .nav-label{color:#a69abf}.shell .sidebar .nav-item.active{color:#fff}
 .shell .sidebar-scroll{flex:1;min-height:0;height:auto;padding-bottom:12px}.shell .sidebar-footer{margin-top:0;border-top:0}
@@ -640,9 +649,10 @@ function Md({ text }) {
   const safeUrl = (u) => { try {const x=new URL(u);return ["http:","https:"].includes(x.protocol)&&!x.username&&!x.password?x.href:null;} catch{return null;} };
   const inline = (str) => {
     const parts=[];let last=0,m;
+    const plain=(value)=>{String(value).split(/<br\s*\/?\s*>/gi).forEach((piece,n)=>{if(n)parts.push(<br key={"line"+parts.length}/>);if(piece)parts.push(piece);});};
     const re=/(`([^`]+)`|\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|<(https?:\/\/[^\s>]+)>|(https?:\/\/[^\s<>]+))/g;
     while((m=re.exec(str))!==null){
-      if(m.index>last)parts.push(str.slice(last,m.index));
+      if(m.index>last)plain(str.slice(last,m.index));
       const url=m[7]||m[8]||m[9], href=url&&safeUrl(url);
       if(m[2])parts.push(<code key={m.index}>{m[2]}</code>);
       else if(m[3])parts.push(<strong key={m.index}><em>{m[3]}</em></strong>);
@@ -652,7 +662,7 @@ function Md({ text }) {
       else parts.push(m[0]);
       last=m.index+m[0].length;
     }
-    if(last<str.length)parts.push(str.slice(last));return parts;
+    if(last<str.length)plain(str.slice(last));return parts;
   };
   const lines=String(text).replace(/\r\n?/g,"\n").split("\n");
   const cells=(s)=>s.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(x=>x.trim());
@@ -671,7 +681,7 @@ function Md({ text }) {
     if(tableRow(line)&&sep(lines[j]?.replace(/^\\\|/,"|"))){
       const cols=cells(line),rows=[];i=j+1;
       while(i<lines.length){if(!lines[i].trim()){let n=i+1;while(n<lines.length&&!lines[n].trim())n++;if(!tableRow(lines[n]))break;i=n;}if(!tableRow(lines[i]))break;rows.push(cells(lines[i++].replace(/^\\\|/,"|")));}
-      out.push(<div className="v7-table" key={k}><table><thead><tr>{cols.map((c,n)=><th key={n}>{inline(c)}</th>)}</tr></thead><tbody>{rows.map((r,n)=><tr key={n}>{cols.map((_,c)=><td key={c}>{inline(r[c]||"")}</td>)}</tr>)}</tbody></table></div>);continue;
+      out.push(<div className="v7-table" key={k} tabIndex={0} aria-label="Tabela; deslize horizontalmente se necessário"><table style={{minWidth:Math.max(320,cols.length*138)}}><thead><tr>{cols.map((c,n)=><th key={n}>{inline(c)}</th>)}</tr></thead><tbody>{rows.map((r,n)=><tr key={n}>{cols.map((_,c)=><td key={c}>{inline(r[c]||"")}</td>)}</tr>)}</tbody></table></div>);continue;
     }
     const h=line.match(/^(#{1,6})\s+(.+)/);
     if(h){const H="h"+Math.min(h[1].length+1,4);out.push(<H key={k}>{inline(h[2])}</H>);}
@@ -2873,7 +2883,9 @@ function VortexChat({usuario,conversaInicialV6}) {
         }
         const fim=[...comUser,{role:"assistant",text:resposta}];setMessages(fim);persistSession(fim);return;
       }
-      const routed = await vortexRouter(t, profile, memory, messages, historicoBackend,{web:buscaWebV7,auto:usuario?.pesquisaAuto!==false});
+      const pesquisarAgoraV71 = buscaWebV7;
+      setBuscaWebV7(false);
+      const routed = await vortexRouter(t, profile, memory, messages, historicoBackend,{web:pesquisarAgoraV71,auto:usuario?.pesquisaAuto!==false});
 
 
 
@@ -3275,7 +3287,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
           </div>
 
-          <div className="v7-search-row">{usuario?.plano==="free"&&<small style={{color:"#d0b9ff",fontWeight:600}}>{window.vortexChatLimiteFreeV7?.uid===usuario.id?Math.max(0,100-window.vortexChatLimiteFreeV7.usado)+" mensagens gratuitas restantes hoje":"Até 100 mensagens grátis por dia"}</small>}<button type="button" aria-pressed={buscaWebV7} onClick={()=>setBuscaWebV7(x=>!x)}>🌐 {buscaWebV7?"Pesquisar na web: ligado":"Pesquisar na web"}</button><small>{buscaWebV7?"Somente sua pergunta será enviada para pesquisa.":"Pesquisa automática para informações atuais, se habilitada."}</small></div><div className="chat-hint">Enter para enviar — Shift+Enter para nova linha</div>
+          <div className="v7-search-row">{usuario?.plano==="free"&&<small style={{color:"#d0b9ff",fontWeight:600}}>{window.vortexChatLimiteFreeV7?.uid===usuario.id?Math.max(0,100-window.vortexChatLimiteFreeV7.usado)+" mensagens gratuitas restantes hoje":"Até 100 mensagens grátis por dia"}</small>}<button type="button" aria-pressed={buscaWebV7} onClick={()=>setBuscaWebV7(x=>!x)}>🌐 {buscaWebV7?"Pesquisar próxima mensagem: ligado":"Pesquisar na web"}</button><small>{buscaWebV7?"A próxima pergunta irá para pesquisa; o botão desliga após o envio.":"Pesquisa automática para dados atuais, se habilitada. Em clima, pode usar a cidade já informada."}</small></div><div className="chat-hint">Enter para enviar — Shift+Enter para nova linha</div>
 
         </div>
 
