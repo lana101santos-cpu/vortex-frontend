@@ -122,6 +122,8 @@ async function callClaude(systemPrompt, userPrompt, historico=[]) {
 // ==============================
 
 const STYLE = `
+.chat-messages .msg-row:not(.user) .msg-bubble.bot {background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:4px 0!important;color:var(--text);}
+
 /* V7 - conversa responsiva */
 .chat-messages .msg-row { width:100%; min-width:0; }
 .chat-messages .msg-row > div:nth-child(2) { min-width:0; flex:1; }
@@ -2706,7 +2708,7 @@ function VortexChat({usuario,conversaInicialV6}) {
   const saudacao=()=>usuario?.nome?[{role:"assistant",text:"Olá, "+usuario.nome+"! Como posso ajudar hoje?"}]:INITIAL_MSGS;
   const [messages,setMessages]=useState(()=>sessions.find(x=>x.id===conversaInicialV6)?.messages || saudacao());
 
-  const [input,setInput]=useState("");
+  const [input,setInput]=useState(()=>{try{return usuario ? sessionStorage.getItem("vortex-v7-draft")||"" : ""}catch{return ""}});
 
   const [chatFile,setChatFile]=useState(null);
 
@@ -2807,6 +2809,8 @@ function VortexChat({usuario,conversaInicialV6}) {
 
     const t=(texto||input).trim();if((!t&&!chatFile)||loading)return;
 
+    if(!usuario){try{sessionStorage.setItem("vortex-v7-draft",t)}catch{};window.__vortexPedirLogin?.("Entre na sua conta para conversar com o Vortex e salvar suas conversas.");return;}
+    try{sessionStorage.removeItem("vortex-v7-draft")}catch{}
     setInput("");if(taRef.current)taRef.current.style.height="auto";
 
     
@@ -3019,7 +3023,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
     }finally{setLoading(false);}
 
-  },[input,loading,messages,persistSession,chatFile,chatFilePreview]);
+  },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario]);
 
 
 
@@ -9738,7 +9742,7 @@ export default function App() {
         if(params.get("login")==="erro"){setAuthAviso("O login Google não foi concluído. Tente novamente.");setScreen("app");}
         if(params.get("login")==="ok")window.history.replaceState({},"",window.location.pathname);
 
-        if(params.get("pagamento")==="ok"){window.history.replaceState({},"",window.location.pathname);setTimeout(()=>alert("💎 Pagamento confirmado! Créditos adicionados."),1000);}
+        if(params.get("pagamento")==="ok"){window.history.replaceState({},"",window.location.pathname);setAvisoV6("Consulte seu saldo para verificar a recarga.");}
 
         const r=await fetch(`${BACKEND}/auth/me`).catch(()=>null);
 
