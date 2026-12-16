@@ -8,10 +8,11 @@ const BACKEND = (
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV
     ? "http://127.0.0.1:8082"
-    : "https://vortex-ia.onrender.com")
+    : window.location.origin + "/api/vortex")
 ).replace(/\/$/, "");
 
 // ── Id de usuário por navegador (cada pessoa tem seu saldo) ──
+const LOGIN_BACKEND = import.meta.env.DEV ? BACKEND : "https://vortex-ia.onrender.com";
 const VORTEX_UID = (() => {
   try {
     let id = localStorage.getItem("vortex_uid");
@@ -9689,9 +9690,11 @@ export default function App() {
   const [boasV6,setBoasV6]=useState(false);
   const [instalarV6,setInstalarV6]=useState(null);
   const [avisoV6,setAvisoV6]=useState("");
+  const [personalidadeInicialV6,setPersonalidadeInicialV6]=useState("Equilibrada");
+  const [confirmarInstalacaoV6,setConfirmarInstalacaoV6]=useState(false);
   useEffect(()=>{delete document.documentElement.dataset.theme;try{localStorage.removeItem("vortex-tema-v6")}catch{}},[]);
   useEffect(()=>{const f=e=>{e.preventDefault();setInstalarV6(e)};window.addEventListener("beforeinstallprompt",f);return()=>window.removeEventListener("beforeinstallprompt",f);},[]);
-  useEffect(()=>{const p=usuario?V6ler("vortex-prefs-v6:"+usuario.id,{}):V6ler("vortex-prefs-v6:local",{});setPrefsV6(p);setNomeV6(p.nome||usuario?.nome||"");setBoasV6(!!usuario&&!p.nome);window.__vortexPersonalidadeV6=p.personalidade||"Equilibrada";},[usuario?.id]);
+  useEffect(()=>{const p=usuario?V6ler("vortex-prefs-v6:"+usuario.id,{}):V6ler("vortex-prefs-v6:local",{});setPrefsV6(p);setNomeV6(p.nome||usuario?.nome||"");setBoasV6(!!usuario&&!p.onboardingCompleto);window.__vortexPersonalidadeV6=p.personalidade||"Equilibrada";},[usuario?.id]);
   const salvarPrefsV6=(p)=>{const n={...prefsV6,...p};if(!V6salvar("vortex-prefs-v6:"+(usuario?.id||"local"),n)){setAvisoV6("Não foi possível salvar neste navegador.");return false;}setPrefsV6(n);window.__vortexPersonalidadeV6=n.personalidade||"Equilibrada";return true;};
   const instalarAppV6=async()=>{if(instalarV6){try{await instalarV6.prompt();await instalarV6.userChoice;}catch{setAvisoV6("Abra o menu do navegador para instalar.");}finally{setInstalarV6(null);}}else{setAvisoV6(/iPhone|iPad|iPod/i.test(navigator.userAgent)?"No Safari, toque em Compartilhar e depois Adicionar à Tela de Início.":"Abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial, se disponível.");}};
 
@@ -9721,6 +9724,9 @@ export default function App() {
 
         const params=new URLSearchParams(window.location.search);
 
+        const codigo = new URLSearchParams(window.location.hash.slice(1)).get("vortex_login");
+        if(codigo){window.history.replaceState({},"",window.location.pathname);const troca=await fetch(`${BACKEND}/auth/exchange`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({codigo})});if(!troca.ok){setAuthAviso("Não foi possível concluir o login. Tente novamente.");setScreen("app");}}
+        if(params.get("login")==="erro"){setAuthAviso("O login Google não foi concluído. Tente novamente.");setScreen("app");}
         if(params.get("login")==="ok")window.history.replaceState({},"",window.location.pathname);
 
         if(params.get("pagamento")==="ok"){window.history.replaceState({},"",window.location.pathname);setTimeout(()=>alert("💎 Pagamento confirmado! Créditos adicionados."),1000);}
@@ -9812,9 +9818,10 @@ export default function App() {
 
     <>
 
-      <style>{STYLE}</style>
+      <style>{STYLE}</style><style>{`@media(max-width:768px){.shell{height:100dvh!important;flex-direction:row!important}.shell>.sidebar{position:fixed!important;inset:0 auto 0 0!important;width:min(85vw,300px)!important;min-width:0!important;z-index:100!important;transform:translateX(-105%)!important}.shell>.sidebar.open{transform:translateX(0)!important}.shell>.main{width:100%;min-width:0}.shell .topbar{padding:8px!important;gap:6px!important}.shell .topbar-right{display:flex!important;flex-shrink:0!important}.shell .topbar-right .pill-purple{display:none!important}.shell .topbar-right button{display:flex!important;white-space:nowrap}.shell .sidebar-overlay{z-index:99!important}.shell .bottom-nav{display:none!important}}`}</style>
+      {confirmarInstalacaoV6&&<div style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.75)",display:"grid",placeItems:"center",padding:16}}><section className="v6-panel" style={{background:"var(--bg3)",maxWidth:420,width:"100%"}}><h2>Instalar Vortex AI</h2><p>{instalarV6?"Instale o Vortex neste dispositivo.":"A instalação direta não está disponível neste navegador ou o aplicativo já está instalado."}</p><button onClick={()=>setConfirmarInstalacaoV6(false)}>Cancelar</button> <button onClick={()=>{setConfirmarInstalacaoV6(false);instalarAppV6()}}>Instalar</button></section></div>}
       {avisoV6&&<div role="status" style={{position:"fixed",bottom:80,right:12,zIndex:10000,background:"var(--bg3)",color:"var(--text)",padding:12,border:"1px solid var(--border2)",maxWidth:"90vw"}}>{avisoV6} <button onClick={()=>setAvisoV6("")}>Fechar</button></div>}
-      {boasV6&&usuario&&<div style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.65)",display:"grid",placeItems:"center",padding:16}}><form className="v6-panel" style={{background:"var(--bg3)",borderRadius:16,width:"100%"}} onSubmit={e=>{e.preventDefault();if(nomeV6.trim()&&salvarPrefsV6({nome:nomeV6.trim()}))setBoasV6(false);}}><h2>Boas-vindas ao Vortex!</h2><label>Como devo chamar você?<input required maxLength={60} value={nomeV6} onChange={e=>setNomeV6(e.target.value)}/></label><button type="submit">Continuar</button></form></div>}
+      {boasV6&&usuario&&<div style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.65)",display:"grid",placeItems:"center",padding:16}}><form className="v6-panel" style={{background:"var(--bg3)",borderRadius:16,width:"100%"}} onSubmit={e=>{e.preventDefault();if(nomeV6.trim()&&salvarPrefsV6({nome:nomeV6.trim(),personalidade:personalidadeInicialV6,onboardingCompleto:true}))setBoasV6(false);}}><h2>Boas-vindas ao Vortex!</h2><label>Como devo chamar você?<input required maxLength={60} value={nomeV6} onChange={e=>setNomeV6(e.target.value)}/></label><label>Personalidade do Vortex<select value={personalidadeInicialV6} onChange={e=>setPersonalidadeInicialV6(e.target.value)}>{V6_PERSONALIDADES.map(p=><option key={p}>{p}</option>)}</select></label><button type="submit">Começar a usar o Vortex</button></form></div>}
 
 
 
@@ -9848,7 +9855,7 @@ export default function App() {
 
             {/* Google */}
 
-            <a href={BACKEND+"/auth/google"}
+            <a href={LOGIN_BACKEND+"/auth/google"}
 
               style={{display:"flex",alignItems:"center",justifyContent:"center",gap:10,
 
@@ -9862,44 +9869,7 @@ export default function App() {
 
 
 
-            {/* Email */}
-
-            <button onClick={()=>{
-
-              const email = prompt("Seu email:");
-
-              if(email) window.location.href = BACKEND+"/auth/email?email="+encodeURIComponent(email);
-
-            }}
-
-              style={{display:"flex",alignItems:"center",justifyContent:"center",gap:10,
-
-                padding:"12px 20px",background:"rgba(255,255,255,.08)",color:"var(--text)",
-
-                border:"1px solid var(--border)",borderRadius:10,fontWeight:700,fontSize:14,
-
-                marginBottom:10,width:"100%",cursor:"pointer"}}>
-
-              <span>👤</span> Entrar com Email
-
-            </button>
-
-
-
-            {/* Continuar sem conta */}
-
-            <button onClick={()=>setShowLogin(false)}
-
-              style={{fontSize:12,color:"var(--text3)",background:"none",border:"none",
-
-                cursor:"pointer",textDecoration:"underline",marginTop:8}}>
-
-              Continuar sem conta (plano Free)
-
-            </button>
-
-
-
+<button className="btn btn-ghost" onClick={()=>setShowLogin(false)}>Cancelar</button>
             <div style={{fontSize:10,color:"#444",marginTop:16}}>
 
               Ao entrar você concorda com nossos termos de uso
@@ -9961,11 +9931,12 @@ export default function App() {
 
               <div className="sidebar-footer">
                 {usuario&&<><button className="nav-item" onClick={()=>navTo("config")}>{(prefsV6.foto||usuario.foto)?<img src={prefsV6.foto||usuario.foto} referrerPolicy="no-referrer" alt="" style={{width:36,height:36,borderRadius:"50%",objectFit:"cover"}}/>:<span>👤</span>}<span style={{overflowWrap:"anywhere"}}>{prefsV6.nome||usuario.nome}</span></button><button className="nav-item" onClick={sair}>Sair da conta</button></>}
+                {!usuario&&<a className="nav-item" href={LOGIN_BACKEND+"/auth/google"}>🔐 Continuar com Google</a>}
                 {authAviso && <div role="status" style={{fontSize:12,overflowWrap:"anywhere"}}>{authAviso}</div>}
 
                 <span className="nav-label" style={{display:"block",paddingBottom:4}}>Conta</span>
 
-                {CONTA.map(item=><button key={item.id} className={`nav-item ${aba===item.id?"active":""}`} onClick={()=>item.id==="instalar"?instalarAppV6():navTo(item.id)}><span className="nav-icon">{item.icon}</span>{item.label}</button>)}
+                {CONTA.map(item=><button key={item.id} className={`nav-item ${aba===item.id?"active":""}`} onClick={()=>item.id==="instalar"?setConfirmarInstalacaoV6(true):navTo(item.id)}><span className="nav-icon">{item.icon}</span>{item.label}</button>)}
 
               </div>
 
@@ -10002,7 +9973,7 @@ export default function App() {
 
                 ):(
 
-                  <button onClick={()=>window.open(`${BACKEND}/auth/google`,"_self")}
+                  <button onClick={()=>window.open(`${LOGIN_BACKEND}/auth/google`,"_self")}
 
                     style={{display:"flex",alignItems:"center",gap:5,padding:"5px 12px",borderRadius:99,border:".5px solid rgba(123,47,255,.4)",background:"rgba(123,47,255,.1)",color:"var(--purple2)",fontSize:12,fontWeight:600,cursor:"pointer"}}>
 
@@ -10020,11 +9991,7 @@ export default function App() {
 
             {isChat?PAGES["chat"]:<div className="scroll">{PAGES[aba]}</div>}
 
-            <nav className="bottom-nav">
 
-              {BOTTOM_NAV.map(item=><button key={item.id} className={`bn-item ${aba===item.id?"active":""}`} onClick={()=>navTo(item.id)}><span className="bn-icon">{item.icon}</span><span className="bn-label">{item.label}</span></button>)}
-
-            </nav>
 
           </main>
 
