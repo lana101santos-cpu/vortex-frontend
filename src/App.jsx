@@ -729,6 +729,7 @@ function VortexClimaV77({dados,texto}){
       {numero(dados.umidade)&&<div><small>Umidade</small><b>{chuva(dados.umidade)}</b></div>}
       {numero(dados.sensacao)&&<div><small>Sensação</small><b>{temp(dados.sensacao)}</b></div>}
     </div>
+    {dados.resumo_pergunta&&<div className="v8-rain" role="status" style={{lineHeight:1.5}}>{dados.resumo_pergunta}</div>}
     {dados.risco_chuva&&<div className="v8-rain">☔ Possibilidade de chuva <b>{dados.risco_chuva}</b> · {chuva(dados.chuva)}. Não indica intensidade da chuva.</div>}
     {hs.length>0&&<>
       <div className="v77-weather-tabs" aria-label="Tipo de previsão por hora">{opcoes.map(([id,label])=><button type="button" key={id} aria-pressed={metrica===id} onClick={()=>setMetrica(id)}>{label}</button>)}</div>
@@ -3071,7 +3072,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
       // Envia histórico formatado para o backend
 
-      const historicoBackend = messages.slice(-10).map(m=>({
+      const historicoBackend = messages.slice(-24).map(m=>({
 
         role: m.role === "assistant" ? "assistant" : "user",
 
@@ -3089,8 +3090,16 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
           const mime=chatFile.type || ({docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",webm:"video/webm",mov:"video/quicktime",mp4:"video/mp4",mp3:"audio/mpeg",wav:"audio/wav",pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png"}[chatFile.name.split(".").pop().toLowerCase()]) || "application/octet-stream";
           const mb=mime.startsWith("video/")?100:mime.startsWith("audio/")?50:mime.startsWith("image/")?20:30; if(chatFile.size>mb*1024*1024) throw new Error(`Arquivo acima de ${mb} MB.`);
           const r=await fetch(`${BACKEND}/chat/anexo?pesquisa_imagem=${pesquisaImagemV8&&mime.startsWith("image/")?"1":"0"}&pergunta=${encodeURIComponent(t||"Analise este arquivo.")}`,{method:"POST",headers:vortexHeaders({"Content-Type":mime}),body:chatFile});
-          const d=await r.json();
-          if(!r.ok) throw new Error(d.detail||"Falha na análise do anexo.");
+          const d=await r.json().catch(()=>({}));
+          if(!r.ok){
+            if(r.status===401)window.dispatchEvent(new Event("vortexAuthV72"));
+            throw new Error(typeof d.detail==="string"?d.detail:"Falha na análise do anexo.");
+          }
+          // V851: sincroniza cota depois de anexos, sem descontar créditos.
+          if(d.limite_diario?.is_free&&d.limite_diario?.usuario_id){
+            window.dispatchEvent(new CustomEvent("vortexQuotaV72",{detail:d.limite_diario}));
+          }
+          if(d.modelo_usado)window.__vortexModeloAtual=d.modelo_usado;
           resposta=d.resposta;
         }
         const fim=[...comUser,{role:"assistant",text:resposta}];setMessages(fim);persistSession(fim);return;
