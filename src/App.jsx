@@ -2899,9 +2899,15 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
     if(!navigator.geolocation)return null;
     if(!window.confirm("O Vortex pode usar sua localização aproximada somente para esta previsão do tempo? Se preferir, cancele e informe a cidade."))return null;
     return new Promise(resolve=>navigator.geolocation.getCurrentPosition(
-      p=>resolve({lat:Math.round(p.coords.latitude*10)/10,lon:Math.round(p.coords.longitude*10)/10}),
+      p=>{
+        // V8.3: somente coordenadas aproximadas (duas casas decimais).
+        // Se o navegador indica erro elevado, peça uma cidade em vez de adivinhar.
+        const {latitude,longitude,accuracy}=p.coords;
+        if(!Number.isFinite(accuracy)||accuracy<0||accuracy>5000||!Number.isFinite(latitude)||!Number.isFinite(longitude)){resolve(null);return;}
+        resolve({lat:Math.round(latitude*100)/100,lon:Math.round(longitude*100)/100});
+      },
       ()=>resolve(null),
-      {enableHighAccuracy:false,maximumAge:0,timeout:10000}
+      {enableHighAccuracy:true,maximumAge:0,timeout:15000}
     ));
   };
 
@@ -3103,7 +3109,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
         if(local){
           routed=await vortexRouter(t,profile,memory,messages,historicoBackend,{...opcoesV81,localizacaoClima:local});
         }else{
-          routed={type:"chat",response:"Qual cidade e estado você quer consultar? Ex.: Belém, PA."};
+          routed={type:"chat",response:"Não foi possível confirmar sua localização aproximada ou você preferiu não compartilhá-la. Qual cidade e estado você quer consultar? Ex.: Belém, PA."};
         }
       }
 
