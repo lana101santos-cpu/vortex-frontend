@@ -94,7 +94,7 @@ async function callClaude(systemPrompt, userPrompt, historico=[],opcoes={}) {
 
       headers: vortexHeaders(),
 
-      body: JSON.stringify({ texto: userPrompt, system_prompt: "V6_PERSONALIDADE:"+(window.__vortexPersonalidadeV6||"Equilibrada"), historico, modo: "assistente", ia: window.__vortexSelecaoV6 || "v6:auto", busca_web:opcoes.web===true,pesquisa_auto:opcoes.auto!==false }),
+      body: JSON.stringify({ texto: userPrompt, system_prompt: "V6_PERSONALIDADE:"+(window.__vortexPersonalidadeV6||"Equilibrada"), historico, modo: "assistente", ia: window.__vortexSelecaoV6 || "v6:auto", busca_web:opcoes.web===true,pesquisa_auto:opcoes.auto!==false,localizacao_clima:opcoes.localizacaoClima||null }),
 
     });
 
@@ -119,6 +119,7 @@ async function callClaude(systemPrompt, userPrompt, historico=[],opcoes={}) {
 
   if(data.modelo_usado || data.modelo) window.__vortexModeloAtual = data.modelo_usado || data.modelo;
 
+  if(opcoes.climaCard===true)return {resposta:data.resposta ?? "Sem resposta.",clima_card:data.clima_card||null};
   return data.resposta ?? "Sem resposta.";
 
 }
@@ -128,6 +129,13 @@ async function callClaude(systemPrompt, userPrompt, historico=[],opcoes={}) {
 // ==============================
 
 const STYLE = `
+
+/* V7.7: cartão de clima — identidade Vortex, responsivo e independente do tema. */
+.v77-weather{box-sizing:border-box;max-width:100%;width:min(100%,490px);min-width:0;color:#f8f4ff;background:linear-gradient(150deg,#211735 0%,#120e20 62%,#19112b 100%);border:1px solid #674b94;border-radius:20px;padding:17px 16px 14px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.18);line-height:1.45}
+.v77-weather *{box-sizing:border-box}.v77-weather-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:#c6b8de}.v77-weather-brand{color:#d4baff;font-weight:700;letter-spacing:.02em}.v77-weather h3{font-size:18px;font-weight:650;margin:8px 0 15px;line-height:1.25;overflow-wrap:anywhere}.v77-weather-current{display:flex;gap:13px;align-items:center;min-width:0}.v77-weather-icon{font-size:43px;line-height:1;flex-shrink:0}.v77-weather-main{flex:1;min-width:0;font-size:12px;color:#d7c9e9}.v77-weather-main strong{font-size:40px;line-height:1.04;font-weight:600;color:white;display:block;letter-spacing:-.045em}.v77-weather-main strong span{font-size:22px;letter-spacing:0;color:#cbb4f3;margin-left:2px}.v77-weather-main .v77-weather-range{font-size:29px}.v77-weather-unit{display:flex;flex-direction:column;gap:3px;align-self:flex-start}.v77-weather button{font:inherit;cursor:pointer;color:#d6c7eb;border:1px solid transparent;background:transparent}.v77-weather button:focus-visible,.v77-weather a:focus-visible{outline:2px solid #d2b8ff;outline-offset:2px}.v77-weather-unit button{font-size:11px;padding:4px 7px;border-radius:7px}.v77-weather button[aria-pressed=true]{background:#51377b;color:#fff;border-color:#9474c8}
+.v77-weather-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0}.v77-weather-stats>div{background:#ffffff08;border-radius:9px;padding:8px;min-width:0}.v77-weather-stats small{display:block;font-size:10px;color:#c5b7d9}.v77-weather-stats b{font-size:13px;white-space:normal;color:#fff;font-weight:600}.v77-weather-tabs{display:flex;gap:5px;margin:15px 0 10px}.v77-weather-tabs button{flex:1;padding:6px 3px;border-radius:9px;font-size:11px;white-space:nowrap}.v77-weather-hours{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:6px 0 10px;scrollbar-width:thin;scrollbar-color:#7858a1 transparent}.v77-weather-hour{flex:0 0 59px;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap}.v77-weather-hour small{font-size:10px;color:#dfd0f0}.v77-weather-hour span{font-size:21px}.v77-weather-track{height:61px;width:26px;display:flex;align-items:flex-end;justify-content:center;background:#ffffff07;border:1px solid #ffffff0b;border-radius:7px;overflow:hidden}.v77-weather-bar{width:100%;background:linear-gradient(0deg,#7750cf,#c8a8ff);border-radius:6px 6px 0 0;transition:height .2s}.v77-weather-bar.chuva{background:linear-gradient(0deg,#416ac3,#9cceff)}.v77-weather-bar.vento{background:linear-gradient(0deg,#8860ab,#e2bae6)}.v77-weather-hour b{font-size:11px;color:#f4eaff}.v77-weather-note{font-size:11px;color:#d4c8e6;margin:10px 0}.v77-weather footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid #ffffff16;padding-top:10px;margin-top:8px;font-size:10px;color:#d5c6e9}.v77-weather footer a{color:#dec3ff;text-decoration:underline}.v77-weather footer button{padding:3px 0;font-size:10px;text-decoration:underline}.v77-weather-details{margin-top:12px;font-size:12px}.chat-messages .msg-row:has(.v77-weather)>div:nth-child(2){min-width:0;max-width:100%;flex:1}.chat-messages .msg-bubble:has(.v77-weather){min-width:0;max-width:100%;width:100%;padding:0;background:transparent!important;border:0!important}
+@media(max-width:480px){.v77-weather{padding:12px 10px;border-radius:15px}.v77-weather h3{font-size:15px}.v77-weather-main strong{font-size:32px}.v77-weather-main .v77-weather-range{font-size:24px}.v77-weather-icon{font-size:35px}.v77-weather-current{gap:8px}.v77-weather-stats b{font-size:11px}.v77-weather-stats small{font-size:10px}.v77-weather-tabs button{font-size:10px}.v77-weather-hour{flex-basis:51px}.v77-weather-hour b{font-size:10px}}
+
 
 /* V7.1: leitura e pesquisa por mensagem */
 .chat-messages .md {line-height:1.75;min-width:0;max-width:100%;font-size:15px}
@@ -641,11 +649,102 @@ textarea.input { resize: vertical; min-height: 90px; line-height: 1.6; }
 
 .img-card:hover { transform:scale(1.03); box-shadow:0 8px 32px rgba(124,92,252,.25); }
 
+
+/* V8 — layout móvel e captura; identidade original. */
+.v8-local-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:12px;color:var(--text2)}
+.v8-local-row button,.v8-local-panel button{font:inherit;color:#e6d8ff;border:1px solid #63409d;background:#25183e;border-radius:9px;padding:7px 10px;cursor:pointer}
+.v8-local-panel{display:grid;gap:8px;padding:12px;border-radius:12px;border:1px solid #523a78;background:var(--bg3);font-size:12px;color:var(--text2);margin:6px 0}
+.v8-local-panel input{min-width:0;width:100%;box-sizing:border-box;padding:9px;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font:inherit}
+.v8-local-fields{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.v8-local-fields input{flex:1 1 140px}
+.v8-photo-search{display:flex;align-items:flex-start;gap:8px;color:var(--text2);font-size:12px;padding:8px 2px}.v8-photo-search input{accent-color:#9c68f5}
+.v8-rain{display:block;border:1px solid #7053a3;border-radius:9px;background:#aa86ff15;color:#e2d1ff;font-size:12px;padding:9px;margin:8px 0 12px}
+.v8-capture-shade{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#080512d9;padding:12px;box-sizing:border-box;overflow:auto}
+.v8-capture{width:min(100%,560px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;background:#141020;color:#f4edff;border:1px solid #7050a4;border-radius:22px;padding:16px;display:grid;gap:14px;box-shadow:0 20px 65px #0008}
+.v8-capture header{display:flex;align-items:center;justify-content:space-between;gap:12px}.v8-capture header small{color:#b89be8;font-size:10px;letter-spacing:.12em}.v8-capture h3{margin:4px 0 0;font-size:19px}.v8-capture button{font:inherit;color:#e7d9ff;border:1px solid #674c94;background:#2b2041;border-radius:12px;padding:10px 13px;cursor:pointer;min-height:44px}.v8-capture button:disabled{opacity:.5;cursor:not-allowed}.v8-capture .v8-capture-close{font-size:24px;line-height:1;min-width:44px}.v8-capture-actions{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}.v8-capture-actions button{flex:1 1 130px}.v8-capture .v8-primary{background:#7947d9;border-color:#a67bff;color:white;font-weight:700}.v8-capture .v8-stop{background:#852d4e;border-color:#ec7e99;color:#fff}
+.v8-viewfinder{width:100%;height:min(50vh,420px);position:relative;overflow:hidden;background:#08060c;border-radius:14px;display:grid;place-items:center}.v8-viewfinder video{width:100%;height:100%;display:block;min-height:0}.v8-camera-wait{position:absolute;color:#c6b3ea;font-size:13px}.v8-rec-label{position:absolute;top:10px;left:10px;background:#100a15b8;padding:6px 10px;border-radius:8px;color:#ffafbf;font-size:12px}.v8-rec-label i,.v8-rec-status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff617d;margin-right:5px;animation:v8-record-pulse 1.3s ease-in-out infinite}.v8-rec-status{display:flex;justify-content:space-between;align-items:center;color:#ffb2c0;font-variant-numeric:tabular-nums}
+.v8-audio-stage{min-height:160px;background:radial-gradient(ellipse at center,#47286c,#171021 75%);display:grid;place-content:center;text-align:center;border-radius:14px;padding:15px;gap:15px}.v8-wave{display:flex;justify-content:center;align-items:center;height:64px;gap:4px}.v8-wave i{width:4px;background:linear-gradient(#d5baff,#7951e7);border-radius:8px;transition:height 85ms}.v8-audio-stage.recording{box-shadow:inset 0 0 30px #9d6fff22}.v8-review{display:grid;gap:8px;min-width:0}.v8-review img,.v8-review video{width:100%;max-height:48vh;object-fit:contain;background:#070509;border-radius:12px}.v8-review audio{width:100%}.v8-review small{color:#c2addd}.v8-capture-error{color:#ffb0b9;font-size:13px;margin:0}
+@keyframes v8-record-pulse{50%{opacity:.35;transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){.v8-rec-label i,.v8-rec-status i{animation:none}.v8-wave i{transition:none}}
+@media(max-width:600px){
+ .shell{height:100vh!important;height:var(--v8-vh,100dvh)!important;min-width:0}
+ .shell .topbar{padding:8px 9px;gap:5px;flex-wrap:wrap}.shell .topbar-left{min-width:0;gap:7px;flex:1 1 auto}.shell .topbar-right{min-width:0;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+ .chat-messages{padding:10px 9px!important;min-width:0}.chat-input-wrap{padding:8px 9px calc(8px + env(safe-area-inset-bottom,0px))!important;min-width:0}
+ .chat-input-box{display:grid!important;grid-template-columns:34px minmax(0,1fr) 38px 38px;gap:7px!important;padding:8px!important}
+ .chat-input-box .chat-textarea{grid-row:1;grid-column:1/-1;min-width:0;width:100%;font-size:16px;max-height:90px;box-sizing:border-box}
+ .chat-input-box>div:first-child{grid-row:2;grid-column:1}.chat-input-box .v6-modelo{grid-row:2;grid-column:2;min-width:0}.chat-input-box .v6-modelo select{max-width:100%;width:100%}.chat-input-box .v6-mic{grid-row:2;grid-column:3}.chat-input-box .chat-send{grid-row:2;grid-column:4}
+ .v7-search-row{display:flex!important;flex-wrap:wrap;gap:4px!important}.v7-search-row>small:not([role="status"]){display:none}.chat-hint{display:none}
+ .v8-local-panel{max-height:35vh;overflow:auto}.v8-capture-shade{padding:5px}.v8-capture{max-height:calc(100dvh - 10px);padding:12px;border-radius:17px}.v8-viewfinder{height:min(50dvh,420px)}
+}
+
 `;
 
 
 
 // ==============================
+
+// V7.7: cartão meteorológico independente do modelo de linguagem.
+function VortexClimaV77({dados,texto}){
+  const [metrica,setMetrica]=useState("temp");
+  const [unidade,setUnidade]=useState("C");
+  const [detalhes,setDetalhes]=useState(false);
+  if(!dados||dados.versao!==1)return <Md text={texto}/>;
+  const numero=v=>typeof v==="number"&&Number.isFinite(v);
+  const fmt=(v,casas=0)=>numero(v)?v.toLocaleString("pt-BR",{maximumFractionDigits:casas}):"—";
+  const temp=v=>numero(v)?fmt(unidade==="F"?v*9/5+32:v,1)+"°":"—";
+  const vento=v=>numero(v)?fmt(v,1)+" km/h":"—";
+  const chuva=v=>numero(v)?fmt(v)+"%":"—";
+  function icone(c,dia){
+    const n=c?.codigo,t=String(c?.texto||"").toLowerCase();
+    if([1087,1273,1276,1279,1282].includes(n)||/trovo|tempest/.test(t))return "⛈️";
+    if(n===1000||/céu limpo|ensolarado/.test(t))return dia?"☀️":"🌙";
+    if(n===1003||/parcialmente/.test(t))return dia?"🌤️":"☁️";
+    if([1006,1009].includes(n)||/nublado|encoberto/.test(t))return "☁️";
+    if([1030,1135,1147].includes(n)||/neblina|nevoeiro/.test(t))return "🌫️";
+    if(/neve/.test(t)||[1066,1210,1213,1216,1219,1222,1225].includes(n))return "❄️";
+    if(/chuva|garoa|precipita/.test(t)||[1063,1150,1153,1180,1183,1186,1189,1192,1195,1240,1243,1246].includes(n))return "🌧️";
+    return "🌡️";
+  }
+  const opcoes=[["temp","Temperatura"],["chuva","Chuva"],["vento","Vento"]];
+  const hs=Array.isArray(dados.horas)?dados.horas.filter(h=>h&&typeof h.hora==="string").slice(0,24):[];
+  const nums=hs.map(h=>h[metrica]).filter(numero);
+  const min=metrica==="chuva"?0:nums.length?Math.min(...nums):0;
+  const max=metrica==="chuva"?100:nums.length?Math.max(...nums):1;
+  const altura=v=>numero(v)?14+Math.max(0,Math.min(1,(v-min)/Math.max(1,max-min)))*45:0;
+  const dataBR=typeof dados.data==="string"?dados.data.split("-").reverse().join("/"):"";
+  return <section className="v77-weather" aria-label="Previsão meteorológica">
+    <div className="v77-weather-heading"><span className="v77-weather-brand">⚡ Clima</span><span>{dataBR}</span></div>
+    <h3>{dados.local}</h3>
+    <div className="v77-weather-current">
+      <span className="v77-weather-icon" aria-hidden="true">{icone(dados.condicao,dados.dia)}</span>
+      <div className="v77-weather-main">
+        {dados.hoje&&numero(dados.temperatura)?<strong>{temp(dados.temperatura)}<span>{unidade}</span></strong>:<strong className="v77-weather-range">{temp(dados.minima)}–{temp(dados.maxima)}<span>{unidade}</span></strong>}
+        <div>{dados.condicao?.texto||"Condições meteorológicas"}</div>
+      </div>
+      <div className="v77-weather-unit" aria-label="Unidade de temperatura">{["C","F"].map(u=><button type="button" key={u} aria-pressed={unidade===u} onClick={()=>setUnidade(u)}>°{u}</button>)}</div>
+    </div>
+    <div className="v77-weather-stats">
+      <div><small>Máx. / mín.</small><b>{temp(dados.maxima)} / {temp(dados.minima)}</b></div>
+      <div><small>Chuva</small><b>{chuva(dados.chuva)}</b></div>
+      <div><small>{dados.hoje?"Vento":"Vento máx."}</small><b>{vento(dados.vento)}</b></div>
+      {numero(dados.umidade)&&<div><small>Umidade</small><b>{chuva(dados.umidade)}</b></div>}
+      {numero(dados.sensacao)&&<div><small>Sensação</small><b>{temp(dados.sensacao)}</b></div>}
+    </div>
+    {dados.risco_chuva&&<div className="v8-rain">☔ Possibilidade de chuva <b>{dados.risco_chuva}</b> · {chuva(dados.chuva)}. Não indica intensidade da chuva.</div>}
+    {hs.length>0&&<>
+      <div className="v77-weather-tabs" aria-label="Tipo de previsão por hora">{opcoes.map(([id,label])=><button type="button" key={id} aria-pressed={metrica===id} onClick={()=>setMetrica(id)}>{label}</button>)}</div>
+      <div className="v77-weather-hours" aria-label="Previsão por hora, deslize para ver mais">{hs.map((h,i)=><div className="v77-weather-hour" key={String(h.epoch||i)}>
+        <small>{h.data!==dados.data?String(h.data||"").slice(5).split("-").reverse().join("/")+" · ":""}{h.hora}</small>
+        <span aria-label={h.condicao?.texto||"Condição"}>{icone(h.condicao,h.dia)}</span>
+        <div className="v77-weather-track"><div className={"v77-weather-bar "+metrica} style={{height:altura(h[metrica])+"px"}}/></div>
+        <b>{metrica==="temp"?temp(h.temp):metrica==="chuva"?chuva(h.chuva):vento(h.vento)}</b>
+      </div>)}</div>
+    </>}
+    {dados.nota&&<p className="v77-weather-note">{dados.nota}</p>}
+    <footer><a href="https://www.weatherapi.com/" target="_blank" rel="noreferrer">WeatherAPI ↗</a><span>{dados.atualizado?"Atualizado: "+dados.atualizado.slice(11):""}</span><button type="button" aria-expanded={detalhes} onClick={()=>setDetalhes(x=>!x)}>{detalhes?"Ocultar detalhes":"Detalhes e fontes"} {detalhes?"−":"+"}</button></footer>
+    {detalhes&&<div className="v77-weather-details"><Md text={texto}/></div>}
+  </section>;
+}
+
 
 function Md({ text }) {
   if (!text) return null;
@@ -1279,9 +1378,9 @@ async function vortexRouter(userText, profile, memory, history, historicoBackend
 
   // Envia só a mensagem atual — histórico vai separado
 
-  const response = await callClaude(system, userText, historicoBackend || [],opcoes);
+  const response = await callClaude(system, userText, historicoBackend || [],{...opcoes,climaCard:true});
 
-  return { type:"chat", response };
+  return { type:"chat", response:response.resposta, clima_card:response.clima_card };
 
 }
 
@@ -2680,15 +2779,58 @@ function NarrarLocalV6({texto}) {
 }
 
 function CapturaV6({modo,onClose,onFile}) {
- const preview=useRef(null),stream=useRef(null),rec=useRef(null),alive=useRef(true);
- const [erro,setErro]=useState(""),[ready,setReady]=useState(false),[recording,setRecording]=useState(false),[file,setFile]=useState(null),[facing,setFacing]=useState("environment"),[seconds,setSeconds]=useState(0),[levels,setLevels]=useState(Array(32).fill(4)),[url,setUrl]=useState("");
- const btn={background:"#302044",color:"#e6d7ff",border:"1px solid #8050dc",borderRadius:12,padding:"10px 14px",cursor:"pointer",fontFamily:"inherit"};
- const errorText=e=>({NotFoundError:"Nenhum dispositivo compatível detectado.",NotAllowedError:"Permita o acesso à câmera ou ao microfone.",NotReadableError:"Dispositivo ocupado ou indisponível."}[e.name]||"Não foi possível iniciar a captura.");
- useEffect(()=>{let active=true;alive.current=true;setReady(false);setErro("");(async()=>{try{const st=await navigator.mediaDevices.getUserMedia({video:modo!=="audio"?{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}:false,audio:modo!=="foto"?{echoCancellation:true,noiseSuppression:true,autoGainControl:true}:false});if(!active){st.getTracks().forEach(t=>t.stop());return;}stream.current=st;if(preview.current)preview.current.srcObject=st;setReady(true);}catch(e){if(active)setErro(errorText(e));}})();return()=>{active=false;alive.current=false;if(rec.current?.state==="recording"){rec.current.onstop=null;rec.current.stop();}stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;};},[modo,facing]);
- useEffect(()=>{if(!file){setUrl("");return;}const u=URL.createObjectURL(file);setUrl(u);return()=>URL.revokeObjectURL(u);},[file]);
- useEffect(()=>{if(!recording)return;const start=Date.now();const timer=setInterval(()=>setSeconds(Math.floor((Date.now()-start)/1000)),200);let ctx,frame;try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&stream.current?.getAudioTracks().length){ctx=new AC();ctx.resume().catch(()=>{});const an=ctx.createAnalyser();an.fftSize=256;ctx.createMediaStreamSource(stream.current).connect(an);const data=new Uint8Array(an.frequencyBinCount);const tick=()=>{an.getByteFrequencyData(data);setLevels(Array.from({length:32},(_,i)=>4+data[i*3]/255*48));frame=requestAnimationFrame(tick);};tick();}}catch(e){}return()=>{clearInterval(timer);cancelAnimationFrame(frame);ctx?.close().catch(()=>{});};},[recording]);
- const capture=()=>{try{if(modo==="foto"){const v=preview.current,c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;if(!c.width)throw Error("Câmera ainda iniciando");c.getContext("2d").drawImage(v,0,0);c.toBlob(b=>{if(b&&alive.current)setFile(new File([b],"foto.jpg",{type:"image/jpeg"}));},"image/jpeg",0.95);return;}const types=modo==="audio"?["audio/webm;codecs=opus","audio/mp4"]:["video/webm;codecs=vp8,opus","video/mp4"];const mimeType=types.find(t=>MediaRecorder.isTypeSupported(t));const r=new MediaRecorder(stream.current,{...(mimeType?{mimeType}:{}),...(modo==="video"?{videoBitsPerSecond:5000000}:{audioBitsPerSecond:128000})}),chunks=[];rec.current=r;r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};r.onstop=()=>{if(!alive.current)return;const type=(r.mimeType||chunks[0]?.type|| (modo==="audio"?"audio/webm":"video/webm")).split(";")[0];setFile(new File(chunks,`gravacao.${type.includes("mp4")?"mp4":"webm"}`,{type}));setRecording(false);};r.onerror=()=>{setErro("Falha na gravação.");setRecording(false);};setSeconds(0);r.start(250);setRecording(true);}catch(e){setErro(e.message);}};
- return <div style={{padding:14,background:"var(--bg3)",border:"1px solid #8050dc55",borderRadius:16,display:"grid",gap:12}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><strong>{modo==="foto"?"Câmera":modo==="audio"?"Gravador de áudio":"Gravador de vídeo"}</strong><button style={btn} onClick={onClose}>×</button></div>{modo!=="audio"&&<video ref={preview} autoPlay muted playsInline style={{display:file?"none":"block",width:"100%",maxHeight:"48vh",objectFit:"contain",borderRadius:12,background:"#090711"}}/>}{modo!=="audio"&&!file&&!recording&&<button style={btn} disabled={!ready} onClick={()=>setFacing(v=>v==="user"?"environment":"user")}>↻ Alternar câmera</button>}{erro&&<p style={{color:"#fca5a5"}}>{erro}</p>}{recording&&<div><div style={{color:"#ff7373",display:"flex",justifyContent:"space-between"}}><span>● Gravando</span><span>{String(Math.floor(seconds/60)).padStart(2,"0")}:{String(seconds%60).padStart(2,"0")}</span></div><div style={{display:"flex",height:64,alignItems:"center",justifyContent:"center",gap:3}}>{levels.map((h,i)=><span key={i} style={{width:4,height:h,background:"#a475ff",borderRadius:4,transition:"height 80ms"}}/>)}</div></div>}{file?<><div>{modo==="foto"?<img src={url} style={{width:"100%",maxHeight:"48vh",objectFit:"contain"}}/>:modo==="audio"?<audio src={url} controls style={{width:"100%"}}/>:<video src={url} controls playsInline style={{width:"100%",maxHeight:"48vh"}}/>}</div><div style={{display:"flex",gap:8}}><button style={btn} onClick={()=>{onFile(file);onClose();}}>✓ Usar arquivo</button><button style={btn} onClick={()=>setFile(null)}>Descartar</button></div></>:recording?<button style={btn} onClick={()=>rec.current?.state==="recording"&&rec.current.stop()}>■ Parar gravação</button>:<button style={btn} disabled={!ready} onClick={capture}>{modo==="foto"?"◉ Tirar foto":"● Iniciar gravação"}</button>}</div>;
+  const preview=useRef(null),stream=useRef(null),rec=useRef(null),alive=useRef(false),busy=useRef(false);
+  const [erro,setErro]=useState(""),[ready,setReady]=useState(false),[recording,setRecording]=useState(false),[file,setFile]=useState(null),[facing,setFacing]=useState("environment"),[seconds,setSeconds]=useState(0),[levels,setLevels]=useState(Array(25).fill(5)),[url,setUrl]=useState(""),[attempt,setAttempt]=useState(0),[processing,setProcessing]=useState(false);
+  const stopTracks=()=>{stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;if(preview.current)preview.current.srcObject=null;};
+  useEffect(()=>{
+    let active=true;alive.current=true;busy.current=false;setReady(false);setErro("");setProcessing(false);
+    (async()=>{try{
+      if(!navigator.mediaDevices?.getUserMedia)throw new Error("Captura indisponível neste navegador. Abra o Vortex por HTTPS ou anexe um arquivo.");
+      const st=await navigator.mediaDevices.getUserMedia({video:modo!=="audio"?{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}:false,audio:modo!=="foto"?{echoCancellation:true,noiseSuppression:true,autoGainControl:true}:false});
+      if(!active){st.getTracks().forEach(t=>t.stop());return;}
+      stream.current=st;if(preview.current){preview.current.srcObject=st;await preview.current.play().catch(()=>{});}
+      if(active)setReady(true);
+    }catch(e){if(active)setErro(({NotFoundError:"Nenhum dispositivo compatível encontrado.",NotAllowedError:"Permita o acesso à câmera ou ao microfone.",NotReadableError:"Dispositivo ocupado ou indisponível."}[e.name])||e.message||"Não foi possível iniciar a captura.");}})();
+    return()=>{active=false;alive.current=false;if(rec.current){rec.current.ondataavailable=null;rec.current.onstop=null;rec.current.onerror=null;if(rec.current.state!=="inactive")try{rec.current.stop();}catch{}}rec.current=null;stopTracks();};
+  },[modo,facing,attempt]);
+  useEffect(()=>{if(!file){setUrl("");return;}const u=URL.createObjectURL(file);setUrl(u);return()=>URL.revokeObjectURL(u);},[file]);
+  useEffect(()=>{if(!recording)return;const begin=Date.now();const timer=setInterval(()=>setSeconds(Math.floor((Date.now()-begin)/1000)),200);let ctx,frame,last=0;try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&stream.current?.getAudioTracks().length){ctx=new AC();ctx.resume().catch(()=>{});const an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.78;ctx.createMediaStreamSource(stream.current).connect(an);const data=new Uint8Array(an.frequencyBinCount);const tick=now=>{if(now-last>65){last=now;an.getByteFrequencyData(data);setLevels(Array.from({length:25},(_,i)=>5+data[i*3]/255*47));}frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);}}catch{}return()=>{clearInterval(timer);cancelAnimationFrame(frame);ctx?.close().catch(()=>{});};},[recording]);
+  const finish=()=>{if(rec.current?.state==="recording"){setProcessing(true);rec.current.stop();}};
+  const capture=()=>{
+    if(!ready||busy.current||!stream.current)return;busy.current=true;setErro("");
+    try{
+      if(modo==="foto"){
+        const v=preview.current,c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;if(!c.width||!c.height)throw Error("A câmera ainda está iniciando.");
+        c.getContext("2d").drawImage(v,0,0);setProcessing(true);
+        const current=stream.current;
+        c.toBlob(b=>{if(!alive.current||current!==stream.current)return;setProcessing(false);busy.current=false;if(!b){setErro("Não foi possível salvar a foto.");return;}stopTracks();setReady(false);setFile(new File([b],"foto.jpg",{type:"image/jpeg"}));},"image/jpeg",.95);return;
+      }
+      if(typeof MediaRecorder==="undefined")throw Error("Este navegador não permite gravar. Use o menu para anexar um arquivo.");
+      const types=modo==="audio"?["audio/webm;codecs=opus","audio/mp4","audio/webm"]:["video/webm;codecs=vp8,opus","video/mp4","video/webm"];
+      const mimeType=types.find(t=>MediaRecorder.isTypeSupported(t));
+      const r=new MediaRecorder(stream.current,{...(mimeType?{mimeType}:{}),...(modo==="video"?{videoBitsPerSecond:4000000}:{audioBitsPerSecond:128000})});
+      const chunks=[];let total=0;const max=(modo==="audio"?50:100)*1024*1024;
+      rec.current=r;r.ondataavailable=e=>{if(e.data.size){chunks.push(e.data);total+=e.data.size;}if(total>max*.92&&r.state==="recording"){setProcessing(true);r.stop();}};
+      r.onstop=()=>{if(!alive.current)return;setRecording(false);setProcessing(false);busy.current=false;stopTracks();setReady(false);if(!total||total>max){setErro("Gravação vazia ou acima do limite. Tente novamente.");return;}const type=(r.mimeType||chunks[0]?.type||(modo==="audio"?"audio/webm":"video/webm")).split(";")[0];setFile(new File(chunks,"gravacao."+(type.includes("mp4")?"mp4":"webm"),{type}));};
+      r.onerror=()=>{if(!alive.current)return;setErro("A gravação falhou. Tente novamente.");setRecording(false);setProcessing(false);busy.current=false;stopTracks();setReady(false);};
+      setSeconds(0);r.start(250);setRecording(true);
+    }catch(e){busy.current=false;setProcessing(false);setErro(e.message||"Não foi possível capturar.");}
+  };
+  const retry=()=>{setFile(null);setSeconds(0);setAttempt(x=>x+1);};
+  const title=modo==="foto"?"Tirar foto":modo==="audio"?"Gravar áudio":"Gravar vídeo";
+  return <div className="v8-capture-shade" role="presentation"><section className="v8-capture" role="dialog" aria-modal="true" aria-label={title}>
+    <header><div><small>VORTEX · CAPTURA</small><h3>{title}</h3></div><button type="button" className="v8-capture-close" onClick={onClose} aria-label="Fechar captura">×</button></header>
+    {modo!=="audio"&&<div className="v8-viewfinder" style={{display:file?"none":undefined}}><video ref={preview} autoPlay muted playsInline style={{objectFit:"contain"}}/>{recording&&<span className="v8-rec-label"><i/> REC</span>}{!ready&&!erro&&!recording&&<span className="v8-camera-wait">Iniciando câmera…</span>}</div>}
+    {modo==="audio"&&!file&&<div className={"v8-audio-stage"+(recording?" recording":"")}><div className="v8-wave" aria-hidden="true">{levels.map((h,i)=><i key={i} style={{height:recording?h:5}}/>)}</div><strong>{recording?"Gravando áudio":ready?"Microfone pronto":"Aguardando microfone"}</strong></div>}
+    {recording&&<div className="v8-rec-status" role="status"><span><i/> Gravando</span><strong>{String(Math.floor(seconds/60)).padStart(2,"0")}:{String(seconds%60).padStart(2,"0")}</strong></div>}
+    {erro&&<p className="v8-capture-error" role="alert">{erro}</p>}
+    {file&&<div className="v8-review">{modo==="foto"?<img src={url} alt="Prévia da foto"/>:modo==="audio"?<audio src={url} controls/>:<video src={url} controls playsInline/>}<small>Revise antes de anexar à conversa.</small></div>}
+    <div className="v8-capture-actions">
+      {file?<><button type="button" onClick={retry}>↻ Refazer</button><button type="button" className="v8-primary" onClick={()=>{onFile(file);onClose();}}>✓ Usar arquivo</button></>:recording?<button type="button" className="v8-stop" disabled={processing} onClick={finish}>■ {processing?"Finalizando…":"Parar gravação"}</button>:<>
+      {modo!=="audio"&&<button type="button" disabled={processing||!ready} onClick={()=>{setReady(false);setFacing(x=>x==="user"?"environment":"user");}}>↻ {facing==="user"?"Câmera traseira":"Câmera frontal"}</button>}
+      {erro&&!ready?<button type="button" onClick={retry}>Tentar novamente</button>:<button type="button" className="v8-primary" disabled={!ready||processing} onClick={capture}>{processing?"Processando…":modo==="foto"?"◉ Tirar foto":"● Iniciar gravação"}</button>}</>}
+    </div>
+  </section></div>;
 }
 
 
@@ -2726,6 +2868,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
     if(!f)return;
 
+    setPesquisaImagemV8(false);
     setChatFile(f);
     setChatFilePreview(null);
 
@@ -2747,6 +2890,15 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
   const [loading,setLoading]=useState(false);
   const [buscaWebV7,setBuscaWebV7]=useState(false);
+  // V8: localização opcional, apenas para o clima e mantida em memória.
+  const [localizacaoV8,setLocalizacaoV8]=useState(null),[painelLocalV8,setPainelLocalV8]=useState(false),[cidadeV8,setCidadeV8]=useState(""),[erroLocalV8,setErroLocalV8]=useState(""),[solicitandoLocalV8,setSolicitandoLocalV8]=useState(false),[pesquisaImagemV8,setPesquisaImagemV8]=useState(false);
+  const geracaoLocalV8=useRef(0);
+  useEffect(()=>{setLocalizacaoV8(null);setPainelLocalV8(false);setCidadeV8("");setErroLocalV8("");setSolicitandoLocalV8(false);setPesquisaImagemV8(false);return()=>{geracaoLocalV8.current++;};},[usuario?.id]);
+  useEffect(()=>{const vv=window.visualViewport;if(!vv)return;const sync=()=>{if(window.innerWidth<=600&&vv.scale===1)document.documentElement.style.setProperty("--v8-vh",Math.round(vv.height)+"px");else document.documentElement.style.removeProperty("--v8-vh");};sync();vv.addEventListener("resize",sync);window.addEventListener("resize",sync);return()=>{vv.removeEventListener("resize",sync);window.removeEventListener("resize",sync);document.documentElement.style.removeProperty("--v8-vh");};},[]);
+  const removerLocalV8=()=>{geracaoLocalV8.current++;setLocalizacaoV8(null);setCidadeV8("");setErroLocalV8("");setSolicitandoLocalV8(false);};
+  const usarLocalV8=()=>{geracaoLocalV8.current++;const id=geracaoLocalV8.current;setErroLocalV8("");if(!navigator.geolocation){setErroLocalV8("Localização indisponível. Digite sua cidade.");return;}setSolicitandoLocalV8(true);navigator.geolocation.getCurrentPosition(p=>{if(geracaoLocalV8.current!==id)return;setSolicitandoLocalV8(false);setLocalizacaoV8({lat:Math.round(p.coords.latitude*10)/10,lon:Math.round(p.coords.longitude*10)/10});setPainelLocalV8(false);},()=>{if(geracaoLocalV8.current!==id)return;setSolicitandoLocalV8(false);setErroLocalV8("Não foi possível obter a localização. Escolha a cidade manualmente.");},{enableHighAccuracy:false,maximumAge:600000,timeout:10000});};
+  const usarCidadeV8=()=>{const cidade=cidadeV8.trim();if(cidade.length<2||cidade.length>100||!/^[\p{L} .,'-]+$/u.test(cidade)){setErroLocalV8("Informe apenas cidade e estado, sem endereço.");return;}geracaoLocalV8.current++;setSolicitandoLocalV8(false);setLocalizacaoV8({cidade});setErroLocalV8("");setPainelLocalV8(false);};
+
 
   // V7.2: saldo de mensagens da conta autenticada, consultado no servidor.
   const [quotaV72,setQuotaV72]=useState(null);
@@ -2890,6 +3042,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
     setLoading(true);
 
     setChatFile(null);
+    setPesquisaImagemV8(false);
 
     setChatFilePreview(null);
 
@@ -2924,7 +3077,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
         } else {
           const mime=chatFile.type || ({docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",webm:"video/webm",mov:"video/quicktime",mp4:"video/mp4",mp3:"audio/mpeg",wav:"audio/wav",pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png"}[chatFile.name.split(".").pop().toLowerCase()]) || "application/octet-stream";
           const mb=mime.startsWith("video/")?100:mime.startsWith("audio/")?50:mime.startsWith("image/")?20:30; if(chatFile.size>mb*1024*1024) throw new Error(`Arquivo acima de ${mb} MB.`);
-          const r=await fetch(`${BACKEND}/chat/anexo?pergunta=${encodeURIComponent(t||"Analise este arquivo.")}`,{method:"POST",headers:vortexHeaders({"Content-Type":mime}),body:chatFile});
+          const r=await fetch(`${BACKEND}/chat/anexo?pesquisa_imagem=${pesquisaImagemV8&&mime.startsWith("image/")?"1":"0"}&pergunta=${encodeURIComponent(t||"Analise este arquivo.")}`,{method:"POST",headers:vortexHeaders({"Content-Type":mime}),body:chatFile});
           const d=await r.json();
           if(!r.ok) throw new Error(d.detail||"Falha na análise do anexo.");
           resposta=d.resposta;
@@ -2933,7 +3086,10 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
       }
       const pesquisarAgoraV71 = buscaWebV7;
       setBuscaWebV7(false);
-      const routed = await vortexRouter(t, profile, memory, messages, historicoBackend,{web:pesquisarAgoraV71,auto:usuario?.pesquisaAuto!==false});
+      const normalV8=String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      const ultimaV8=messages[messages.length-1];
+      const climaV8=!/\b(?:clima (?:politico|economico|organizacional|escolar)|tempo (?:de entrega|de viagem|de jogo|real)|temperatura (?:corporal|do processador)|dolar|euro|jogo|eleicoes|bitcoin)\b/.test(normalV8)&&(/\b(?:previsao|chuva|chover|chove|clima|temperatura|garoa|ventos?|tempo (?:hoje|amanha|hj|em|aqui)|(?:como|qual) (?:esta|ta|anda) o tempo)\b/.test(normalV8)||((ultimaV8?.clima_card?.versao===1||/previsão do tempo|qual cidade e estado/i.test(ultimaV8?.text||""))&&/^(?:e\s+)?(?:em |no |na |hoje|amanha|agora|depois|hj)/.test(normalV8)));
+      const routed = await vortexRouter(t, profile, memory, messages, historicoBackend,{web:pesquisarAgoraV71,auto:usuario?.pesquisaAuto!==false,localizacaoClima:climaV8?localizacaoV8:null});
 
 
 
@@ -3001,7 +3157,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
         // Chat normal com sistema enriquecido
 
-        finalMsgs = [...comUser, {role:"assistant", text:routed.response}];
+        finalMsgs = [...comUser, {role:"assistant", text:routed.response, ...(routed.clima_card?{clima_card:routed.clima_card}: {})}];
 
       }
 
@@ -3022,7 +3178,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
     }finally{setLoading(false);window.dispatchEvent(new Event("vortexSaldoV7"));}
 
-  },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario,buscaWebV7,loadingAuth]);
+  },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario,buscaWebV7,loadingAuth,localizacaoV8,pesquisaImagemV8]);
 
 
 
@@ -3184,7 +3340,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
                     <>
 
-                      <Md text={m.text}/>
+                      {m.clima_card?.versao===1?<VortexClimaV77 dados={m.clima_card} texto={m.text}/>:<Md text={m.text}/>}
 
                       {m.role==="assistant" && m.text && m.text.length > 0 && !m.loading && (
 
@@ -3296,6 +3452,18 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
               </div>
 
             )}
+
+            {chatFile?.type?.startsWith("image/")&&<label className="v8-photo-search"><input type="checkbox" checked={pesquisaImagemV8} onChange={e=>setPesquisaImagemV8(e.target.checked)}/><span>🌐 Pesquisar o objeto da foto na web. Apenas termos públicos da análise serão enviados ao buscador; a foto segue para a análise visual normal.</span></label>}
+            <div className="v8-local-row">
+              <button type="button" aria-expanded={painelLocalV8} onClick={()=>setPainelLocalV8(x=>!x)}>📍 {localizacaoV8?.cidade|| (localizacaoV8?"Localização aproximada":"Localização para clima")}</button>
+              {localizacaoV8&&<button type="button" onClick={removerLocalV8} aria-label="Remover localização">×</button>}
+            </div>
+            {painelLocalV8&&<div className="v8-local-panel">
+              <span>Escolha uma cidade ou autorize sua posição aproximada. Usada somente em perguntas sobre clima e não salva no perfil. A cidade informada na mensagem tem prioridade.</span>
+              <div className="v8-local-fields"><input aria-label="Cidade e estado" placeholder="Ex.: Belém, PA" maxLength={100} value={cidadeV8} onChange={e=>setCidadeV8(e.target.value)}/><button type="button" onClick={usarCidadeV8}>Usar cidade</button></div>
+              <button type="button" disabled={solicitandoLocalV8} onClick={usarLocalV8}>{solicitandoLocalV8?"Solicitando autorização…":"Usar minha localização aproximada"}</button>
+              {erroLocalV8&&<small role="alert">{erroLocalV8}</small>}
+            </div>}
 
             <div className="chat-input-box">
 
