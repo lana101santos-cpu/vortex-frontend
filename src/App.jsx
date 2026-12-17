@@ -2890,15 +2890,20 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
   const [loading,setLoading]=useState(false);
   const [buscaWebV7,setBuscaWebV7]=useState(false);
-  // V8: localização opcional, apenas para o clima e mantida em memória.
-  const [localizacaoV8,setLocalizacaoV8]=useState(null),[painelLocalV8,setPainelLocalV8]=useState(false),[cidadeV8,setCidadeV8]=useState(""),[erroLocalV8,setErroLocalV8]=useState(""),[solicitandoLocalV8,setSolicitandoLocalV8]=useState(false),[pesquisaImagemV8,setPesquisaImagemV8]=useState(false);
+  // V8.1: somente solicita localização após resposta 428 de uma consulta meteorológica.
+  const [pesquisaImagemV8,setPesquisaImagemV8]=useState(false);
   const geracaoLocalV8=useRef(0);
-  useEffect(()=>{setLocalizacaoV8(null);setPainelLocalV8(false);setCidadeV8("");setErroLocalV8("");setSolicitandoLocalV8(false);setPesquisaImagemV8(false);return()=>{geracaoLocalV8.current++;};},[usuario?.id]);
+  useEffect(()=>{setPesquisaImagemV8(false);return()=>{geracaoLocalV8.current++;};},[usuario?.id]);
   useEffect(()=>{const vv=window.visualViewport;if(!vv)return;const sync=()=>{if(window.innerWidth<=600&&vv.scale===1)document.documentElement.style.setProperty("--v8-vh",Math.round(vv.height)+"px");else document.documentElement.style.removeProperty("--v8-vh");};sync();vv.addEventListener("resize",sync);window.addEventListener("resize",sync);return()=>{vv.removeEventListener("resize",sync);window.removeEventListener("resize",sync);document.documentElement.style.removeProperty("--v8-vh");};},[]);
-  const removerLocalV8=()=>{geracaoLocalV8.current++;setLocalizacaoV8(null);setCidadeV8("");setErroLocalV8("");setSolicitandoLocalV8(false);};
-  const usarLocalV8=()=>{geracaoLocalV8.current++;const id=geracaoLocalV8.current;setErroLocalV8("");if(!navigator.geolocation){setErroLocalV8("Localização indisponível. Digite sua cidade.");return;}setSolicitandoLocalV8(true);navigator.geolocation.getCurrentPosition(p=>{if(geracaoLocalV8.current!==id)return;setSolicitandoLocalV8(false);setLocalizacaoV8({lat:Math.round(p.coords.latitude*10)/10,lon:Math.round(p.coords.longitude*10)/10});setPainelLocalV8(false);},()=>{if(geracaoLocalV8.current!==id)return;setSolicitandoLocalV8(false);setErroLocalV8("Não foi possível obter a localização. Escolha a cidade manualmente.");},{enableHighAccuracy:false,maximumAge:600000,timeout:10000});};
-  const usarCidadeV8=()=>{const cidade=cidadeV8.trim();if(cidade.length<2||cidade.length>100||!/^[\p{L} .,'-]+$/u.test(cidade)){setErroLocalV8("Informe apenas cidade e estado, sem endereço.");return;}geracaoLocalV8.current++;setSolicitandoLocalV8(false);setLocalizacaoV8({cidade});setErroLocalV8("");setPainelLocalV8(false);};
-
+  const pedirLocalizacaoV81=async()=>{
+    if(!navigator.geolocation)return null;
+    if(!window.confirm("O Vortex pode usar sua localização aproximada somente para esta previsão do tempo? Se preferir, cancele e informe a cidade."))return null;
+    return new Promise(resolve=>navigator.geolocation.getCurrentPosition(
+      p=>resolve({lat:Math.round(p.coords.latitude*10)/10,lon:Math.round(p.coords.longitude*10)/10}),
+      ()=>resolve(null),
+      {enableHighAccuracy:false,maximumAge:0,timeout:10000}
+    ));
+  };
 
   // V7.2: saldo de mensagens da conta autenticada, consultado no servidor.
   const [quotaV72,setQuotaV72]=useState(null);
@@ -3086,14 +3091,21 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
       }
       const pesquisarAgoraV71 = buscaWebV7;
       setBuscaWebV7(false);
-      const normalV8=String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-      const ultimaV8=messages[messages.length-1];
-      const climaV8=!/\b(?:clima (?:politico|economico|organizacional|escolar)|tempo (?:de entrega|de viagem|de jogo|real)|temperatura (?:corporal|do processador)|dolar|euro|jogo|eleicoes|bitcoin)\b/.test(normalV8)&&(/\b(?:previsao|chuva|chover|chove|clima|temperatura|garoa|ventos?|tempo (?:hoje|amanha|hj|em|aqui)|(?:como|qual) (?:esta|ta|anda) o tempo)\b/.test(normalV8)||((ultimaV8?.clima_card?.versao===1||/previsão do tempo|qual cidade e estado/i.test(ultimaV8?.text||""))&&/^(?:e\s+)?(?:em |no |na |hoje|amanha|agora|depois|hj)/.test(normalV8)));
-      const routed = await vortexRouter(t, profile, memory, messages, historicoBackend,{web:pesquisarAgoraV71,auto:usuario?.pesquisaAuto!==false,localizacaoClima:climaV8?localizacaoV8:null});
-
-
-
-
+      let routed;
+      const opcoesV81={web:pesquisarAgoraV71,auto:usuario?.pesquisaAuto!==false};
+      try{
+        routed=await vortexRouter(t,profile,memory,messages,historicoBackend,opcoesV81);
+      }catch(e){
+        if(e.status!==428)throw e;
+        const geracao=geracaoLocalV8.current;
+        const local=await pedirLocalizacaoV81();
+        if(geracao!==geracaoLocalV8.current)return;
+        if(local){
+          routed=await vortexRouter(t,profile,memory,messages,historicoBackend,{...opcoesV81,localizacaoClima:local});
+        }else{
+          routed={type:"chat",response:"Qual cidade e estado você quer consultar? Ex.: Belém, PA."};
+        }
+      }
 
       let finalMsgs;
 
@@ -3178,7 +3190,7 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
 
     }finally{setLoading(false);window.dispatchEvent(new Event("vortexSaldoV7"));}
 
-  },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario,buscaWebV7,loadingAuth,localizacaoV8,pesquisaImagemV8]);
+  },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario,buscaWebV7,loadingAuth,pesquisaImagemV8]);
 
 
 
@@ -3454,17 +3466,6 @@ Verifique sua VITE_WAVESPEED_API_KEY no .env`}];
             )}
 
             {chatFile?.type?.startsWith("image/")&&<label className="v8-photo-search"><input type="checkbox" checked={pesquisaImagemV8} onChange={e=>setPesquisaImagemV8(e.target.checked)}/><span>🌐 Pesquisar o objeto da foto na web. Apenas termos públicos da análise serão enviados ao buscador; a foto segue para a análise visual normal.</span></label>}
-            <div className="v8-local-row">
-              <button type="button" aria-expanded={painelLocalV8} onClick={()=>setPainelLocalV8(x=>!x)}>📍 {localizacaoV8?.cidade|| (localizacaoV8?"Localização aproximada":"Localização para clima")}</button>
-              {localizacaoV8&&<button type="button" onClick={removerLocalV8} aria-label="Remover localização">×</button>}
-            </div>
-            {painelLocalV8&&<div className="v8-local-panel">
-              <span>Escolha uma cidade ou autorize sua posição aproximada. Usada somente em perguntas sobre clima e não salva no perfil. A cidade informada na mensagem tem prioridade.</span>
-              <div className="v8-local-fields"><input aria-label="Cidade e estado" placeholder="Ex.: Belém, PA" maxLength={100} value={cidadeV8} onChange={e=>setCidadeV8(e.target.value)}/><button type="button" onClick={usarCidadeV8}>Usar cidade</button></div>
-              <button type="button" disabled={solicitandoLocalV8} onClick={usarLocalV8}>{solicitandoLocalV8?"Solicitando autorização…":"Usar minha localização aproximada"}</button>
-              {erroLocalV8&&<small role="alert">{erroLocalV8}</small>}
-            </div>}
-
             <div className="chat-input-box">
 
               <div style={{position:"relative",flexShrink:0,alignSelf:"center"}}>
