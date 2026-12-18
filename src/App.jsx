@@ -115,7 +115,7 @@ async function callClaude(systemPrompt, userPrompt, historico=[],opcoes={}) {
 
       headers: vortexHeaders(),
 
-      body: JSON.stringify({ texto: userPrompt, system_prompt: "V6_PERSONALIDADE:"+(window.__vortexPersonalidadeV6||"Equilibrada"), historico, modo: "assistente", ia: window.__vortexSelecaoV6 || "v6:auto", busca_web:opcoes.web===true,pesquisa_auto:opcoes.auto!==false,localizacao_clima:opcoes.localizacaoClima||null }),
+      body: JSON.stringify({ texto: userPrompt, system_prompt: "V6_PERSONALIDADE:"+(window.__vortexPersonalidadeV6||"Equilibrada"), historico, modo: "assistente", ia:"v6:auto", pensar102:opcoes.pensar===true, busca_web:opcoes.web===true,pesquisa_auto:opcoes.auto!==false,localizacao_clima:opcoes.localizacaoClima||null }),
 
     });
 
@@ -1333,7 +1333,7 @@ function buildChatSystem(profile, memory, history, modo) {
 
 async function vortexRouter(userText, profile, memory, history, historicoBackend=[],opcoes={}) {
 
-  const intent     = opcoes.web ? "chat" : detectIntent(userText);
+  const intent     = (opcoes.web || opcoes.pensar) ? "chat" : detectIntent(userText);
 
   const personagem = getPersonagemAtivo();
 
@@ -2890,7 +2890,137 @@ function HistoricoSeparadoV6({onOpen}) {
   const excluir=id=>{if(!window.confirm("Excluir esta conversa?"))return;const next=loadSessions().filter(x=>x.id!==id);saveSessions(next);setItems(loadSessions());};
   return <section style={{maxWidth:850,margin:"auto",padding:"24px 12px",width:"100%",boxSizing:"border-box",color:"#eee9ff"}}><h2>🕒 Histórico de conversas</h2><p style={{color:"#b7accd",margin:"12px 0"}}>Abra uma conversa anterior ou inicie uma nova.</p><div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:20}}><input aria-label="Buscar conversas" placeholder="Buscar conversas..." value={busca} onChange={e=>setBusca(e.target.value)} style={{flex:"1 1 180px",minWidth:0,padding:12,background:"#151120",color:"white",border:"1px solid #493368",borderRadius:10}}/><button className="btn" onClick={()=>onOpen(null)}>＋ Nova conversa</button></div>{!items.length&&<p>Nenhuma conversa salva.</p>}{items.filter(x=>String(x.title||"").toLowerCase().includes(busca.toLowerCase())).map(x=><div key={x.id} style={{display:"flex",gap:10,alignItems:"center",background:"#151120",border:"1px solid #382750",borderRadius:12,padding:12,marginBottom:10}}><button onClick={()=>onOpen(x.id)} style={{flex:1,minWidth:0,textAlign:"left",background:"none",border:0,color:"#eee9ff",cursor:"pointer",overflowWrap:"anywhere"}}>💬 {x.title||"Conversa"}<small style={{display:"block",color:"#b7accd",marginTop:6}}>{relDate(x.updatedAt)}</small></button><button aria-label="Excluir conversa" title="Excluir conversa" onClick={()=>excluir(x.id)} style={{background:"none",border:0,color:"#c9b8e8",fontSize:20,padding:10,cursor:"pointer"}}>✕</button></div>)}</section>;
 }
+function useMovimento102() {
+  const [preferencia,setPreferencia]=useState(()=>{
+    try {return localStorage.getItem("vortex-orbita102")||"auto"} catch {return "auto"}
+  });
+  const [economizar,setEconomizar]=useState(()=>!!(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||navigator.connection?.saveData));
+  useEffect(()=>{
+    const media=window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const mudar=()=>setEconomizar(!!(media?.matches||navigator.connection?.saveData));
+    media?.addEventListener?.("change",mudar);
+    navigator.connection?.addEventListener?.("change",mudar);
+    return ()=>{media?.removeEventListener?.("change",mudar);navigator.connection?.removeEventListener?.("change",mudar)};
+  },[]);
+  const [liberado,setLiberado]=useState(false);
+  useEffect(()=>{if(economizar)setLiberado(false)},[economizar]);
+  const ativo=preferencia!=="pausa"&&(!economizar||liberado);
+  function escolher(tocar){
+    setLiberado(tocar);
+    setPreferencia(tocar?"auto":"pausa");
+    try {localStorage.setItem("vortex-orbita102",tocar?"auto":"pausa")} catch {}
+  }
+  return [ativo,escolher];
+}
+function Orbita102({ativo,discreto,bloqueio}) {
+  const video=useRef(null), callback=useRef(bloqueio);
+  const [iniciado,setIniciado]=useState(false);
+  const [erro,setErro]=useState(false);
+  callback.current=bloqueio;
+  useEffect(()=>{
+    const v=video.current;
+    if(!v)return;
+    if(!ativo){v.pause();return}
+    if(erro){setErro(false);v.load()}
+    let saiu=false;
+    function atualizar(){
+      if(document.hidden){v.pause();return}
+      v.muted=true;
+      v.play()?.catch(e=>{
+        if(!saiu&&!document.hidden&&e.name!=="AbortError")callback.current();
+      });
+    }
+    atualizar();
+    document.addEventListener("visibilitychange",atualizar);
+    return ()=>{saiu=true;document.removeEventListener("visibilitychange",atualizar);v.pause()};
+  },[ativo]);
+  const mascara="linear-gradient(90deg, transparent 0%, #000 23%, #000 77%, transparent 100%)";
+  return <div className="orbita102" aria-hidden="true" style={{position:"absolute",inset:0,zIndex:-1,pointerEvents:"none",overflow:"hidden",background:"#090910"}}>
+    <div style={{position:"absolute",inset:0,opacity:discreto ? .125 : .89,transition:"opacity .5s ease",display:"flex",justifyContent:"center",alignItems:"center",background:"radial-gradient(ellipse 54% 68% at 50% 41%,#612650 0%,#231239 47%,#0a0911 97%)"}}>
+      <style>{`
+        .orbita102 ~ .suggestions .suggestion { color:#ded8f5; background:rgba(19,15,34,.93); border-color:#46365d; }
+        .orbita102 ~ .suggestions .suggestion:hover { color:#fff; background:#352057; border-color:#a67cff }
+        .orbita102 ~ .chat-input-wrap .v7-search-row small { color:#b6accd; }
+        .orbita102 ~ .chat-input-wrap .chat-textarea::placeholder { color:#aaa0bf; }
+        .orbita102 ~ div button, .orbita102 ~ div select { font-family:var(--fb); }
+        .orbita102 ~ div button.nova102 {color:#ddd1f5!important; white-space:nowrap; min-height:32px; background:#1a1428!important}
+        .orbita102 ~ .chat-messages .msg-bubble.bot { color:#f5f1ff; }
+        @media (max-height:550px) { .orbita102 ~ .suggestions { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px } .orbita102 ~ .suggestions button { white-space:nowrap } }
+        @media (prefers-reduced-motion:reduce){ .orbita102>div{transition:none!important} }
+      `}</style>
+      <div style={{position:"relative",height:"116%",aspectRatio:"9 / 16",flexShrink:0,maskImage:mascara,WebkitMaskImage:mascara,background:'url("/vortex-orbita102.jpg") center / cover no-repeat'}}>
+        {(ativo||iniciado)&&<video ref={video} onPlaying={()=>setIniciado(true)} muted loop playsInline disablePictureInPicture disableRemotePlayback onError={()=>{setErro(true);callback.current()}}
+          poster="/vortex-orbita102.jpg" src="/vortex-orbita102.mp4" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover"}}/>}
+      </div>
+      <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,#090910ef 0%,#09091099 17%,transparent 35%,transparent 49%,#090910cc 72%,#090910 88%)"}}/>
+    </div>
+  </div>
+}
+function ControleOrbita102({ativo,onChange}){
+  const texto=ativo?"Pausar animação":"Ativar animação";
+  return <button type="button" aria-label={texto} title={texto} onClick={()=>onChange(!ativo)}
+    style={{borderRadius:20,border:"1px solid #ffffff21",background:"#1b142d",color:"#d7c5ff",cursor:"pointer",display:"grid",placeItems:"center",flex:"0 0 32px",height:32,padding:0}}>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d={ativo?"M6 5h4v14H6zM14 5h4v14h-4z":"M7 4v16l13-8z"}/></svg>
+  </button>
+}
+
+function TesteFree102({uid}) {
+  const [lista,setLista]=useState([]),[status,setStatus]=useState({}),[aviso,setAviso]=useState("Consultando o plano…"),[ocupado,setOcupado]=useState(false);
+  const lock=useRef(false), abort=useRef(null);
+  useEffect(()=>{
+    const c=new AbortController();abort.current=c;
+    fetch(BACKEND+"/chat/limite?testeFree=1",{cache:"no-store",credentials:"include",signal:c.signal})
+      .then(async r=>{
+        if(!r.ok)throw Error("Confira a sessão e recarregue a página.");
+        const d=await r.json();
+        if(String(d.usuario_id)!==String(uid)||!d.is_free)throw Error("Este teste requer uma conta Free.");
+        if(!Array.isArray(d.testes102))throw Error("Aguardando o servidor 10.2. Recarregue após a atualização.");
+        if(!c.signal.aborted){setLista(d.testes102);setAviso("")}
+      }).catch(e=>{if(!c.signal.aborted)setAviso(e.message)});
+    return ()=>c.abort();
+  },[uid]);
+  const ativos=lista.filter(x=>x.ativo);
+  async function executar(){
+    if(lock.current)return;
+    const c=abort.current;
+    lock.current=true;setOcupado(true);setAviso("");setStatus({});
+    let sucessos=0,total=0;
+    try{
+      for(const x of ativos){
+        if(c.signal.aborted)return;
+        setStatus(s=>({...s,[x.id]:"Testando…"}));
+        const r=await fetch(BACKEND+"/chat",{method:"POST",headers:vortexHeaders(),credentials:"include",signal:c.signal,
+          body:JSON.stringify({ia:"v6:teste102:"+x.id,texto:"Teste Free",pesquisa_auto:false,busca_web:false,conta_teste102:String(uid)})});
+        const d=await r.json().catch(()=>({}));
+        if(c.signal.aborted)return;
+        if(!r.ok||d.id!==x.id||d.modelo!==x.modelo||!d.estado){
+          setStatus(s=>({...s,[x.id]:"Sem confirmação"}));
+          setAviso(r.status===429?"Limite da conta ou do servidor atingido.":r.status===401?"Entre novamente.":"Teste interrompido. Confira o servidor ("+r.status+").");
+          return;
+        }
+        if(d.limite_diario)window.dispatchEvent(new CustomEvent("vortexQuotaV72",{detail:d.limite_diario}));
+        const nomes={ok:"Respondeu",vazia:"Resposta vazia",outro_modelo:"Modelo divergente",sem_id:"Sem identificação",inesperada:"Resposta diferente",conexao:"Falha de conexão",tempo_esgotado:"Tempo esgotado",formato:"Formato inválido",sem_configuracao:"Indisponível","HTTP 429":"Limite do provedor (429)","HTTP 404":"Modelo indisponível (404)","HTTP 401":"Autenticação do provedor (401)"};
+        const resultado=(nomes[d.estado]||d.estado)+" · "+(d.ms/1000).toFixed(1)+" s";
+        setStatus(s=>({...s,[x.id]:resultado}));
+        total++;if(d.estado==="ok")sucessos++;
+      }
+      setAviso(sucessos+" de "+total+" passaram neste teste.");
+    } catch {
+      if(!c.signal.aborted){setStatus(s=>Object.fromEntries(Object.entries(s).map(([k,v])=>[k,v==="Testando…"?"Sem confirmação":v])));setAviso("Conexão interrompida. Confira a cota antes de repetir.")}
+    } finally {lock.current=false;if(!c.signal.aborted)setOcupado(false)}
+  }
+  return <section style={{margin:"8px 12px",maxHeight:"38dvh",flexShrink:0,overflowY:"auto",padding:14,border:"1px solid #4c386b",borderRadius:16,background:"#151122",color:"#f5f1ff",fontSize:13}}>
+    <strong>Diagnóstico do Chat Free</strong>
+    {lista.length>0&&<p style={{margin:"6px 0",color:"#d5c9ef"}}>Sem histórico e sem troca de modelo. Cada sucesso usa 1 mensagem diária, até {ativos.length} no total. Zero créditos do Vortex.</p>}
+    <div aria-live="polite">{lista.map(x=><div key={x.id} style={{display:"flex",flexWrap:"wrap",justifyContent:"space-between",gap:4,padding:"8px 0",borderTop:"1px solid #34274a",overflowWrap:"anywhere"}}>
+      <span>{x.provedor==="groq"?"Groq · ":""}{x.modelo}</span><b style={{color:status[x.id]?.startsWith("Respondeu")?"#6ae6bd":"#dac3ff"}}>{!x.ativo?"Sem configuração":status[x.id]||"Não testado"}</b>
+    </div>)}{aviso&&<div style={{margin:"6px 0"}}>{aviso}</div>}</div>
+    {ativos.length>0&&<button type="button" disabled={ocupado} style={{cursor:"pointer",color:"white",padding:"10px 16px",background:"#6834cb",borderRadius:12,border:0}} onClick={executar}>{ocupado?"Testando…":"Testar IAs Free"}</button>}
+  </section>
+}
+
 function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
+  const [orbitaAtiva102,mudarOrbita102]=useMovimento102();
 
   const [sessions,setSessions]=useState(()=>loadSessions());
 
@@ -2939,7 +3069,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
   };
 
   const [loading,setLoading]=useState(false);
-  const [buscaWebV7,setBuscaWebV7]=useState(false);
+  const [modo102,setModo102]=useState("auto");
   // V8.1: somente solicita localização após resposta 428 de uma consulta meteorológica.
   const [pesquisaImagemV8,setPesquisaImagemV8]=useState(false);
   const geracaoLocalV8=useRef(0);
@@ -3049,7 +3179,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
   const loadSession=useCallback(id=>{const s=loadSessions().find(x=>x.id===id);if(s){setActiveId(id);setMessages(s.messages);}},[]);
 
-  const newSession=useCallback(()=>{setActiveId(newId());setMessages(saudacao());},[usuario?.nome]);
+  const newSession=useCallback(()=>{setModo102("auto");setActiveId(newId());setMessages(saudacao());},[usuario?.nome]);
 
   const deleteSession=useCallback(id=>{setSessions(prev=>{const u=prev.filter(s=>s.id!==id);saveSessions(u);return u;});if(activeId===id)newSession();},[activeId,newSession]);
 
@@ -3157,10 +3287,10 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
         }
         const fim=[...comUser,{role:"assistant",text:resposta}];setMessages(fim);persistSession(fim);return;
       }
-      const pesquisarAgoraV71 = buscaWebV7;
-      setBuscaWebV7(false);
+      const pesquisarAgoraV71 = modo102==="web";
+      if(pesquisarAgoraV71)setModo102("auto");
       let routed;
-      const opcoesV81={web:pesquisarAgoraV71,auto:usuario?.pesquisaAuto!==false};
+      const opcoesV81={web:pesquisarAgoraV71,pensar:modo102==="pensar",auto:usuario?.pesquisaAuto!==false};
       try{
         routed=await vortexRouter(t,profile,memory,messages,historicoBackend,opcoesV81);
       }catch(e){
@@ -3259,7 +3389,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
     }finally{setLoading(false);window.dispatchEvent(new Event("vortexSaldoV7"));}
 
-  },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario,buscaWebV7,loadingAuth,pesquisaImagemV8]);
+  },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario,modo102,loadingAuth,pesquisaImagemV8]);
 
 
 
@@ -3273,9 +3403,9 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
       
 
-      <div style={{flex:1,minWidth:0,height:"100%",display:"flex",flexDirection:"column",overflow:"hidden",position:"relative"}}>
+      <div style={{flex:1,minWidth:0,height:"100%",display:"flex",flexDirection:"column",overflow:"hidden",isolation:"isolate",position:"relative"}}>
 
-        <ChatBgCanvas anim={userPlan}/>
+        <Orbita102 ativo={orbitaAtiva102} bloqueio={()=>mudarOrbita102(false)} discreto={messages.length>1||!!chatFile||loading}/>
 
         
 
@@ -3297,7 +3427,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
           {/* Modelo atual */}
 
-          <div style={{fontSize:10,color:"rgba(123,47,255,.7)",letterSpacing:.5,
+          <div style={{fontSize:11,color:"#cebafa",letterSpacing:.3,
 
             background:"rgba(123,47,255,.08)",border:"0.5px solid rgba(123,47,255,.2)",
 
@@ -3307,15 +3437,16 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
           }}>
 
-            {window.__vortexModeloAtual || "Vortex AI"}
+            {chatFile?"Anexo":modo102==="web"?"Pesquisa pontual":modo102==="pensar"?"Pensar":"Automático"}
 
           </div>
 
           
 
+          <ControleOrbita102 ativo={orbitaAtiva102} onChange={mudarOrbita102}/>
           {/* Botão novo chat */}
 
-          <button onClick={newSession}
+          <button type="button" className="nova102" onClick={newSession}
 
             style={{background:"none",border:"0.5px solid rgba(255,255,255,.1)",
 
@@ -3331,6 +3462,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
 
 
+        {usuario?.id&&new URLSearchParams(window.location.search).get("testeFree")==="1"&&<TesteFree102 uid={usuario.id}/>}
         <div className="chat-messages">
 
           {/* Empty state — aparece quando não tem mensagens */}
@@ -3555,13 +3687,16 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
                 onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();enviar();}}}/>
 
-              <div className="v6-modelo"><select aria-label="Modelo de IA" defaultValue={window.__vortexSelecaoV6 || "v6:auto"} onChange={e=>{window.__vortexSelecaoV6=e.target.value;}} style={{background:"#100c19",color:"var(--v6-model-text, #ffffff)",border:0,maxWidth:"100%",fontSize:12,textShadow:"none",fontWeight:400}}>
-<option value="v6:auto">Vortex Auto</option>
-<option value="v6:gemma">Gemma 4 31B</option>
-<option value="v6:muse">Gemma 4 26B</option>
-<option value="v6:glm">GLM 5.3</option>
-<option disabled>GPT 6.2 — PRO</option><option disabled>Claude Sonnet 5.5 — PRO</option><option disabled>Gemini 4 Carbon — PRO</option><option disabled>Gemini 4 Neon — PRO</option><option disabled>DeepSeek V4 Pro — PRO</option>
-</select></div>
+              <div className="v6-modelo">
+  <select aria-label="Modo do chat" value={chatFile?"anexo":modo102} disabled={!!chatFile||loading} onChange={e=>setModo102(e.target.value)} style={{background:"#100c19",color:"var(--v6-model-text, #fff)",border:0,maxWidth:"100%",fontSize:13,padding:"6px 0",cursor:"pointer"}}>
+    {chatFile?<option value="anexo">Anexo</option>:<>
+      <option value="auto">Vortex Auto</option>
+      <option value="pensar">Pensar</option>
+      <option value="web">Pesquisar</option>
+    </>}
+  </select>
+</div>
+
 <button type="button" className="v6-mic" aria-label="Gravar áudio" title="Gravar áudio" onClick={()=>{setMenuAnexo(false);setCaptura("audio");}}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button>
 <button className="chat-send" onClick={()=>enviar()} disabled={loading||(!input.trim()&&!chatFile)}>
 
@@ -3574,7 +3709,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
           </div>
 
-          <div className="v7-search-row">{usuario&&(quotaV72?.is_free||(!quotaV72&&usuario.plano==="free"))&&<small role="status" style={{color:"#d0b9ff",fontWeight:600}}>{quotaStatusV72==="sessao"?"Verificando sessão…":quotaStatusV72==="erro"?"Cota temporariamente indisponível":quotaV72?.is_free?(quotaV72.restantes+" de "+quotaV72.limite+" mensagens gratuitas • renova em "+tempoV72):"Consultando mensagens disponíveis…"}</small>}<button type="button" aria-pressed={buscaWebV7} onClick={()=>setBuscaWebV7(x=>!x)}>🌐 {buscaWebV7?"Pesquisar próxima mensagem: ligado":"Pesquisar na web"}</button><small>{buscaWebV7?"A próxima pergunta irá para pesquisa; o botão desliga após o envio.":"Pesquisa automática para dados atuais, se habilitada. Em clima, pode usar a cidade já informada."}</small></div><div className="chat-hint">Enter para enviar — Shift+Enter para nova linha</div>
+          <div className="v7-search-row">{usuario&&(quotaV72?.is_free||(!quotaV72&&usuario.plano==="free"))&&<small role="status" style={{color:"#d0b9ff",fontWeight:600}}>{quotaStatusV72==="sessao"?"Verificando sessão…":quotaStatusV72==="erro"?"Cota temporariamente indisponível":quotaV72?.is_free?(quotaV72.restantes+" de "+quotaV72.limite+" mensagens gratuitas • renova em "+tempoV72):"Consultando mensagens disponíveis…"}</small>}<small>{chatFile?"Análise de arquivo":modo102==="web"?"Busca na próxima pergunta. Depois volta ao Auto.":modo102==="pensar"?"Confere premissas e explica a conclusão.":usuario?.pesquisaAuto===false?"Pesquisa automática desligada.":"Busca automática para dados atuais."}</small></div><div className="chat-hint">Enter para enviar — Shift+Enter para nova linha</div>
 
         </div>
 
