@@ -7516,420 +7516,100 @@ function VortexStudio() {
 
 
 
-function GeradorVideos() {
-
-  // MODELOS de vídeo
-
-  const MODELOS_VIDEO = [
-    {id:"fal-ai/kling-video/v1.6/standard/text-to-video",nome:"Kling 1.6 Standard",tag:"fal.ai",creditos:0,cor:"#7C3AED",plano_min:"free",desc:"Texto para vídeo",aviso:null},
-  ];
-
-
-
-  const [modelo, setModelo]       = useState(MODELOS_VIDEO[0]);
-
-  const [prompt, setPrompt]       = useState("");
-
-  const [duracao, setDuracao]     = useState({s:5, label:"5s"});
-
-  const [ratio, setRatio]         = useState({v:"16:9", label:"16:9"});
-
-  const [imagemRef, setImagemRef] = useState(null);
-
-  const [imagemPreview, setImagemPreview] = useState(null);
-
-  const [loading, setLoading]     = useState(false);
-
-  const [progresso, setProgresso] = useState(0);
-
-  const [progMsg, setProgMsg]     = useState("");
-
-  const [resultado, setResultado] = useState(null);
-
-  const [erro, setErro]           = useState("");
-
-
-
-  const DURACOES = [{s:5,label:"5s"},{s:10,label:"10s"}];
-
-  const RATIOS   = [{v:"16:9",label:"16:9"},{v:"9:16",label:"9:16"},{v:"1:1",label:"1:1"}];
-
-
-
-  const gerar = async () => {
-    const chaveCriacaoV6=bibliotecaChaveV6();
-
-    if(!prompt.trim()) return;
-
-    setLoading(true); setErro(""); setResultado(null); setProgresso(0);
-
-    const msgs = ["🎬 Enviando prompt...","🎬 IA gerando vídeo...","🎬 Renderizando...","🎬 Finalizando..."];
-
-    let mi = 0; setProgMsg(msgs[0]); setProgresso(10);
-
-    const tick = setInterval(() => {
-
-      setProgresso(p => p < 85 ? p + Math.random()*1.5 : p);
-
-      mi = Math.min(mi+1, msgs.length-1);
-
-      setProgMsg(msgs[mi]);
-
-    }, 4000);
-
-    try {
-
-      // Se for Vortex Studio — pipeline completo
-
-      if(modelo.studio) {
-
-        const res = await fetch(`${BACKEND}/vortex-studio/criar`, {
-
-          method:"POST", headers:vortexHeaders(),
-
-          body:JSON.stringify({tema:prompt, nicho:"geral", estilo:"cinematografico", modelo_video:"kling3_std", duracao:30}),
-
-        });
-
-        clearInterval(tick); setProgresso(100);
-
-        if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.detail||`Erro ${res.status}`);}
-
-        const data = await res.json();
-
-        setResultado(data.resultado?.video_final || null);
-      salvarCriacaoV6(chaveCriacaoV6,"video",data.resultado?.video_final,prompt,modelo.id);
-
-        return;
-
-      }
-
-      const body = {prompt, duracao:duracao.s, resolucao:"720p", ratio:ratio.v, modelo:modelo.fal_model||modelo.id};
-
-      const res = await fetch(`${BACKEND}/v6/gerar-video`, {
-
-        method:"POST", headers:vortexHeaders(),
-
-        body:JSON.stringify(body),
-
-      });
-
-      clearInterval(tick);
-
-      setProgresso(100);
-
-      if(!res.ok) { const e=await res.json().catch(()=>({})); throw new Error(e?.detail||`Erro ${res.status}`); }
-
-      const data = await res.json();
-
-      setResultado(data.url || data.video_url || data.resultado);
-      salvarCriacaoV6(chaveCriacaoV6,"video",data.url || data.video_url || data.resultado,prompt,modelo.id);
-
-    } catch(e) {
-
-      clearInterval(tick);
-
-      setErro(e.message || "Erro ao gerar vídeo");
-
-    } finally {
-
-      setLoading(false);
-
-    }
-
-  };
-
-
-
-  return (
-
-    <div className="page">
-
-      <div className="page-header">
-
-        <div className="eyebrow"><div className="eyebrow-dot"/>IA & Criação</div>
-
-        <h1 className="page-title">Gerador de <em>Vídeo</em></h1>
-
-        <p className="page-sub">Escolha a IA, descreva a cena e gere em segundos</p>
-
-      </div>
-
-
-
-      <div>
-
-          {/* Seletor de modelo */}
-
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:8,marginBottom:12}}>
-
-            {MODELOS_VIDEO.map(m => {
-
-              const ordemPlanos = ["free","starter","creator","pro","elite","elite_lifetime"];
-
-              const planoAtual = loadUserProfile().plano || "free";
-
-              const bloqueado = ordemPlanos.indexOf(planoAtual) < ordemPlanos.indexOf(m.plano_min||"free") && !m.free;
-
-              return (
-
-                <button key={m.id} onClick={()=>!bloqueado&&setModelo(m)}
-
-                  style={{background:bloqueado?"rgba(255,255,255,.03)":modelo.id===m.id?m.cor+"18":"var(--bg3)",
-
-                    border:"1.5px solid "+(bloqueado?"var(--border)":modelo.id===m.id?m.cor:"var(--border)"),
-
-                    borderRadius:10,padding:"10px 8px",cursor:bloqueado?"not-allowed":"pointer",
-
-                    textAlign:"left",opacity:bloqueado?.5:1,position:"relative"}}>
-
-                  {bloqueado && <div style={{position:"absolute",top:4,right:4,fontSize:9,color:"#fbbf24",
-
-                    background:"rgba(251,191,36,.1)",padding:"1px 5px",borderRadius:4,fontWeight:700}}>
-
-                    {"🔒 "+(m.plano_min||"starter").toUpperCase()+"+"}
-
-                  </div>}
-
-                  <div style={{fontSize:13,fontWeight:700,color:bloqueado?"var(--text3)":modelo.id===m.id?m.cor:"var(--text1)",marginBottom:2}}>{m.nome}</div>
-
-                  <div style={{fontSize:11,color:"var(--text3)",marginBottom:6}}>{m.desc}</div>
-
-                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-
-                    <span style={{fontSize:10,background:m.cor+"22",color:m.cor,padding:"1px 6px",borderRadius:4,fontWeight:600}}>{m.tag}</span>
-
-                    {m.creditos>0 && <span style={{fontSize:10,color:"var(--text3)"}}>{"💎 "+m.creditos+" cr"}</span>}
-
-                  </div>
-
-                </button>
-
-              );
-
-            })}
-
-          </div>
-
-
-
-          {/* Aviso alto consumo */}
-
-          {modelo.aviso && (
-
-            <div style={{padding:"10px 12px",background:"rgba(251,191,36,.08)",
-
-              border:".5px solid rgba(251,191,36,.3)",borderRadius:10,marginBottom:8}}>
-
-              <div style={{fontSize:12,color:"#fbbf24"}}>{modelo.aviso}</div>
-
-            </div>
-
-          )}
-
-
-
-          {/* Prompt */}
-
-          <div className="card" style={{marginBottom:12}}>
-
-            <label className="label">Descreva a cena</label>
-
-            <textarea className="input" rows={3} value={prompt}
-
-              onChange={e=>setPrompt(e.target.value)}
-
-              placeholder="Ex: Uma floresta densa — noite, neblina surgindo entre as árvores..."
-
-              style={{resize:"vertical",marginBottom:10}}/>
-
-
-
-            <div style={{display:"flex",gap:8,marginBottom:10}}>
-
-              <div style={{flex:1}}>
-
-                <label className="label">Duração</label>
-
-                <div style={{display:"flex",gap:4}}>
-
-                  {DURACOES.map(d=>(
-
-                    <button key={d.s} onClick={()=>setDuracao(d)}
-
-                      style={{flex:1,padding:"6px 4px",borderRadius:8,fontSize:12,cursor:"pointer",fontWeight:600,
-
-                        border:"1.5px solid "+(duracao.s===d.s?"#7C3AED":"var(--border)"),
-
-                        background:duracao.s===d.s?"rgba(123,47,255,.15)":"var(--bg3)",
-
-                        color:duracao.s===d.s?"var(--purple2)":"var(--text3)"}}>
-
-                      {d.label}
-
-                    </button>
-
-                  ))}
-
-                </div>
-
-              </div>
-
-              <div style={{flex:1}}>
-
-                <label className="label">Formato</label>
-
-                <div style={{display:"flex",gap:4}}>
-
-                  {RATIOS.map(r=>(
-
-                    <button key={r.v} onClick={()=>setRatio(r)}
-
-                      style={{flex:1,padding:"6px 4px",borderRadius:8,fontSize:12,cursor:"pointer",fontWeight:600,
-
-                        border:"1.5px solid "+(ratio.v===r.v?"#7C3AED":"var(--border)"),
-
-                        background:ratio.v===r.v?"rgba(123,47,255,.15)":"var(--bg3)",
-
-                        color:ratio.v===r.v?"var(--purple2)":"var(--text3)"}}>
-
-                      {r.label}
-
-                    </button>
-
-                  ))}
-
-                </div>
-
-              </div>
-
-            </div>
-
-
-
-            {/* Info custo */}
-
-            {modelo.creditos>0 && (
-
-              <div style={{display:"flex",justifyContent:"space-between",padding:"8px 12px",
-
-                background:"rgba(255,255,255,.03)",borderRadius:8,marginBottom:8}}>
-
-                <span style={{fontSize:12,color:"var(--text3)"}}>
-
-                  {"💎 Custo: "}<strong style={{color:"var(--text)"}}>{modelo.creditos+" créditos"}</strong>
-
-                </span>
-
-                <span style={{fontSize:11,color:modelo.creditos>50?"#fbbf24":"var(--text3)"}}>
-
-                  {modelo.creditos>100?"💎 Alto consumo":modelo.creditos>30?"💎 Moderado":"💎 Econômico"}
-
-                </span>
-
-              </div>
-
-            )}
-
-
-
-            {erro && <div style={{color:"#f87171",fontSize:13,marginBottom:8,padding:"8px 12px",background:"#f8717118",borderRadius:8}}>{"⚠️ "+erro}</div>}
-
-
-
-            {!loading && (
-
-              <button className="btn btn-full" onClick={gerar} disabled={!prompt.trim()}
-
-                style={{background:!prompt.trim()?"var(--surface2)":"linear-gradient(135deg,#7C3AED,#A855F7)",
-
-                  color:!prompt.trim()?"var(--text3)":"white",border:"none"}}>
-
-                {"🎬 Gerar Vídeo — cobrança da API"}
-
-              </button>
-
-            )}
-
-
-
-            {loading && (
-
-              <div>
-
-                <div style={{display:"flex",justifyContent:"space-between",fontSize:12,color:"var(--text3)",marginBottom:6}}>
-
-                  <span>{progMsg}</span>
-
-                  <span>{Math.round(progresso)+"%"}</span>
-
-                </div>
-
-                <div style={{height:6,borderRadius:99,background:"var(--bg3)",overflow:"hidden"}}>
-
-                  <div style={{height:"100%",width:progresso+"%",background:"linear-gradient(90deg,#7C3AED,#A855F7)",transition:"width .5s"}}/>
-
-                </div>
-
-              </div>
-
-            )}
-
-          </div>
-
-
-
-          {/* Resultado */}
-
-          {resultado && (
-
-            <div className="card">
-
-              <div style={{fontWeight:700,marginBottom:12,color:"#7C3AED"}}>{"🎬 Vídeo gerado!"}</div>
-
-              <video controls style={{width:"100%",borderRadius:10,background:"#000"}} src={resultado}/>
-
-              <div style={{display:"flex",gap:8,marginTop:12}}>
-
-                <a href={resultado} download="vortex-video.mp4"
-
-                  style={{flex:1,padding:"10px",background:"#7C3AED",color:"white",borderRadius:8,
-
-                    textAlign:"center",fontSize:14,fontWeight:600,textDecoration:"none"}}>
-
-                  {"⬇️ Baixar"}
-
-                </a>
-
-                <button onClick={()=>setResultado(null)}
-
-                  style={{padding:"10px 16px",background:"var(--surface2)",border:"1px solid var(--border)",
-
-                    borderRadius:8,cursor:"pointer",fontSize:14}}>
-
-                  {"✨ Novo"}
-
-                </button>
-
-              </div>
-
-            </div>
-
-          )}
-
-        </div>
-
-      )&rbrace;
-
-    </div>
-
-  );
-
+function GeradorVideos({uid}){
+ const [lista,L]=useState(null),[modo,M]=useState("texto"),[pref,P]=useState(""),[fmt,F]=useState("9:16"),[seg,S]=useState(4),[txt,T]=useState(""),[imgs,I]=useState(["",""]),[erro,E]=useState(""),[url,U]=useState(""),[job,J]=useState(""),[busy,B]=useState(false),[aviso,A]=useState(""),[lendo,R]=useState(false);
+ const dlg=useRef(null),lock=useRef(false);
+ const chave="vx-video10-"+uid;
+ const modos={texto:["T","Texto para vídeo"],foto:["▧","Foto para vídeo"],quadros:["⇥","Início e fim"],som:["♫","Vídeo com áudio"]};
+ const ids=Object.keys(lista||{}),opcoes=ids.filter(id=>lista[id].modos.includes(modo));
+ const id=opcoes.includes(pref)?pref:opcoes[0],c=lista?.[id],ratio=c?.formatos.includes(fmt)?fmt:"9:16",tempo=c?.segundos.includes(seg)?seg:c?.segundos[0];
+ const bloqueado=busy||lendo||!!job;
+ useEffect(()=>{let vivo=true;
+ fetch(BACKEND+"/v10/video/modelos",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(!vivo)return;L(d.modelos);const k=Object.keys(d.modelos);if(k.length)M(d.modelos[k[0]].modos[0]);}).catch(()=>{if(vivo){L({});E("Não consegui consultar os modelos. Atualize a página.")}});
+ if(uid)try{J(localStorage.getItem(chave)||"")}catch{}
+ return()=>{vivo=false}},[uid]);
+ function guardar(x){J(x);try{if(x)localStorage.setItem(chave,x);else localStorage.removeItem(chave)}catch{}}
+ const [tentativa,rever]=useState(0);
+ useEffect(()=>{
+   if(!job||!uid||busy)return;
+   let vivo=true,timer,n=0;
+   const verificar=async()=>{
+    try{
+     const r=await fetch(BACKEND+"/v10/video/pedido/"+encodeURIComponent(job),{cache:"no-store",headers:vortexHeaders()});
+     const d=await r.json();if(!vivo)return;
+     if(!r.ok)throw Error(typeof d.detail==="string"?d.detail:"Não foi possível consultar.");
+     if(d.estado==="pronto"&&d.video){
+       U(d.video);A("Vídeo pronto · "+d.custo+" créditos");E("");guardar("");
+       const key="vortex_criacoes_v6:"+uid;
+       if(!lerBibliotecaV6(key).some(x=>x.url===d.video))salvarCriacaoV6(key,"video",d.video,"Vídeo Vortex",lista?.[d.modelo]?.nome||d.modelo);
+       window.dispatchEvent(new Event("vortexSaldoV7"));return
+     }
+     if(d.estado==="falhou"){guardar("");A("");E("O serviço recusou a geração. Nenhum crédito Vortex foi descontado.");return}
+     if(d.estado==="incerto"||++n>120)throw Error("Ainda não consegui confirmar o resultado. Evite reenviar.");
+     A("Aguardando o vídeo · "+(lista?.[d.modelo]?.nome||d.modelo)+" · "+d.custo+" créditos");timer=setTimeout(verificar,5000)
+    }catch(e){if(vivo){A("");E(e.message||"Conexão interrompida.")}}
+   };verificar();return()=>{vivo=false;clearTimeout(timer)}
+ },[job,uid,tentativa,busy,lista]);
+ async function foto(file,i){
+   if(!file)return;
+   E("");R(true);const link=URL.createObjectURL(file);
+   try{
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>12582912)throw Error("Use JPG, PNG ou WebP de até 12 MB.");
+    const img=new Image();img.src=link;await img.decode();
+    const scale=Math.min(1,1600/Math.max(img.width,img.height)),cv=document.createElement("canvas");
+    cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=cv.getContext("2d");ctx.fillStyle="#12101c";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+    let data=cv.toDataURL("image/jpeg",.9);
+    if(data.length>1750000)data=cv.toDataURL("image/jpeg",.68);
+    if(data.length>1750000)throw Error("Foto muito grande. Tente uma menor.");
+    I(old=>old.map((v,j)=>i===j?data:v))
+   }catch(e){E(e.message||"Não consegui ler a imagem.")}finally{R(false);URL.revokeObjectURL(link)}
+ }
+ async function gerar(){
+  if(!uid||bloqueado||lock.current||!c||!txt.trim())return;
+  if(!window.confirm("Gerar com "+c.nome+" por "+c.preco+" créditos?"))return;
+  const rid=crypto.randomUUID();lock.current=true;B(true);guardar(rid);E("");A("Enviando cena…");U("");
+  try{
+   const body={id:rid,modo,modelo:id,prompt:txt.trim(),formato:ratio,segundos:tempo,custo:c.preco};
+   if(modo!=="texto"&&imgs[0])body.inicio=imgs[0];
+   if(modo==="quadros")body.fim=imgs[1];
+   const r=await fetch(BACKEND+"/v10/video",{method:"POST",headers:vortexHeaders({"Content-Type":"application/json"}),body:JSON.stringify(body)});
+   const d=await r.json().catch(()=>({}));
+   if(d.detail?.id){guardar(d.detail.id);return}
+   if(!r.ok&&r.status<500){guardar("");A("");E(typeof d.detail==="string"?d.detail:"Não foi possível iniciar o vídeo.");return}
+   A("Consultando o pedido…")
+  }catch{A("Confirmando o envio…")}finally{lock.current=false;B(false)}
+ }
+ const faltam=(["foto","quadros"].includes(modo)&&!imgs[0])||(modo==="quadros"&&!imgs[1]);
+ return <div className="page"><section className="vxvid">
+ <style>{`
+ .vxvid{max-width:820px;margin:auto;padding:12px 0 calc(56px + env(safe-area-inset-bottom));color:var(--text1,#f8f6ff);overflow-wrap:anywhere}
+ .vxvid *{box-sizing:border-box}.vxvid h1{font-size:clamp(24px,4vw,34px);margin:10px 0 22px;font-weight:800}.vxvid em{color:#bc90ff;font-style:normal}
+ .vxvid .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vxvid button,.vxvid select,.vxvid textarea,.vxvid .slot{width:100%;max-width:100%;min-width:0;font:inherit;font-size:14px;color:inherit;background:#171324;border:1px solid #4d4163;border-radius:14px;padding:13px;cursor:pointer;min-height:48px}
+ .vxvid button{text-align:left;font-weight:600}.vxvid button[aria-pressed=true]{background:#2c1b4b;border-color:#af74ff;box-shadow:inset 0 0 0 1px #a870ff}.vxvid button:disabled{opacity:.52;cursor:default}
+ .vxvid label,.vxvid .lbl{display:block;font-size:14px;font-weight:600;margin:17px 0 7px}.vxvid textarea{font-size:16px;resize:vertical;cursor:text}.vxvid .slot{display:grid;place-items:center;position:relative;overflow:hidden;padding:0;min-height:128px;border-style:dashed;color:#ceafff}
+ .vxvid .slot img{width:100%;height:175px;object-fit:contain}.vxvid .slot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.vxvid .slot:focus-within{outline:2px solid #bd8bff}.vxvid small,.vxvid p{font-size:13px;color:#c0b7d6;line-height:1.5}
+ .vxvid .go{text-align:center;background:linear-gradient(110deg,#853cff,#6120d7);color:white;margin:20px 0 8px;font-size:16px}.vxvid dialog{background:#100d1e;color:#fff;border:1px solid #53406f;padding:18px;max-height:85dvh;width:min(510px,100%);border-radius:20px}.vxvid dialog::backdrop{background:#03010bc4}.vxvid dialog button{margin:5px 0}.vxvid .right{float:right;color:#c4a3ff}.vxvid a{color:#d8bfff}.vxvid video{width:100%;max-height:60dvh;border-radius:16px;background:#05040a}.vxvid .remove{background:none;border:none;padding:4px;font-size:13px;color:#daaaff;min-height:34px}
+ @media(max-width:580px){.vxvid dialog{margin:auto auto 0;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.vxvid .pair{gap:7px}.vxvid .pair button{font-size:13px;padding:10px 7px}}
+ `}</style>
+ <small>VORTEX · CRIAÇÃO</small><h1>Gerador de <em>Vídeo</em></h1>
+ {!lista?<p>Consultando modelos…</p>:!ids.length&&!erro?<p>Geração de vídeo indisponível. Nenhum modelo habilitado.</p>:null}
+ {c&&<><div className="pair">{Object.entries(modos).filter(([k])=>ids.some(x=>lista[x].modos.includes(k))).map(([k,[ic,n]])=><button key={k} disabled={bloqueado} aria-pressed={modo===k} onClick={()=>{M(k);E("")}}><em>{ic}</em> {n}</button>)}</div>
+ {modo!=="texto"&&<div className={modo==="quadros"?"pair":""}>{(modo==="quadros"?[0,1]:[0]).map(i=><div key={i}><label>{i?"Imagem final":modo==="quadros"?"Imagem inicial":"Referência"+(modo==="som"?" (opcional)":"")}<span className="slot">{imgs[i]?<img src={imgs[i]} alt="Referência"/>:"+ Adicionar foto"}<input type="file" aria-label={i?"Imagem final":"Imagem inicial"} disabled={bloqueado} accept="image/jpeg,image/png,image/webp" onChange={e=>{foto(e.target.files[0],i);e.target.value=""}}/></span></label>{imgs[i]&&<button className="remove" disabled={bloqueado} onClick={()=>I(imgs.map((x,j)=>j===i?"":x))}>Remover foto</button>}</div>)}</div>}
+ {((modo==="texto"&&imgs[0])||(modo!=="quadros"&&imgs[1]))&&<p>As referências ocultas ficam guardadas nesta tela e não serão enviadas.</p>}
+ {modo==="som"&&<p>Descreva também o som e as falas. O idioma e a sincronia podem variar.</p>}
+ <label>Descreva a cena<textarea disabled={bloqueado} rows="4" maxLength={1200} value={txt} placeholder="Ex. A câmera acompanha o carro na curva ao pôr do sol…" onChange={e=>T(e.target.value)}/></label>
+ <span className="lbl">Modelo</span><button disabled={bloqueado} onClick={()=>dlg.current.showModal()}><span className="right">⌄</span>✧ {c.nome}</button>
+ <dialog ref={dlg}><h2>Escolher modelo</h2><p>Compatíveis com {modos[modo][1]}</p>{opcoes.map(x=><button key={x} aria-pressed={x===id} onClick={()=>{P(x);dlg.current.close()}}><span className="right">{lista[x].preco} cr.</span>{x===id?"✓ ":""}{lista[x].nome}</button>)}<button className="remove" onClick={()=>dlg.current.close()}>Fechar</button></dialog>
+ <div className="pair"><label>Formato<select disabled={bloqueado} value={ratio} onChange={e=>F(e.target.value)}>{c.formatos.map(x=><option key={x}>{x}</option>)}</select></label>
+ <label>Duração<select disabled={bloqueado||!tempo} value={tempo} onChange={e=>S(Number(e.target.value))}>{c.segundos.map(x=><option key={x} value={x}>{x?x+" s":"Automática"}</option>)}</select></label></div>
+ <p>720p · {c.nome} · {modo==="som"?"Com áudio":"Sem áudio solicitado"}{modo!=="texto"?" · A imagem pode ser recortada pelo modelo.":""}</p>
+ <button className="go" disabled={bloqueado||!uid||!txt.trim()||!!faltam} onClick={gerar}>{!uid?"Entre para gerar":lendo?"Preparando foto…":busy||job?"Pedido em andamento":faltam?"Adicione a referência":"Gerar vídeo · "+c.preco+" créditos"}</button></>}
+ <p role="status">{aviso}</p>{erro&&<p role="alert" style={{color:"#ffb4ac"}}>{erro}</p>}
+ {job&&erro&&<><button onClick={()=>{E("");rever(n=>n+1)}}>Consultar novamente</button><button className="remove" onClick={()=>{guardar("");A("");E("")}}>Ocultar pedido sem cancelar</button></>}
+ {url&&<><video controls playsInline src={url}/><a href={url} target="_blank" rel="noopener noreferrer" download="vortex.mp4">Abrir e baixar vídeo ↗</a></>}
+ </section></div>
 }
-
-
-
-
 
 function ClonadorVoz() {
 
@@ -10094,7 +9774,7 @@ export default function App() {
 
     editor_thumb:<EditorThumbnail imagemUrl="" tituloInicial="" onClose={()=>{}}/>,
 
-    videos:<GeradorVideos/>,voz:<ClonadorVoz/>,
+    videos:<GeradorVideos key={usuario?.id||"visitante"} uid={usuario?.id}/>,voz:<ClonadorVoz/>,
 
     video_faceless:<VideoFaceless/>,analisar_video:<AnalisarVideo/>,
 
