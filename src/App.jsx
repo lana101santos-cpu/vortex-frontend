@@ -887,7 +887,7 @@ const PAGE_META = {
 
   tendencias:{title:"Tendências Virais",sub:"2026"},imagens:{title:"Gerador de Imagens",sub:"IA Generativa"},
 
-  videos:{title:"Gerador de Vídeos",sub:"WaveSpeed AI"},voz:{title:"Clonagem de Voz",sub:"ElevenLabs"},
+  videos:{title:"Gerador de Vídeos",sub:"Vortex Studio"},voz:{title:"Clonagem de Voz",sub:"ElevenLabs"},
 
   
 
@@ -7519,15 +7519,17 @@ function VortexStudio() {
 function GeradorVideos({uid}){
  const [lista,L]=useState(null),[modo,M]=useState("texto"),[pref,P]=useState(""),[fmt,F]=useState("9:16"),[seg,S]=useState(4),[txt,T]=useState(""),[imgs,I]=useState(["",""]),[erro,E]=useState(""),[url,U]=useState(""),[job,J]=useState(""),[busy,B]=useState(false),[aviso,A]=useState(""),[lendo,R]=useState(false);
  const dlg=useRef(null),lock=useRef(false);
+ const [recarga,recarregar]=useState(0),[falhaRede,rede]=useState(false);
  const chave="vx-video10-"+uid;
  const modos={texto:["T","Texto para vídeo"],foto:["▧","Foto para vídeo"],quadros:["⇥","Início e fim"],som:["♫","Vídeo com áudio"]};
  const ids=Object.keys(lista||{}),opcoes=ids.filter(id=>lista[id].modos.includes(modo));
  const id=opcoes.includes(pref)?pref:opcoes[0],c=lista?.[id],ratio=c?.formatos.includes(fmt)?fmt:"9:16",tempo=c?.segundos.includes(seg)?seg:c?.segundos[0];
  const bloqueado=busy||lendo||!!job;
  useEffect(()=>{let vivo=true;
- fetch(BACKEND+"/v10/video/modelos",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(!vivo)return;L(d.modelos);const k=Object.keys(d.modelos);if(k.length)M(d.modelos[k[0]].modos[0]);}).catch(()=>{if(vivo){L({});E("Não consegui consultar os modelos. Atualize a página.")}});
+ const ctrl=new AbortController(),prazo=setTimeout(()=>ctrl.abort(),20000);
+ fetch(BACKEND+"/v10/video/modelos",{cache:"no-store",signal:ctrl.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(!vivo)return;const k=Object.keys(d.modelos);rede(false);L(d.modelos);if(k.length)M(imgs[0]&&k.some(x=>d.modelos[x].modos.includes("foto"))?"foto":d.modelos[k[0]].modos[0]);}).catch(()=>{if(vivo){L({});rede(true)}}).finally(()=>clearTimeout(prazo));
  if(uid)try{J(localStorage.getItem(chave)||"")}catch{}
- return()=>{vivo=false}},[uid]);
+ return()=>{vivo=false;clearTimeout(prazo);ctrl.abort()}},[uid,recarga]);
  function guardar(x){J(x);try{if(x)localStorage.setItem(chave,x);else localStorage.removeItem(chave)}catch{}}
  const [tentativa,rever]=useState(0);
  useEffect(()=>{
@@ -7593,7 +7595,15 @@ function GeradorVideos({uid}){
  @media(max-width:580px){.vxvid dialog{margin:auto auto 0;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.vxvid .pair{gap:7px}.vxvid .pair button{font-size:13px;padding:10px 7px}}
  `}</style>
  <small>VORTEX · CRIAÇÃO</small><h1>Gerador de <em>Vídeo</em></h1>
- {!lista?<p>Consultando modelos…</p>:!ids.length&&!erro?<p>Geração de vídeo indisponível. Nenhum modelo habilitado.</p>:null}
+ {!ids.length&&<div style={{padding:18,border:"1px solid #463163",borderRadius:18,background:"#100d1d"}}>
+ <small style={{color:"#c4a1ff"}}>RASCUNHO · SEM COBRANÇA</small>
+ <h2 style={{fontSize:20}}>{!lista?"Consultando modelos…":falhaRede?"Não foi possível conectar ao gerador":"Nenhum modelo de vídeo ativo"}</h2>
+ <p>Você pode preparar a cena enquanto aguarda. Mantenha esta aba aberta para conservar o texto e a referência.</p>
+ <label>Descreva a cena<textarea rows="4" value={txt} maxLength={1200} placeholder="O que acontece no vídeo?" onChange={ev=>T(ev.target.value)}/></label>
+ <label>Imagem de referência (opcional)<span className="slot">{imgs[0]?<img src={imgs[0]} alt="Referência do rascunho"/>:"+ Adicionar foto"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={lendo} onChange={ev=>{foto(ev.target.files[0],0);ev.target.value=""}}/></span></label>
+ {imgs[0]&&<button className="remove" onClick={()=>I(["",""])}>Remover referência</button>}
+ <button className="go" disabled={!lista||lendo} onClick={()=>{E("");L(null);recarregar(v=>v+1)}}>{lista?"Verificar modelos novamente":"Consultando…"}</button>
+ </div>}
  {c&&<><div className="pair">{Object.entries(modos).filter(([k])=>ids.some(x=>lista[x].modos.includes(k))).map(([k,[ic,n]])=><button key={k} disabled={bloqueado} aria-pressed={modo===k} onClick={()=>{M(k);E("")}}><em>{ic}</em> {n}</button>)}</div>
  {modo!=="texto"&&<div className={modo==="quadros"?"pair":""}>{(modo==="quadros"?[0,1]:[0]).map(i=><div key={i}><label>{i?"Imagem final":modo==="quadros"?"Imagem inicial":"Referência"+(modo==="som"?" (opcional)":"")}<span className="slot">{imgs[i]?<img src={imgs[i]} alt="Referência"/>:"+ Adicionar foto"}<input type="file" aria-label={i?"Imagem final":"Imagem inicial"} disabled={bloqueado} accept="image/jpeg,image/png,image/webp" onChange={e=>{foto(e.target.files[0],i);e.target.value=""}}/></span></label>{imgs[i]&&<button className="remove" disabled={bloqueado} onClick={()=>I(imgs.map((x,j)=>j===i?"":x))}>Remover foto</button>}</div>)}</div>}
  {((modo==="texto"&&imgs[0])||(modo!=="quadros"&&imgs[1]))&&<p>As referências ocultas ficam guardadas nesta tela e não serão enviadas.</p>}
