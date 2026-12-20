@@ -103,53 +103,102 @@ function vortexHeaders(extra={}) {
 
 
 
-async function callClaude(systemPrompt, userPrompt, historico=[],opcoes={}) {
-
-  let res;
-
-  try {
-
-    res = await fetch(`${BACKEND}/chat`, {
-
-      method: "POST",
-
-      headers: vortexHeaders(),
-
-      body: JSON.stringify({ texto: userPrompt, system_prompt: "V6_PERSONALIDADE:"+(window.__vortexPersonalidadeV6||"Equilibrada"), historico, modo: "assistente", ia:"v6:auto", pensar102:opcoes.pensar===true, busca_web:opcoes.web===true,pesquisa_auto:opcoes.auto!==false,localizacao_clima:opcoes.localizacaoClima||null }),
-
-    });
-
-  } catch (networkErr) {
-
-    throw new Error("Backend offline — inicie o servidor Python na porta 8082");
-
-  }
-
-  if (!res.ok) {
-    const e=await res.json().catch(()=>({}));
-    if(res.status===401)window.dispatchEvent(new Event("vortexAuthV72"));
-    const erro=new Error(typeof e?.detail==="string"?e.detail:`HTTP ${res.status}`);erro.status=res.status;throw erro;
-  }
-
-  const data = await res.json();
-  if(data.limite_diario?.is_free && data.limite_diario?.usuario_id){
-    window.dispatchEvent(new CustomEvent("vortexQuotaV72",{detail:data.limite_diario}));
-  }
-
-  // Guardar modelo usado globalmente para mostrar na UI
-
-  if(data.modelo_usado || data.modelo) window.__vortexModeloAtual = data.modelo_usado || data.modelo;
-
-  if(opcoes.climaCard===true)return {resposta:data.resposta ?? "Sem resposta.",clima_card:data.clima_card||null};
-  return data.resposta ?? "Sem resposta.";
-
+// V10.4: timeout, mensagens amigáveis e sem reenvio automático.
+function erroChat104(status,detail=""){
+  if(status===428)return detail||"Informe a cidade e o estado.";
+  if(status===401)return "Sua sessão expirou. Entre novamente para continuar.";
+  if(status===429)return "Limite ou capacidade temporariamente atingidos. Confira a cota e tente mais tarde.";
+  if(status===402)return "Não há créditos suficientes para esta solicitação.";
+  if(status===403)return "O recurso ou modelo selecionado não está disponível para esta conta.";
+  if(status===400||status===413)return typeof detail==="string"&&detail.length<=220?detail||"Confira a mensagem ou o tamanho do arquivo.":"Confira a mensagem ou o tamanho do arquivo.";
+  if(status>=500)return "O serviço de IA não respondeu corretamente. Tente novamente mais tarde.";
+  return "Não foi possível concluir a solicitação. Confira a conexão e a cota.";
 }
 
-
+async function callClaude(systemPrompt, userPrompt, historico=[],opcoes={}) {
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),150000);
+  try {
+    const res=await fetch(`${BACKEND}/chat`,{
+      method:"POST",headers:vortexHeaders(),credentials:"include",signal:ctrl.signal,
+      body:JSON.stringify({texto:userPrompt,system_prompt:"V6_PERSONALIDADE:"+(window.__vortexPersonalidadeV6||"Equilibrada"),historico,modo:"assistente",ia:opcoes.ia103||"v6:auto",pensar102:opcoes.pensar===true,busca_web:opcoes.web===true,pesquisa_auto:opcoes.auto!==false,localizacao_clima:opcoes.localizacaoClima||null})
+    });
+    const data=await res.json().catch(()=>null);
+    if(!res.ok){
+      if(res.status===401)window.dispatchEvent(new Event("vortexAuthV72"));
+      const e=new Error(erroChat104(res.status,typeof data?.detail==="string"?data.detail:""));
+      e.status=res.status;throw e;
+    }
+    if(data?.limite_diario?.is_free&&data.limite_diario?.usuario_id)window.dispatchEvent(new CustomEvent("vortexQuotaV72",{detail:data.limite_diario}));
+    if(typeof data?.resposta!=="string"||!data.resposta.trim()){
+      const e=new Error("O servidor não confirmou uma resposta. Confira a cota antes de reenviar.");e.status=502;throw e;
+    }
+    if(data.modelo_usado||data.modelo)window.__vortexModeloAtual=data.modelo_usado||data.modelo;
+    if(opcoes.climaCard===true)return {resposta:data.resposta,clima_card:data.clima_card||null};
+    return data.resposta;
+  }catch(e){
+    if(ctrl.signal.aborted||e instanceof TypeError){
+      const x=new Error(ctrl.signal.aborted?"A resposta demorou demais. Confira a cota antes de reenviar.":"A conexão caiu antes da confirmação. Confira a cota antes de reenviar.");
+      x.status=0;throw x;
+    }
+    throw e;
+  }finally{clearTimeout(timer);}
+}
 
 // ==============================
 
 const STYLE = `
+
+.vx104-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.vx104-copy{display:inline-flex;align-items:center;gap:6px;min-height:32px;border:1px solid #47395f;border-radius:9px;padding:4px 10px;background:transparent;color:var(--purple2,#c1a3ff);font-size:12px;cursor:pointer;text-align:left}
+.vx104-copy:hover{background:#241936}
+.vx104-copy:focus-visible,.vx104-alert button:focus-visible{outline:2px solid #c19cff;outline-offset:2px}
+.vx104-alert{padding:9px 12px;margin:0 0 9px;border:1px solid #7a5638;border-radius:10px;background:#2d211a;color:#ffe0b8;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vx104-alert span{flex:1;min-width:170px}
+.vx104-alert button{border:1px solid #8a6847;background:transparent;color:inherit;border-radius:8px;min-height:32px;padding:3px 9px;cursor:pointer}
+.vx-barra {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;padding:8px 18px;color:#eee9ff;background:linear-gradient(#0b0913,rgba(9,9,16,.32))}
+.vx-barra>span,.vx-barra>button {display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px}
+.vx-barra>span {font-weight:600}.vx-barra>span svg{color:#bd95ff}
+.vx-barra>button {min-height:34px;background:#191624;color:#e4dcf4;border:1px solid #373044;padding:5px 12px;border-radius:12px;cursor:pointer}
+.vx-barra>button:hover,.vx-gatilho:hover {border-color:#8364bd;background:#25183f}
+.vx-escolha.v6-modelo{max-width:166px;width:fit-content;min-width:0}
+.vx-gatilho {border-radius:99px;display:flex;gap:7px;align-items:center;max-width:100%;cursor:pointer;border:1px solid #594579;background:linear-gradient(110deg,#302044,#1d172e);color:#f4eeff;min-height:36px;padding:6px 11px;font-size:13px;font-weight:600;white-space:nowrap}
+.vx-gatilho span {overflow:hidden;text-overflow:ellipsis}
+.vx-gatilho svg{flex:none;color:#caa7ff}
+.vx-gatilho:disabled{cursor:default;opacity:.8}
+.vx-opcoes {position:fixed;inset:auto;margin:0;padding:0;max-width:calc(100vw - 24px);width:340px;max-height:calc(100dvh - 40px);background:#14121f;color:#f6f4ff;border:1px solid #453b5c;border-radius:23px;box-shadow:0 22px 74px #0009;overflow-y:auto;overscroll-behavior:contain;color-scheme:dark}
+.vx-opcoes::backdrop {background:#04020d68;backdrop-filter:blur(2px)}
+.vx-folha{padding:10px}
+.vx-titulo {display:flex;align-items:center;padding:0 2px 8px 10px;gap:4px;font-size:15px}
+.vx-titulo strong {flex:1;font-weight:600}
+.vx-titulo button,.vx-linha,.vx-mais {background:none;cursor:pointer;border:0;color:inherit;display:flex;align-items:center}
+.vx-titulo button {width:34px;height:34px;justify-content:center;border-radius:50%;color:#c7bfd9}
+.vx-linha,.vx-mais {gap:12px;padding:12px 11px;border-radius:15px;text-align:left;width:100%}
+.vx-info {display:flex;flex-direction:column;flex:1;gap:3px;min-width:0}
+.vx-info b {font-weight:600;font-size:14px;line-height:1.3}
+.vx-info small,.vx-aviso {font-size:12.5px;color:#c3bdd4;line-height:1.4}
+.vx-sinal,.vx-certo {display:grid;place-items:center;flex:none;border-radius:11px;width:36px;height:36px;background:#372657;color:#d2b1ff}
+.vx-certo {width:20px;height:20px;border-radius:50%;background:#a886fa;color:#170e29}
+.vx-linha[data-tipo="pensar"] .vx-sinal {background:#332b24;color:#f5c082}
+.vx-linha[data-tipo="web"] .vx-sinal {background:#182e3c;color:#6cd3ed}
+.vx-linha[aria-pressed=true] {background:#29203f;box-shadow:inset 0 0 0 1px #614393}
+.vx-mais {padding:14px 13px 9px;margin-top:5px;font-size:13px;color:#d9c4ff;border-radius:0 0 11px 11px;border-top:1px solid #352e47}
+.vx-mais span {flex:1}
+.vx-aviso {margin:6px 10px 8px}
+.vx-opcoes button:hover {background-color:#302747}
+.vx-opcoes button:focus-visible,.vx-gatilho:focus-visible,.vx-barra button:focus-visible{outline:2px solid #c29eff;outline-offset:-2px}
+@media(max-width:570px){
+.vx-barra{padding:6px 12px}.vx-barra>button{font-size:12px}
+.vx-escolha.v6-modelo{max-width:100%;justify-self:center}
+.vx-gatilho{min-height:38px;padding:6px 10px;gap:5px}
+.vx-opcoes::backdrop {background:#06050e94;backdrop-filter:blur(4px)}
+.vx-folha {padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.vx-linha{padding:14px 10px}.vx-mais{min-height:48px}
+}
+@media(max-width:360px){.vx-gatilho{font-size:12px;padding:6px 8px;gap:3px}.vx-gatilho svg:first-child{display:none}}
+@media(prefers-reduced-motion:no-preference){.vx-opcoes[open]{animation:vx-mostrar .15s ease-out both}@keyframes vx-mostrar {from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}}
+
+
 
 /* V7.7: cartão de clima — identidade Vortex, responsivo e independente do tema. */
 .v77-weather{box-sizing:border-box;max-width:100%;width:min(100%,490px);min-width:0;color:#f8f4ff;background:linear-gradient(150deg,#211735 0%,#120e20 62%,#19112b 100%);border:1px solid #674b94;border-radius:20px;padding:17px 16px 14px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.18);line-height:1.45}
@@ -1208,63 +1257,19 @@ function loadUserMemory()  { try { return JSON.parse(localStorage.getItem("vorte
 
 
 
+// V10.4: só uma solicitação explícita abre uma operação de mídia.
 function detectIntent(text) {
-
-  const t = text.toLowerCase().trim();
-
-
-
-  // Detectar quando usuário quer texto, não geração
-
-  const pedindoTexto = /prompt|me d[aá] o|escreve o|qual seria|me explica|como funciona|o que e|exemplo de|do roteiro|desse roteiro/.test(t);
-
-
-
-  // -- IMAGEM — só geração explícita ------------------------------
-
-  const geraImagem = /^(gera|cria|faz|make|gerar|criar)\s+(uma?\s+)?(imagem|foto|thumbnail|capa|arte|ilustra|desenho)/i.test(t) ||
-
-                     /^(imagem|foto|thumbnail)\s+(de|do|da|para|com)/i.test(t);
-
-  if(geraImagem && !pedindoTexto) return "image";
-
-
-
-  // -- VÍDEO + VOZ — combina os dois ------------------------------
-
-  const temVideo = /(vídeo|video|clipe|clip|reels?|short|animação)/.test(t);
-
-  const temVoz   = /(fala|narr|voz|voice|dizendo|falando|personagem|dubla)/.test(t);
-
-  if(temVideo && temVoz && !pedindoTexto) return "video_voice";
-
-
-
-  // -- VÍDEO simples -----------------------------------------------
-
-  const geraVideo = /^(gera|cria|faz|gerar|criar)\s+(um?\s+)?(vídeo|video|clipe|reel|short)/i.test(t) ||
-
-                    /(gera|cria)\s+.*?(vídeo|video)/i.test(t);
-
-  if(geraVideo && !pedindoTexto) return "video";
-
-
-
-  // -- VOZ/ÁUDIO — narração explícita -----------------------------
-
-  const geraVoz = /^(narra|narrar|lê|leia|fala|dubla)\s+/i.test(t) ||
-
-                  /(narr(a|ar|ação)|dubla(gem|r)|leitura em voz|gera (o )?áudio|tts|text.to.speech)/.test(t);
-
-  if(geraVoz && !pedindoTexto) return "voice";
-
-
-
+  const t=String(text||"").trim().toLowerCase().replace(/^(?:por favor|pfv)[ ,]+/i,"");
+  const pedido=t.match(/^(?:me\s+)?(?:gera|gere|gerar|cria|crie|criar|faz|faça|fazer|produza|produzir|make)\s+(?:pra mim\s+|para mim\s+)?(?:uma?\s+|o\s+|a\s+)?(.+)$/i);
+  const alvo=pedido?.[1]||"";
+  if(/^(?:imagem|foto|thumbnail|capa|arte|ilustra[cç][aã]o|desenho)\b/i.test(alvo))return "image";
+  if(/^(?:v[ií]deo|clipe|reel|short|anima[cç][aã]o)\b/i.test(alvo)){
+    if(/\b(?:com (?:[aá]udio|voz|narra[cç][aã]o)|sincronia labial|sincroniza[cç][aã]o labial|dublado|dublada)\b/i.test(alvo))return "video_voice";
+    return "video";
+  }
+  if(/^(?:[aá]udio|narra[cç][aã]o|dublagem)\b/i.test(alvo)||/^(?:narre|narra|narrar|dubla|duble|dublar|leia em voz alta)\s+/i.test(t))return "voice";
   return "chat";
-
 }
-
-
 
 // Detecta o texto que deve ser narrado (para ElevenLabs)
 
@@ -1333,7 +1338,7 @@ function buildChatSystem(profile, memory, history, modo) {
 
 async function vortexRouter(userText, profile, memory, history, historicoBackend=[],opcoes={}) {
 
-  const intent     = (opcoes.web || opcoes.pensar) ? "chat" : detectIntent(userText);
+  const intent     = (opcoes.web || opcoes.pensar || (opcoes.ia103&&opcoes.ia103!=="v6:auto")) ? "chat" : detectIntent(userText);
 
   const personagem = getPersonagemAtivo();
 
@@ -2902,6 +2907,11 @@ function useMovimento102() {
     navigator.connection?.addEventListener?.("change",mudar);
     return ()=>{media?.removeEventListener?.("change",mudar);navigator.connection?.removeEventListener?.("change",mudar)};
   },[]);
+  useEffect(()=>{
+    const atualizar=e=>setPreferencia(e.detail?"auto":"pausa");
+    window.addEventListener("vortexFundo103",atualizar);
+    return ()=>window.removeEventListener("vortexFundo103",atualizar);
+  },[]);
   const [liberado,setLiberado]=useState(false);
   useEffect(()=>{if(economizar)setLiberado(false)},[economizar]);
   const ativo=preferencia!=="pausa"&&(!economizar||liberado);
@@ -2956,12 +2966,103 @@ function Orbita102({ativo,discreto,bloqueio}) {
     </div>
   </div>
 }
-function ControleOrbita102({ativo,onChange}){
-  const texto=ativo?"Pausar animação":"Ativar animação";
-  return <button type="button" aria-label={texto} title={texto} onClick={()=>onChange(!ativo)}
-    style={{borderRadius:20,border:"1px solid #ffffff21",background:"#1b142d",color:"#d7c5ff",cursor:"pointer",display:"grid",placeItems:"center",flex:"0 0 32px",height:32,padding:0}}>
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d={ativo?"M6 5h4v14H6zM14 5h4v14h-4z":"M7 4v16l13-8z"}/></svg>
-  </button>
+function Icone103({tipo,tam=18}) {
+  const linhas={
+    auto:"M10 3c1.4 6 2.8 7.6 9 9-6.2 1.4-7.6 3-9 9-1.4-6-2.8-7.6-9-9 6.2-1.4 7.6-3 9-9ZM19 2v5m-2.5-2.5h5",
+    pensar:"M8 16c0-2-3.2-3.2-3.2-7.1a7.2 7.2 0 0 1 14.4 0C19.2 12.8 16 14 16 16ZM9 19h6m-5 3h4M9 9l3 3 3-3m-3 3v4",
+    web:"M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 0 1 19 0ZM3 12h18M12 2.5C6.5 8 6.5 16 12 21.5 17.5 16 17.5 8 12 2.5Z",
+    ia:"m12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5",
+    baixo:"m6 9 6 6 6-6",mais:"M5 12h14M12 5v14",voltar:"m14 6-6 6 6 6",ok:"m5 12 5 5L20 7",direita:"m9 5 7 7-7 7",fechar:"M6 6l12 12M18 6 6 18",
+    anexo:"m8 12 6-6a2.5 2.5 0 0 1 3.5 3.5l-8 8a4.5 4.5 0 1 1-6.4-6.4l8-8a6.5 6.5 0 1 1 9.2 9.2L12 21"
+  };
+  return <svg width={tam} height={tam} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={linhas[tipo]}/></svg>;
+}
+
+const modos103=[
+  ["auto","Vortex Auto","Escolhe a IA para cada pergunta."],
+  ["pensar","Pensar","Confere os passos e explica a conclusão."],
+  ["web","Pesquisar","Busca fontes na próxima pergunta e volta ao Auto."]
+];
+const nomes103={
+  "google/gemma-4-31b-it:free":["Gemma 4 31B","Google"],
+  "google/gemma-4-26b-a4b-it:free":["Gemma 4 26B","Google"],
+  "z-ai/glm-5.3:free":["GLM 5.3","Z.ai"]
+};
+function Seletor103({modo,mudar,modelos,anexo,ocupado}) {
+  const janela=useRef(null), gatilho=useRef(null);
+  const [lista,setLista]=useState(false);
+  const itens=modelos.map(m=>[m.id,...nomes103[m.modelo]]);
+  const atual=anexo?["anexo","Anexo"]:[...modos103,...itens].find(x=>x[0]===modo)||modos103[0];
+  const selecionado=atual[0].startsWith("v6:");
+  function posicionar(){
+    if(!janela.current?.open||!gatilho.current)return;
+    const r=gatilho.current.getBoundingClientRect(),d=janela.current;
+    const vw=window.innerWidth,vh=window.innerHeight,w=Math.min(342,vw-24);
+    const compacto=vw<=570;
+    d.style.width=w+"px";
+    d.style.left=(compacto?(vw-w)/2:Math.max(12,Math.min(vw-w-12,r.right-w)))+"px";
+    d.style.bottom=(compacto?16:Math.max(12,Math.min(vh-r.top+10,vh-326)))+"px";
+  }
+  function abrir(){
+    setLista(false);
+    if(!janela.current.open)janela.current.showModal();
+    posicionar();
+    requestAnimationFrame(()=>janela.current?.querySelector('[aria-pressed="true"],[data-escolha]')?.focus({preventScroll:true}));
+  }
+  function fechar(){janela.current?.close();gatilho.current?.focus({preventScroll:true})}
+  useEffect(()=>{
+    window.addEventListener("resize",posicionar);
+    return ()=>window.removeEventListener("resize",posicionar);
+  },[]);
+  useEffect(()=>{
+    if(!janela.current?.open)return;
+    if(ocupado||anexo){fechar();return}
+    if(lista&&!itens.length)setLista(false);
+    const foco=janela.current.querySelector('[aria-pressed="true"]')||janela.current.querySelector('[data-escolha]');
+    foco?.focus({preventScroll:true});
+  },[lista,ocupado,anexo,itens.length]);
+  return <div className="v6-modelo vx-escolha">
+    <button className="vx-gatilho" type="button" ref={gatilho} disabled={!!anexo||ocupado} onClick={abrir} aria-haspopup="dialog" aria-label={"Modo do chat, "+atual[1]}>
+      <Icone103 tipo={selecionado?"ia":atual[0]} tam={16}/><span>{atual[1]}</span>{!anexo&&<Icone103 tipo="baixo" tam={14}/>}
+    </button>
+    <dialog className="vx-opcoes" ref={janela} aria-labelledby="vx-modos-titulo"
+      onClick={e=>{if(e.target===janela.current)fechar()}}
+      onKeyDown={e=>{
+        if(!["ArrowUp","ArrowDown","Home","End"].includes(e.key))return;
+        const rows=Array.from(janela.current.querySelectorAll("[data-escolha]"));
+        if(!rows.length)return;
+        e.preventDefault();
+        const n=rows.indexOf(document.activeElement);
+        rows[e.key==="Home"?0:e.key==="End"?rows.length-1:(n+rows.length+(e.key==="ArrowDown"?1:-1))%rows.length].focus()
+      }}>
+      <div className="vx-folha">
+        <div className="vx-titulo">
+          {lista&&<button type="button" aria-label="Voltar aos modos" onClick={()=>setLista(false)}><Icone103 tipo="voltar"/></button>}
+          <strong id="vx-modos-titulo">{lista?"Modelos Free":"Modo do chat"}</strong>
+          <button type="button" aria-label="Fechar opções" onClick={fechar}><Icone103 tipo="fechar" tam={17}/></button>
+        </div>
+        {(lista?itens:modos103).map(([id,nome,desc])=>
+          <button key={id} className="vx-linha" type="button" data-escolha="" data-tipo={id} aria-pressed={atual[0]===id}
+            onClick={()=>{mudar(id);fechar()}}>
+            <span className="vx-sinal"><Icone103 tipo={lista?"ia":id} tam={20}/></span>
+            <span className="vx-info"><b>{nome}</b><small>{desc}</small></span>
+            {atual[0]===id&&<span className="vx-certo"><Icone103 tipo="ok" tam={15}/></span>}
+          </button>)}
+        {!lista&&!!itens.length&&<button type="button" data-escolha="" className="vx-mais" onClick={()=>setLista(true)}>
+          <Icone103 tipo="ia" tam={17}/><span>{selecionado?atual[1]:"Escolher uma IA Free"}</span><Icone103 tipo="direita" tam={14}/>
+        </button>}
+        {lista&&<p className="vx-aviso">Ao escolher uma IA, o chat usa só esse modelo para gerar texto. Se ele falhar, volte ao Auto.</p>}
+      </div>
+    </dialog>
+  </div>
+}
+function PreferenciaFundo103(){
+  const [usar,definir]=useState(()=>{try{return localStorage.getItem("vortex-orbita102")!=="pausa"}catch{return true}});
+  return <label className="v7-check"><input type="checkbox" checked={usar} onChange={e=>{
+    const permitir=e.target.checked;definir(permitir);
+    try{localStorage.setItem("vortex-orbita102",permitir?"auto":"pausa")}catch{}
+    window.dispatchEvent(new CustomEvent("vortexFundo103",{detail:permitir}));
+  }}/> Animar o fundo do chat neste dispositivo</label>
 }
 
 function TesteFree102({uid}) {
@@ -3019,6 +3120,16 @@ function TesteFree102({uid}) {
   </section>
 }
 
+// Copiar sem simular sucesso quando a área de transferência falha.
+function Copiar104({texto}){
+  const [estado,setEstado]=useState("");
+  const copiar=async()=>{
+    try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(texto);setEstado("Copiado");}
+    catch{setEstado("Selecione o texto para copiar");}
+  };
+  return <button type="button" className="vx104-copy" onClick={copiar} aria-label="Copiar resposta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span aria-live="polite">{estado||"Copiar"}</span></button>;
+}
+
 function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
   const [orbitaAtiva102,mudarOrbita102]=useMovimento102();
 
@@ -3069,7 +3180,13 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
   };
 
   const [loading,setLoading]=useState(false);
+  const envio104=useRef(false);
+  const vivo104=useRef(true);
+  const chave104=sessionStorageKey();
+  const [falha104,setFalha104]=useState(null);
+  useEffect(()=>{vivo104.current=true;return()=>{vivo104.current=false;};},[]);
   const [modo102,setModo102]=useState("auto");
+  const [modelos103,setModelos103]=useState([]);
   // V8.1: somente solicita localização após resposta 428 de uma consulta meteorológica.
   const [pesquisaImagemV8,setPesquisaImagemV8]=useState(false);
   const geracaoLocalV8=useRef(0);
@@ -3111,10 +3228,17 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
     const atualizar=async()=>{
       if(!vivo||pendente)return;pendente=true;
       try{
-        const r=await fetch(BACKEND+"/chat/limite",{credentials:"include",cache:"no-store"});
+        const r=await fetch(BACKEND+"/chat/limite?testeFree=1",{credentials:"include",cache:"no-store"});
         if(r.status===401){setQuotaStatusV72("sessao");window.dispatchEvent(new Event("vortexAuthV72"));return;}
         if(!r.ok)throw Error();
-        aplicar(await r.json());
+        const limite=await r.json();
+        if(vivo&&String(limite.usuario_id)===String(uid)){
+          const lista=limite.is_free&&Array.isArray(limite.testes102)
+            ?limite.testes102.filter(x=>x?.ativo===true&&x.provedor==="openrouter"&&x.id?.startsWith("v6:")&&Object.hasOwn(nomes103,x.modelo)):[];
+          setModelos103(lista);
+          setModo102(m=>m.startsWith("v6:")&&!lista.some(x=>x.id===m)?"auto":m);
+        }
+        aplicar(limite);
       }catch{if(vivo)setQuotaStatusV72("erro");}
       finally{pendente=false;}
     };
@@ -3155,10 +3279,10 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
   const persistSession=useCallback((msgs)=>{
 
-    if(msgs.length<=1)return;
+    if(msgs.length<=1||!vivo104.current||sessionStorageKey()!==chave104)return;
 
     setSessions(prev=>{
-
+      if(!vivo104.current||sessionStorageKey()!==chave104)return prev;
       const sid=activeId||newId();
 
       const exists=prev.find(s=>s.id===sid);
@@ -3173,13 +3297,13 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
     });
 
-  },[activeId]);
+  },[activeId,chave104]);
 
 
 
   const loadSession=useCallback(id=>{const s=loadSessions().find(x=>x.id===id);if(s){setActiveId(id);setMessages(s.messages);}},[]);
 
-  const newSession=useCallback(()=>{setModo102("auto");setActiveId(newId());setMessages(saudacao());},[usuario?.nome]);
+  const newSession=useCallback(()=>{if(envio104.current)return;setFalha104(null);setModo102("auto");setActiveId(newId());setMessages(saudacao());},[usuario?.nome]);
 
   const deleteSession=useCallback(id=>{setSessions(prev=>{const u=prev.filter(s=>s.id!==id);saveSessions(u);return u;});if(activeId===id)newSession();},[activeId,newSession]);
 
@@ -3195,10 +3319,11 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
   const enviar=useCallback(async(texto)=>{
 
-    const t=(texto||input).trim();if((!t&&!chatFile)||loading)return;
+    const t=(texto||input).trim();if((!t&&!chatFile)||loading||envio104.current)return;
 
     if(loadingAuth){window.dispatchEvent(new Event("vortexAuthV72"));return;}
     if(!usuario){try{sessionStorage.setItem("vortex-v7-draft",t)}catch{};window.__vortexPedirLogin?.("Entre na sua conta para conversar com o Vortex e salvar suas conversas.");return;}
+    envio104.current=true;setFalha104(null);
     try{sessionStorage.removeItem("vortex-v7-draft")}catch{}
     setInput("");if(taRef.current)taRef.current.style.height="auto";
 
@@ -3251,7 +3376,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
       // Envia histórico formatado para o backend
 
-      const historicoBackend = messages.slice(-24).map(m=>({
+      const historicoBackend = messages.filter(m=>!m.erro104&&!m.loading).slice(-24).map(m=>({
 
         role: m.role === "assistant" ? "assistant" : "user",
 
@@ -3285,12 +3410,13 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
           if(d.modelo_usado)window.__vortexModeloAtual=d.modelo_usado;
           resposta=d.resposta;
         }
+        if(!vivo104.current||sessionStorageKey()!==chave104)return;
         const fim=[...comUser,{role:"assistant",text:resposta}];setMessages(fim);persistSession(fim);return;
       }
       const pesquisarAgoraV71 = modo102==="web";
       if(pesquisarAgoraV71)setModo102("auto");
       let routed;
-      const opcoesV81={web:pesquisarAgoraV71,pensar:modo102==="pensar",auto:usuario?.pesquisaAuto!==false};
+      const opcoesV81={ia103:modo102.startsWith("v6:")?modo102:"v6:auto",web:pesquisarAgoraV71,pensar:modo102==="pensar",auto:usuario?.pesquisaAuto!==false};
       try{
         routed=await vortexRouter(t,profile,memory,messages,historicoBackend,opcoesV81);
       }catch(e){
@@ -3329,7 +3455,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
         } catch(imgErr) {
 
-          finalMsgs = [...comUser, {role:"assistant", text:`⚠️ A geração de imagem está indisponível. Tente novamente mais tarde.`}];
+          throw new Error("Não foi possível gerar a imagem.");
 
         }
 
@@ -3355,10 +3481,13 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
         } catch(vidErr) {
 
-          finalMsgs = [...comUser, {role:"assistant", text:`⚠️ Erro ao gerar vídeo: ${vidErr.message}`}];
+          throw new Error("Não foi possível gerar o vídeo.");
 
         }
 
+      } else if(routed.type==="voice"||routed.type==="video_voice"){
+        // Não inventar geração de áudio/vídeo quando a rota não foi integrada ao chat.
+        finalMsgs=[...comUser,{role:"assistant",text:routed.type==="voice"?"Use a ferramenta Voz IA ou o botão Narrar na resposta que deseja ouvir.":"Para gerar vídeo com voz, abra Vídeos IA e confira se o modelo escolhido oferece áudio."}];
       } else {
 
         // Chat normal com sistema enriquecido
@@ -3369,6 +3498,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
 
 
+      if(!vivo104.current||sessionStorageKey()!==chave104)return;
       setMessages(finalMsgs);
 
       persistSession(finalMsgs);
@@ -3376,20 +3506,22 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
 
     }catch(e){
+      if(!vivo104.current||sessionStorageKey()!==chave104)return;
+      if(e.status===401){try{sessionStorage.setItem("vortex-v7-draft",t)}catch{}}
+      const mensagem=(e instanceof TypeError||e.name==="AbortError")
+        ?"A conexão caiu antes da confirmação. Confira a cota antes de reenviar."
+        :e.status!=null?(chatFile?erroChat104(e.status):String(e.message||erroChat104(e.status))):"Não foi possível concluir esta solicitação. Confira a conexão, o arquivo e a cota.";
+      setFalha104({mensagem,texto:t});
+      setInput(prev=>prev||t);
+      if(chatFile){setChatFile(prev=>prev||chatFile);setChatFilePreview(prev=>prev||chatFilePreview);}
+      // A falha não vira uma resposta da IA e não é persistida no histórico.
+      setMessages(messages);
+    }finally{
+      envio104.current=false;
+      if(vivo104.current&&sessionStorageKey()===chave104){setLoading(false);window.dispatchEvent(new Event("vortexSaldoV7"));}
+    }
 
-      if(e.status===401){try{sessionStorage.setItem("vortex-v7-draft",t)}catch{};setInput(t);}
-      let msg = `⚠️ ${e.message}`;
-
-      if(chatFile){
-        if(e instanceof TypeError || e.name==="AbortError")msg="⚠️ A conexão caiu antes da confirmação. Confira o histórico e a cota antes de reenviar.";
-        setChatFile(prev=>prev||chatFile);setChatFilePreview(prev=>prev||chatFilePreview);
-        setInput(prev=>prev||t);
-      }
-      const withErr=[...comUser,{role:"assistant",text:msg}];setMessages(withErr);persistSession(withErr);
-
-    }finally{setLoading(false);window.dispatchEvent(new Event("vortexSaldoV7"));}
-
-  },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario,modo102,loadingAuth,pesquisaImagemV8]);
+  },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario,modo102,loadingAuth,pesquisaImagemV8,chave104]);
 
 
 
@@ -3409,59 +3541,10 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
         
 
-        {/* TOPBAR DO CHAT — seletor de modo + modelo atual */}
-
-        <div style={{
-
-          display:"flex",alignItems:"center",justifyContent:"space-between",
-
-          padding:"8px 12px",borderBottom:"0.5px solid rgba(255,255,255,.06)",
-
-          background:"rgba(10,8,20,.6)",backdropFilter:"blur(10px)",
-
-          flexShrink:0,gap:8,zIndex:5
-
-        }}>
-
-          <div style={{fontSize:11,fontWeight:600,color:"#c4b5fd"}}>✨ Vortex AI</div>
-
-          {/* Modelo atual */}
-
-          <div style={{fontSize:11,color:"#cebafa",letterSpacing:.3,
-
-            background:"rgba(123,47,255,.08)",border:"0.5px solid rgba(123,47,255,.2)",
-
-            padding:"3px 8px",borderRadius:20,maxWidth:140,overflow:"hidden",
-
-            textOverflow:"ellipsis",whiteSpace:"nowrap"
-
-          }}>
-
-            {chatFile?"Anexo":modo102==="web"?"Pesquisa pontual":modo102==="pensar"?"Pensar":"Automático"}
-
-          </div>
-
-          
-
-          <ControleOrbita102 ativo={orbitaAtiva102} onChange={mudarOrbita102}/>
-          {/* Botão novo chat */}
-
-          <button type="button" className="nova102" onClick={newSession}
-
-            style={{background:"none",border:"0.5px solid rgba(255,255,255,.1)",
-
-              borderRadius:8,padding:"4px 8px",color:"rgba(255,255,255,.4)",
-
-              fontSize:11,cursor:"pointer"}}>
-
-            + novo
-
-          </button>
-
+        <div className="vx-barra">
+          <span><Icone103 tipo="auto" tam={17}/>Vortex AI</span>
+          <button type="button" onClick={newSession} disabled={loading}><Icone103 tipo="mais" tam={15}/>Nova conversa</button>
         </div>
-
-
-
         {usuario?.id&&new URLSearchParams(window.location.search).get("testeFree")==="1"&&<TesteFree102 uid={usuario.id}/>}
         <div className="chat-messages">
 
@@ -3557,7 +3640,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
                       {m.role==="assistant" && m.text && m.text.length > 0 && !m.loading && (
 
-                        <NarrarLocalV6 texto={m.text}/>
+                        <div className="vx104-acoes"><Copiar104 texto={m.text}/><NarrarLocalV6 texto={m.text}/></div>
 
                       )}
 
@@ -3646,6 +3729,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
         <div className="chat-input-wrap">
 
           <div className="chat-input-outer">
+            {falha104&&<div className="vx104-alert" role="alert"><span>{falha104.mensagem}</span>{falha104.texto&&<button type="button" onClick={()=>{if(!input||input===falha104.texto||window.confirm("Substituir o rascunho pela pergunta anterior?")){setInput(falha104.texto);taRef.current?.focus();}}}>Recuperar pergunta</button>}<button type="button" onClick={()=>setFalha104(null)} aria-label="Dispensar aviso">×</button></div>}
             {captura&&<CapturaV6 key={captura} modo={captura} onClose={()=>setCaptura(null)} onFile={carregarArquivoChat}/>} 
 
             {chatFile&&(
@@ -3685,17 +3769,9 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
                 onChange={e=>{setInput(e.target.value);autoResize();}}
 
-                onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();enviar();}}}/>
+                onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();enviar();}}}/>
 
-              <div className="v6-modelo">
-  <select aria-label="Modo do chat" value={chatFile?"anexo":modo102} disabled={!!chatFile||loading} onChange={e=>setModo102(e.target.value)} style={{background:"#100c19",color:"var(--v6-model-text, #fff)",border:0,maxWidth:"100%",fontSize:13,padding:"6px 0",cursor:"pointer"}}>
-    {chatFile?<option value="anexo">Anexo</option>:<>
-      <option value="auto">Vortex Auto</option>
-      <option value="pensar">Pensar</option>
-      <option value="web">Pesquisar</option>
-    </>}
-  </select>
-</div>
+              <Seletor103 modo={modo102} mudar={setModo102} modelos={modelos103} anexo={!!chatFile} ocupado={loading}/>
 
 <button type="button" className="v6-mic" aria-label="Gravar áudio" title="Gravar áudio" onClick={()=>{setMenuAnexo(false);setCaptura("audio");}}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button>
 <button className="chat-send" onClick={()=>enviar()} disabled={loading||(!input.trim()&&!chatFile)}>
@@ -3709,7 +3785,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
           </div>
 
-          <div className="v7-search-row">{usuario&&(quotaV72?.is_free||(!quotaV72&&usuario.plano==="free"))&&<small role="status" style={{color:"#d0b9ff",fontWeight:600}}>{quotaStatusV72==="sessao"?"Verificando sessão…":quotaStatusV72==="erro"?"Cota temporariamente indisponível":quotaV72?.is_free?(quotaV72.restantes+" de "+quotaV72.limite+" mensagens gratuitas • renova em "+tempoV72):"Consultando mensagens disponíveis…"}</small>}<small>{chatFile?"Análise de arquivo":modo102==="web"?"Busca na próxima pergunta. Depois volta ao Auto.":modo102==="pensar"?"Confere premissas e explica a conclusão.":usuario?.pesquisaAuto===false?"Pesquisa automática desligada.":"Busca automática para dados atuais."}</small></div><div className="chat-hint">Enter para enviar — Shift+Enter para nova linha</div>
+          <div className="v7-search-row">{usuario&&(quotaV72?.is_free||(!quotaV72&&usuario.plano==="free"))&&<small role="status" style={{color:"#d0b9ff",fontWeight:600}}>{quotaStatusV72==="sessao"?"Verificando sessão…":quotaStatusV72==="erro"?"Cota temporariamente indisponível":quotaV72?.is_free?(quotaV72.restantes+" de "+quotaV72.limite+" mensagens gratuitas • renova em "+tempoV72):"Consultando mensagens disponíveis…"}</small>}<small>{chatFile?"Análise de arquivo":modo102==="web"?"Busca na próxima pergunta. Depois volta ao Auto.":modo102==="pensar"?"Explica a conclusão e confere os passos.":modo102.startsWith("v6:")?"Modelo escolhido para esta conversa.":usuario?.pesquisaAuto===false?"Pesquisa automática desligada.":"Busca automática para dados atuais."}</small></div><div className="chat-hint">Enter para enviar — Shift+Enter para nova linha</div>
 
         </div>
 
@@ -9761,7 +9837,7 @@ function VortexContaV7({usuario,prefs,nome,setNome,salvar,sair,saldo,navTo,aviso
       <label>Nome completo (Google)<input value={usuario.nome||""} readOnly/></label><label>Como o Vortex deve chamar você?<input value={nome} maxLength={60} onChange={e=>setNome(e.target.value)} placeholder="Seu nome ou apelido"/></label>
       <label>Área de atuação<select value={ocupacao} onChange={e=>setOcupacao(e.target.value)}><option value="">Selecionar</option>{["Estudante","Criador de conteúdo","Tecnologia","Educação","Marketing","Empreendedorismo","Outra"].map(x=><option key={x}>{x}</option>)}</select></label>
       <button className="v7-primary" type="button" disabled={!nome.trim()} onClick={()=>{salvar({nome:nome.trim(),ocupacao});}}>Salvar perfil</button></article>}
-    {tab==="preferencias"&&<article><h2>Personalize seu assistente</h2><Seletor89/><label>Personalidade<select value={prefs.personalidade||"Equilibrada"} onChange={e=>salvar({personalidade:e.target.value})}>{V6_PERSONALIDADES.map(p=><option key={p}>{p}</option>)}</select></label><label className="v7-check"><input type="checkbox" checked={prefs.cumprimentar!==false} onChange={e=>salvar({cumprimentar:e.target.checked})}/> Cumprimentar pelo nome</label><label className="v7-check"><input type="checkbox" checked={prefs.pesquisaAuto!==false} onChange={e=>salvar({pesquisaAuto:e.target.checked})}/> Pesquisar automaticamente informações atuais</label><p>Quando houver pesquisa, a pergunta atual será enviada ao provedor de busca. Você também pode ativá-la no chat.</p></article>}
+    {tab==="preferencias"&&<article><h2>Personalize seu assistente</h2><PreferenciaFundo103/><Seletor89/><label>Personalidade<select value={prefs.personalidade||"Equilibrada"} onChange={e=>salvar({personalidade:e.target.value})}>{V6_PERSONALIDADES.map(p=><option key={p}>{p}</option>)}</select></label><label className="v7-check"><input type="checkbox" checked={prefs.cumprimentar!==false} onChange={e=>salvar({cumprimentar:e.target.checked})}/> Cumprimentar pelo nome</label><label className="v7-check"><input type="checkbox" checked={prefs.pesquisaAuto!==false} onChange={e=>salvar({pesquisaAuto:e.target.checked})}/> Pesquisar automaticamente informações atuais</label><p>Quando houver pesquisa, a pergunta atual será enviada ao provedor de busca. Você também pode ativá-la no chat.</p></article>}
     {tab==="seguranca"&&<article><h2>Conta e acesso</h2><label>E-mail vinculado<input value={usuario.email||""} readOnly/></label><div className="v7-detail"><span>Provedor de login</span><strong>Google</strong></div><div className="v7-detail"><span>Sessão neste navegador</span><strong>Ativa</strong></div><p>Gerencie senha, verificação em duas etapas e dispositivos na sua conta Google. O Vortex ainda não possui um painel próprio de sessões nem exclusão automatizada.</p><a className="v7-primary" href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer">Segurança da conta Google</a><div className="v7-detail"><span>Precisa excluir sua conta?</span><button onClick={()=>navTo("suporte")}>Falar com suporte</button></div><button className="v7-danger" onClick={sair}>Sair desta conta</button></article>}
     {tab==="creditos"&&<article><h2>Saldo disponível</h2><div className="v7-balance">⚡ {saldo===null?"—":Number(saldo).toLocaleString("pt-BR")}</div><p>{saldo===null?"Consultando o servidor…":"O chat Free inclui até 100 mensagens gratuitas por dia. Os créditos são destinados aos recursos pagos; não são concedidos créditos iniciais."}</p>{usuario.saldo_em_revisao&&<p role="status">Há um saldo antigo em outra base de dados. O suporte deve reconciliá-lo antes de usar os créditos.</p>}<button className="v7-primary" onClick={()=>navTo("creditos")}>Ver planos e créditos</button></article>}
     </>}
