@@ -2923,49 +2923,27 @@ function useMovimento102() {
   return [ativo,escolher];
 }
 function Orbita102({ativo,discreto,bloqueio}) {
-  const video=useRef(null), callback=useRef(bloqueio);
-  const [iniciado,setIniciado]=useState(false);
-  const [erro,setErro]=useState(false);
-  callback.current=bloqueio;
-  useEffect(()=>{
-    const v=video.current;
-    if(!v)return;
-    if(!ativo){v.pause();return}
-    if(erro){setErro(false);v.load()}
-    let saiu=false;
-    function atualizar(){
-      if(document.hidden){v.pause();return}
-      v.muted=true;
-      v.play()?.catch(e=>{
-        if(!saiu&&!document.hidden&&e.name!=="AbortError")callback.current();
-      });
-    }
-    atualizar();
-    document.addEventListener("visibilitychange",atualizar);
-    return ()=>{saiu=true;document.removeEventListener("visibilitychange",atualizar);v.pause()};
-  },[ativo]);
-  const mascara="linear-gradient(90deg, transparent 0%, #000 23%, #000 77%, transparent 100%)";
-  return <div className="orbita102" aria-hidden="true" style={{position:"absolute",inset:0,zIndex:-1,pointerEvents:"none",overflow:"hidden",background:"#090910"}}>
-    <div style={{position:"absolute",inset:0,opacity:discreto ? .125 : .89,transition:"opacity .5s ease",display:"flex",justifyContent:"center",alignItems:"center",background:"radial-gradient(ellipse 54% 68% at 50% 41%,#612650 0%,#231239 47%,#0a0911 97%)"}}>
-      <style>{`
-        .orbita102 ~ .suggestions .suggestion { color:#ded8f5; background:rgba(19,15,34,.93); border-color:#46365d; }
-        .orbita102 ~ .suggestions .suggestion:hover { color:#fff; background:#352057; border-color:#a67cff }
-        .orbita102 ~ .chat-input-wrap .v7-search-row small { color:#b6accd; }
-        .orbita102 ~ .chat-input-wrap .chat-textarea::placeholder { color:#aaa0bf; }
-        .orbita102 ~ div button, .orbita102 ~ div select { font-family:var(--fb); }
-        .orbita102 ~ div button.nova102 {color:#ddd1f5!important; white-space:nowrap; min-height:32px; background:#1a1428!important}
-        .orbita102 ~ .chat-messages .msg-bubble.bot { color:#f5f1ff; }
-        @media (max-height:550px) { .orbita102 ~ .suggestions { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px } .orbita102 ~ .suggestions button { white-space:nowrap } }
-        @media (prefers-reduced-motion:reduce){ .orbita102>div{transition:none!important} }
-      `}</style>
-      <div style={{position:"relative",height:"116%",aspectRatio:"9 / 16",flexShrink:0,maskImage:mascara,WebkitMaskImage:mascara,background:'url("/vortex-orbita102.jpg") center / cover no-repeat'}}>
-        {(ativo||iniciado)&&<video ref={video} onPlaying={()=>setIniciado(true)} muted loop playsInline disablePictureInPicture disableRemotePlayback onError={()=>{setErro(true);callback.current()}}
-          poster="/vortex-orbita102.jpg" src="/vortex-orbita102.mp4" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover"}}/>}
-      </div>
-      <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,#090910ef 0%,#09091099 17%,transparent 35%,transparent 49%,#090910cc 72%,#090910 88%)"}}/>
-    </div>
+  // V10.5: fundo preto/roxo em CSS, sem carregar vídeo no chat.
+  return <div className="orbita102 vx105-chatfundo" aria-hidden="true" style={{position:"absolute",inset:0,zIndex:-1,pointerEvents:"none",overflow:"hidden",background:"#050407"}}>
+    <style>{`
+      .vx105-chatfundo .vx105-glow{position:absolute;inset:-15%;opacity:.58;background:radial-gradient(ellipse at 78% 22%,#39116c66 0%,transparent 43%),radial-gradient(ellipse at 18% 78%,#5c18a12c 0%,transparent 48%);transform:translate3d(0,0,0);transition:opacity .4s ease}
+      .vx105-chatfundo .vx105-glow[data-discreto="true"]{opacity:.33}
+      .vx105-chatfundo .vx105-glow[data-animar="true"]{animation:vx105-glow 18s ease-in-out infinite alternate}
+      @keyframes vx105-glow{from{transform:translate3d(-1%,0,0)}to{transform:translate3d(1%,-1%,0)}}
+      .vx105-chatfundo ~ .chat-messages .msg-bubble.bot{color:#f3effa}
+      .vx105-chatfundo ~ .chat-messages .msg-bubble.user{background:linear-gradient(135deg,#39206b,#251244);border-color:#6741ad;color:#fff}
+      .vx105-chatfundo ~ .vx-barra{background:#0b0812;border-bottom:1px solid #24172e}
+      .vx105-chatfundo ~ .chat-input-wrap{background:#09070e;border-color:#282033}
+      .vx105-chatfundo ~ .chat-input-wrap .chat-input-box{background:#110c1a;border-color:#352447}
+      .vx105-chatfundo ~ .suggestions .suggestion{color:#ded5ee;background:#120d1b;border-color:#39264e}
+      .vx105-chatfundo ~ .suggestions .suggestion:hover{color:#fff;background:#281642;border-color:#9361db}
+      .vx105-chatfundo ~ .chat-input-wrap .chat-textarea::placeholder{color:#aaa0bc}
+      @media(prefers-reduced-motion:reduce){.vx105-chatfundo .vx105-glow{animation:none!important;transition:none}}
+    `}</style>
+    <div className="vx105-glow" data-animar={!!ativo} data-discreto={!!discreto}/>
   </div>
 }
+
 function Icone103({tipo,tam=18}) {
   const linhas={
     auto:"M10 3c1.4 6 2.8 7.6 9 9-6.2 1.4-7.6 3-9 9-1.4-6-2.8-7.6-9-9 6.2-1.4 7.6-3 9-9ZM19 2v5m-2.5-2.5h5",
@@ -7727,109 +7705,231 @@ function VortexStudio() {
 
 
 
+// VORTEX STUDIO 10.5 — catálogo e custos são definidos pelo backend.
+const MODOS_VIDEO105={
+  texto:{nome:"Texto para vídeo",desc:"Uma cena criada a partir da descrição.",ico:"texto"},
+  foto:{nome:"Foto para vídeo",desc:"Anime uma imagem de referência.",ico:"foto"},
+  quadros:{nome:"Imagem inicial e final",desc:"Defina como o vídeo começa e termina.",ico:"quadros"},
+  som:{nome:"Vídeo com áudio",desc:"Descreva sons, ambiente e falas.",ico:"som"}
+};
+function catalogoVideo105(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("Catálogo de vídeo inválido.");
+  const out={};
+  for(const [id,v] of Object.entries(raw)){
+    if(!/^[a-z0-9_-]{1,32}$/.test(id)||["__proto__","constructor","prototype"].includes(id)||!v||typeof v.nome!=="string"||!v.nome.trim()||!Number.isSafeInteger(v.preco)||v.preco<0)continue;
+    const modos=Array.isArray(v.modos)?[...new Set(v.modos.filter(x=>Object.hasOwn(MODOS_VIDEO105,x)))]:[];
+    const formatos=Array.isArray(v.formatos)?[...new Set(v.formatos.filter(x=>["9:16","16:9","1:1"].includes(x)))]:[];
+    const segundos=Array.isArray(v.segundos)?[...new Set(v.segundos.filter(x=>Number.isSafeInteger(x)&&x>=0&&x<=600))]:[];
+    if(modos.length&&formatos.length&&segundos.length)out[id]={nome:v.nome.trim().slice(0,80),preco:v.preco,modos,formatos,segundos};
+  }
+  if(Object.keys(raw).length&&!Object.keys(out).length)throw Error("As opções retornadas pelo servidor são incompatíveis.");
+  return out;
+}
+function selecaoVideo105(lista,pref,modo,fmt,seg,referencia){
+  const ids=Object.keys(lista||{}),id=ids.includes(pref)?pref:ids[0],c=lista?.[id];
+  if(!c)return {ids,id:null,c:null,modo:null,ratio:"9:16",tempo:null};
+  return {ids,id,c,modo:c.modos.includes(modo)?modo:referencia&&c.modos.includes("foto")?"foto":c.modos[0],ratio:c.formatos.includes(fmt)?fmt:c.formatos[0],tempo:c.segundos.includes(seg)?seg:c.segundos[0]};
+}
+function pedidoVideo105({id,c,modo,ratio,tempo,txt,imgs,rid}){
+  if(!c||!id||!c.modos.includes(modo)||!c.formatos.includes(ratio)||!c.segundos.includes(tempo)||typeof txt!=="string"||!txt.trim()||txt.trim().length>1200)throw Error("Confira modelo, formato, duração e descrição.");
+  if((modo==="foto"||modo==="quadros")&&!imgs[0]||modo==="quadros"&&!imgs[1])throw Error("Adicione as referências obrigatórias.");
+  const body={id:rid,modelo:id,modo,prompt:txt.trim(),formato:ratio,segundos:tempo,custo:c.preco};
+  if(modo!=="texto"&&imgs[0])body.inicio=imgs[0];
+  if(modo==="quadros")body.fim=imgs[1];
+  return body;
+}
+function urlVideo105(s){try{const u=new URL(s);return u.protocol==="https:"&&!u.username&&!u.password?u.href:"";}catch{return "";}}
+function IconVideo105({tipo,size=20}){
+  const linhas={texto:"M4 5h16M12 5v14M8 19h8",foto:"M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5M15 8h.01",quadros:"M3 6h6v12H3zM15 6h6v12h-6zM10 12h4",som:"M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3h3M20 16a3 3 0 1 1-3-3h3",play:"m9 5 11 7-11 7z",mais:"M12 5v14M5 12h14",atualizar:"M20 11a8 8 0 1 0-2 6M20 4v7h-7",check:"m5 12 4 4L19 6",filme:"M3 5h18v14H3zM7 5v14M17 5v14M3 9h4m-4 6h4m10-6h4m-4 6h4"};
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={linhas[tipo]||linhas.filme}/></svg>
+}
+async function fetchVideo105(url,opcoes={},ms=20000){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),ms);
+  const externo=opcoes.signal;
+  const cancelar=()=>ctrl.abort();
+  if(externo?.aborted)cancelar();else externo?.addEventListener("abort",cancelar,{once:true});
+  try{const r=await fetch(url,{...opcoes,signal:ctrl.signal});const d=await r.json().catch(()=>null);return {r,d};}
+  finally{clearTimeout(timer);externo?.removeEventListener("abort",cancelar);}
+}
 function GeradorVideos({uid}){
- const [lista,L]=useState(null),[modo,M]=useState("texto"),[pref,P]=useState(""),[fmt,F]=useState("9:16"),[seg,S]=useState(4),[txt,T]=useState(""),[imgs,I]=useState(["",""]),[erro,E]=useState(""),[url,U]=useState(""),[job,J]=useState(""),[busy,B]=useState(false),[aviso,A]=useState(""),[lendo,R]=useState(false);
- const dlg=useRef(null),lock=useRef(false);
- const [recarga,recarregar]=useState(0),[falhaRede,rede]=useState(false);
- const chave="vx-video10-"+uid;
- const modos={texto:["T","Texto para vídeo"],foto:["▧","Foto para vídeo"],quadros:["⇥","Início e fim"],som:["♫","Vídeo com áudio"]};
- const ids=Object.keys(lista||{}),opcoes=ids.filter(id=>lista[id].modos.includes(modo));
- const id=opcoes.includes(pref)?pref:opcoes[0],c=lista?.[id],ratio=c?.formatos.includes(fmt)?fmt:"9:16",tempo=c?.segundos.includes(seg)?seg:c?.segundos[0];
- const bloqueado=busy||lendo||!!job;
- useEffect(()=>{let vivo=true;
- const ctrl=new AbortController(),prazo=setTimeout(()=>ctrl.abort(),20000);
- fetch(BACKEND+"/v10/video/modelos",{cache:"no-store",signal:ctrl.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(!vivo)return;const k=Object.keys(d.modelos);rede(false);L(d.modelos);if(k.length)M(imgs[0]&&k.some(x=>d.modelos[x].modos.includes("foto"))?"foto":d.modelos[k[0]].modos[0]);}).catch(()=>{if(vivo){L({});rede(true)}}).finally(()=>clearTimeout(prazo));
- if(uid)try{J(localStorage.getItem(chave)||"")}catch{}
- return()=>{vivo=false;clearTimeout(prazo);ctrl.abort()}},[uid,recarga]);
- function guardar(x){J(x);try{if(x)localStorage.setItem(chave,x);else localStorage.removeItem(chave)}catch{}}
- const [tentativa,rever]=useState(0);
- useEffect(()=>{
-   if(!job||!uid||busy)return;
-   let vivo=true,timer,n=0;
-   const verificar=async()=>{
+  const [lista,L]=useState(null),[pref,P]=useState(""),[modoPref,M]=useState("texto"),[fmt,F]=useState("9:16"),[seg,S]=useState(4);
+  const [txt,T]=useState(""),[imgs,I]=useState(["",""]),[erro,E]=useState(""),[erroCat,EC]=useState(""),[url,U]=useState("");
+  const [job,J]=useState(()=>{try{return uid?localStorage.getItem("vx-video10-"+uid)||"":""}catch{return ""}}),[busy,B]=useState(false),[aviso,A]=useState(""),[lendo,R]=useState(false),[recarga,RC]=useState(0),[tentativa,REV]=useState(0),[estadoVideo,EV]=useState("");
+  const lock=useRef(false),fotoLock=useRef(false),vivo=useRef(true),postCtrl=useRef(null);
+  const chave="vx-video10-"+uid;
+  const {ids,id,c,modo,ratio,tempo}=selecaoVideo105(lista,pref,modoPref,fmt,seg,imgs[0]);
+  const bloqueado=busy||lendo||!!job;
+  const faltam=!!c&&((modo==="foto"||modo==="quadros")&&!imgs[0]||modo==="quadros"&&!imgs[1]);
+  const pronto=!!c&&!bloqueado&&!!uid&&!!txt.trim()&&!faltam;
+  useEffect(()=>{vivo.current=true;return()=>{vivo.current=false;postCtrl.current?.abort();};},[]);
+  useEffect(()=>{
+    let ativa=true;const ctrl=new AbortController();
+    L(null);EC("");
+    fetchVideo105(BACKEND+"/v10/video/modelos",{cache:"no-store",credentials:"include",signal:ctrl.signal}).then(({r,d})=>{
+      if(!ativa)return;if(!r.ok||!d)throw Error();const cat=catalogoVideo105(d.modelos);L(cat);
+      // Um rascunho com foto pode receber o modo Foto ao primeiro carregamento.
+      if(imgs[0]&&!pref&&Object.values(cat).some(m=>m.modos.includes("foto"))){
+        const encontrado=Object.keys(cat).find(k=>cat[k].modos.includes("foto"));
+        P(encontrado);M("foto");
+      }
+    }).catch(()=>{if(ativa){L({});EC("Não foi possível consultar os modelos. Seu rascunho foi mantido.");}});
+    return()=>{ativa=false;ctrl.abort();};
+  },[uid,recarga]);
+  function guardar(x){
+    if(!vivo.current)return;
+    J(x);try{if(x)localStorage.setItem(chave,x);else localStorage.removeItem(chave);}catch{}
+  }
+  useEffect(()=>{
+    if(!job||!uid||busy)return;
+    let ativa=true,timer,n=0;const ctrl=new AbortController();
+    const verificar=async()=>{
+      try{
+        const {r,d}=await fetchVideo105(BACKEND+"/v10/video/pedido/"+encodeURIComponent(job),{cache:"no-store",headers:vortexHeaders(),credentials:"include",signal:ctrl.signal},18000);
+        if(!ativa)return;
+        if(!r.ok||!d)throw Error(r.status===401?"Entre novamente para consultar este pedido.":r.status===402?"O vídeo está aguardando saldo para ser liberado.":r.status===404?"Pedido ainda não localizado. Não reenvie antes de confirmar.":"Não foi possível consultar o mesmo pedido.");
+        if(d.estado==="pronto"){
+          const link=urlVideo105(d.video);if(!link)throw Error("O servidor não confirmou um endereço de vídeo válido.");
+          U(link);EV("pronto");A("Vídeo pronto · "+d.custo+" créditos");E("");guardar("");
+          const key="vortex_criacoes_v6:"+uid;
+          if(!lerBibliotecaV6(key).some(x=>x.url===link))salvarCriacaoV6(key,"video",link,"Vídeo Vortex",lista?.[d.modelo]?.nome||d.modelo);
+          window.dispatchEvent(new Event("vortexSaldoV7"));return;
+        }
+        if(d.estado==="falhou"){EV("falhou");guardar("");A("");E("A geração foi recusada. Nenhum crédito Vortex foi descontado por esse pedido.");return;}
+        if(d.estado==="incerto"||++n>120){EV("incerto");throw Error("Resultado ainda não confirmado. Consulte o mesmo pedido antes de iniciar outro.");}
+        if(!["fila","enviando"].includes(d.estado))throw Error("Estado do pedido não confirmado.");
+        EV(d.estado);A(d.estado==="enviando"?"Confirmando envio…":"Vídeo na fila de geração");timer=setTimeout(verificar,5000);
+      }catch(e){if(ativa){A("");E(e.message==="The operation was aborted."?"Consulta demorou demais. Consulte o mesmo pedido.":e.message||"Conexão interrompida.");}}
+    };
+    verificar();return()=>{ativa=false;clearTimeout(timer);ctrl.abort()};
+  },[job,uid,tentativa,busy]);
+  async function foto(file,i){
+    if(!file||fotoLock.current||bloqueado)return;
+    fotoLock.current=true;E("");R(true);
+    let link="";
     try{
-     const r=await fetch(BACKEND+"/v10/video/pedido/"+encodeURIComponent(job),{cache:"no-store",headers:vortexHeaders()});
-     const d=await r.json();if(!vivo)return;
-     if(!r.ok)throw Error(typeof d.detail==="string"?d.detail:"Não foi possível consultar.");
-     if(d.estado==="pronto"&&d.video){
-       U(d.video);A("Vídeo pronto · "+d.custo+" créditos");E("");guardar("");
-       const key="vortex_criacoes_v6:"+uid;
-       if(!lerBibliotecaV6(key).some(x=>x.url===d.video))salvarCriacaoV6(key,"video",d.video,"Vídeo Vortex",lista?.[d.modelo]?.nome||d.modelo);
-       window.dispatchEvent(new Event("vortexSaldoV7"));return
-     }
-     if(d.estado==="falhou"){guardar("");A("");E("O serviço recusou a geração. Nenhum crédito Vortex foi descontado.");return}
-     if(d.estado==="incerto"||++n>120)throw Error("Ainda não consegui confirmar o resultado. Evite reenviar.");
-     A("Aguardando o vídeo · "+(lista?.[d.modelo]?.nome||d.modelo)+" · "+d.custo+" créditos");timer=setTimeout(verificar,5000)
-    }catch(e){if(vivo){A("");E(e.message||"Conexão interrompida.")}}
-   };verificar();return()=>{vivo=false;clearTimeout(timer)}
- },[job,uid,tentativa,busy,lista]);
- async function foto(file,i){
-   if(!file)return;
-   E("");R(true);const link=URL.createObjectURL(file);
-   try{
-    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>12582912)throw Error("Use JPG, PNG ou WebP de até 12 MB.");
-    const img=new Image();img.src=link;await img.decode();
-    const scale=Math.min(1,1600/Math.max(img.width,img.height)),cv=document.createElement("canvas");
-    cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
-    const ctx=cv.getContext("2d");ctx.fillStyle="#12101c";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
-    let data=cv.toDataURL("image/jpeg",.9);
-    if(data.length>1750000)data=cv.toDataURL("image/jpeg",.68);
-    if(data.length>1750000)throw Error("Foto muito grande. Tente uma menor.");
-    I(old=>old.map((v,j)=>i===j?data:v))
-   }catch(e){E(e.message||"Não consegui ler a imagem.")}finally{R(false);URL.revokeObjectURL(link)}
- }
- async function gerar(){
-  if(!uid||bloqueado||lock.current||!c||!txt.trim())return;
-  if(!window.confirm("Gerar com "+c.nome+" por "+c.preco+" créditos?"))return;
-  const rid=crypto.randomUUID();lock.current=true;B(true);guardar(rid);E("");A("Enviando cena…");U("");
-  try{
-   const body={id:rid,modo,modelo:id,prompt:txt.trim(),formato:ratio,segundos:tempo,custo:c.preco};
-   if(modo!=="texto"&&imgs[0])body.inicio=imgs[0];
-   if(modo==="quadros")body.fim=imgs[1];
-   const r=await fetch(BACKEND+"/v10/video",{method:"POST",headers:vortexHeaders({"Content-Type":"application/json"}),body:JSON.stringify(body)});
-   const d=await r.json().catch(()=>({}));
-   if(d.detail?.id){guardar(d.detail.id);return}
-   if(!r.ok&&r.status<500){guardar("");A("");E(typeof d.detail==="string"?d.detail:"Não foi possível iniciar o vídeo.");return}
-   A("Consultando o pedido…")
-  }catch{A("Confirmando o envio…")}finally{lock.current=false;B(false)}
- }
- const faltam=(["foto","quadros"].includes(modo)&&!imgs[0])||(modo==="quadros"&&!imgs[1]);
- return <div className="page"><section className="vxvid">
- <style>{`
- .vxvid{max-width:820px;margin:auto;padding:12px 0 calc(56px + env(safe-area-inset-bottom));color:var(--text1,#f8f6ff);overflow-wrap:anywhere}
- .vxvid *{box-sizing:border-box}.vxvid h1{font-size:clamp(24px,4vw,34px);margin:10px 0 22px;font-weight:800}.vxvid em{color:#bc90ff;font-style:normal}
- .vxvid .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vxvid button,.vxvid select,.vxvid textarea,.vxvid .slot{width:100%;max-width:100%;min-width:0;font:inherit;font-size:14px;color:inherit;background:#171324;border:1px solid #4d4163;border-radius:14px;padding:13px;cursor:pointer;min-height:48px}
- .vxvid button{text-align:left;font-weight:600}.vxvid button[aria-pressed=true]{background:#2c1b4b;border-color:#af74ff;box-shadow:inset 0 0 0 1px #a870ff}.vxvid button:disabled{opacity:.52;cursor:default}
- .vxvid label,.vxvid .lbl{display:block;font-size:14px;font-weight:600;margin:17px 0 7px}.vxvid textarea{font-size:16px;resize:vertical;cursor:text}.vxvid .slot{display:grid;place-items:center;position:relative;overflow:hidden;padding:0;min-height:128px;border-style:dashed;color:#ceafff}
- .vxvid .slot img{width:100%;height:175px;object-fit:contain}.vxvid .slot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.vxvid .slot:focus-within{outline:2px solid #bd8bff}.vxvid small,.vxvid p{font-size:13px;color:#c0b7d6;line-height:1.5}
- .vxvid .go{text-align:center;background:linear-gradient(110deg,#853cff,#6120d7);color:white;margin:20px 0 8px;font-size:16px}.vxvid dialog{background:#100d1e;color:#fff;border:1px solid #53406f;padding:18px;max-height:85dvh;width:min(510px,100%);border-radius:20px}.vxvid dialog::backdrop{background:#03010bc4}.vxvid dialog button{margin:5px 0}.vxvid .right{float:right;color:#c4a3ff}.vxvid a{color:#d8bfff}.vxvid video{width:100%;max-height:60dvh;border-radius:16px;background:#05040a}.vxvid .remove{background:none;border:none;padding:4px;font-size:13px;color:#daaaff;min-height:34px}
- @media(max-width:580px){.vxvid dialog{margin:auto auto 0;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.vxvid .pair{gap:7px}.vxvid .pair button{font-size:13px;padding:10px 7px}}
- `}</style>
- <small>VORTEX · CRIAÇÃO</small><h1>Gerador de <em>Vídeo</em></h1>
- {!ids.length&&<div style={{padding:18,border:"1px solid #463163",borderRadius:18,background:"#100d1d"}}>
- <small style={{color:"#c4a1ff"}}>RASCUNHO · SEM COBRANÇA</small>
- <h2 style={{fontSize:20}}>{!lista?"Consultando modelos…":falhaRede?"Não foi possível conectar ao gerador":"Nenhum modelo de vídeo ativo"}</h2>
- <p>Você pode preparar a cena enquanto aguarda. Mantenha esta aba aberta para conservar o texto e a referência.</p>
- <label>Descreva a cena<textarea rows="4" value={txt} maxLength={1200} placeholder="O que acontece no vídeo?" onChange={ev=>T(ev.target.value)}/></label>
- <label>Imagem de referência (opcional)<span className="slot">{imgs[0]?<img src={imgs[0]} alt="Referência do rascunho"/>:"+ Adicionar foto"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={lendo} onChange={ev=>{foto(ev.target.files[0],0);ev.target.value=""}}/></span></label>
- {imgs[0]&&<button className="remove" onClick={()=>I(["",""])}>Remover referência</button>}
- <button className="go" disabled={!lista||lendo} onClick={()=>{E("");L(null);recarregar(v=>v+1)}}>{lista?"Verificar modelos novamente":"Consultando…"}</button>
- </div>}
- {c&&<><div className="pair">{Object.entries(modos).filter(([k])=>ids.some(x=>lista[x].modos.includes(k))).map(([k,[ic,n]])=><button key={k} disabled={bloqueado} aria-pressed={modo===k} onClick={()=>{M(k);E("")}}><em>{ic}</em> {n}</button>)}</div>
- {modo!=="texto"&&<div className={modo==="quadros"?"pair":""}>{(modo==="quadros"?[0,1]:[0]).map(i=><div key={i}><label>{i?"Imagem final":modo==="quadros"?"Imagem inicial":"Referência"+(modo==="som"?" (opcional)":"")}<span className="slot">{imgs[i]?<img src={imgs[i]} alt="Referência"/>:"+ Adicionar foto"}<input type="file" aria-label={i?"Imagem final":"Imagem inicial"} disabled={bloqueado} accept="image/jpeg,image/png,image/webp" onChange={e=>{foto(e.target.files[0],i);e.target.value=""}}/></span></label>{imgs[i]&&<button className="remove" disabled={bloqueado} onClick={()=>I(imgs.map((x,j)=>j===i?"":x))}>Remover foto</button>}</div>)}</div>}
- {((modo==="texto"&&imgs[0])||(modo!=="quadros"&&imgs[1]))&&<p>As referências ocultas ficam guardadas nesta tela e não serão enviadas.</p>}
- {modo==="som"&&<p>Descreva também o som e as falas. O idioma e a sincronia podem variar.</p>}
- <label>Descreva a cena<textarea disabled={bloqueado} rows="4" maxLength={1200} value={txt} placeholder="Ex. A câmera acompanha o carro na curva ao pôr do sol…" onChange={e=>T(e.target.value)}/></label>
- <span className="lbl">Modelo</span><button disabled={bloqueado} onClick={()=>dlg.current.showModal()}><span className="right">⌄</span>✧ {c.nome}</button>
- <dialog ref={dlg}><h2>Escolher modelo</h2><p>Compatíveis com {modos[modo][1]}</p>{opcoes.map(x=><button key={x} aria-pressed={x===id} onClick={()=>{P(x);dlg.current.close()}}><span className="right">{lista[x].preco} cr.</span>{x===id?"✓ ":""}{lista[x].nome}</button>)}<button className="remove" onClick={()=>dlg.current.close()}>Fechar</button></dialog>
- <div className="pair"><label>Formato<select disabled={bloqueado} value={ratio} onChange={e=>F(e.target.value)}>{c.formatos.map(x=><option key={x}>{x}</option>)}</select></label>
- <label>Duração<select disabled={bloqueado||!tempo} value={tempo} onChange={e=>S(Number(e.target.value))}>{c.segundos.map(x=><option key={x} value={x}>{x?x+" s":"Automática"}</option>)}</select></label></div>
- <p>720p · {c.nome} · {modo==="som"?"Com áudio":"Sem áudio solicitado"}{modo!=="texto"?" · A imagem pode ser recortada pelo modelo.":""}</p>
- <button className="go" disabled={bloqueado||!uid||!txt.trim()||!!faltam} onClick={gerar}>{!uid?"Entre para gerar":lendo?"Preparando foto…":busy||job?"Pedido em andamento":faltam?"Adicione a referência":"Gerar vídeo · "+c.preco+" créditos"}</button></>}
- <p role="status">{aviso}</p>{erro&&<p role="alert" style={{color:"#ffb4ac"}}>{erro}</p>}
- {job&&erro&&<><button onClick={()=>{E("");rever(n=>n+1)}}>Consultar novamente</button><button className="remove" onClick={()=>{guardar("");A("");E("")}}>Ocultar pedido sem cancelar</button></>}
- {url&&<><video controls playsInline src={url}/><a href={url} target="_blank" rel="noopener noreferrer" download="vortex.mp4">Abrir e baixar vídeo ↗</a></>}
- </section></div>
+      if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>12582912)throw Error("Use JPG, PNG ou WebP de até 12 MB.");
+      link=URL.createObjectURL(file);
+      const img=new Image();img.src=link;await img.decode();
+      if(!img.width||!img.height||img.width*img.height>50000000)throw Error("Imagem grande demais em pixels. Reduza a resolução.");
+      const scale=Math.min(1,1600/Math.max(img.width,img.height)),cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+      const ctx=cv.getContext("2d");if(!ctx)throw Error("Não foi possível preparar a imagem.");
+      ctx.fillStyle="#120c1c";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+      let data=cv.toDataURL("image/jpeg",.9);
+      if(data.length>1750000)data=cv.toDataURL("image/jpeg",.68);
+      if(data.length>1750000)throw Error("Foto muito grande. Tente uma menor.");
+      if(vivo.current)I(old=>old.map((v,j)=>i===j?data:v));
+    }catch(e){if(vivo.current)E(e.message||"Não consegui ler a imagem.");}
+    finally{fotoLock.current=false;if(vivo.current)R(false);if(link)URL.revokeObjectURL(link);}
+  }
+  async function gerar(){
+    if(!pronto||lock.current)return;
+    let body;try{const rid=crypto.randomUUID();body=pedidoVideo105({id,c,modo,ratio,tempo,txt,imgs,rid});}catch(e){E(e.message);return;}
+    if(!window.confirm("Gerar com "+c.nome+" por "+c.preco+" créditos?"))return;
+    lock.current=true;B(true);guardar(body.id);E("");EV("enviando");A("Enviando cena…");U("");
+    const ctrl=new AbortController();postCtrl.current=ctrl;
+    try{
+      const {r,d}=await fetchVideo105(BACKEND+"/v10/video",{method:"POST",headers:vortexHeaders({"Content-Type":"application/json"}),credentials:"include",body:JSON.stringify(body),signal:ctrl.signal},35000);
+      if(!vivo.current)return;
+      if(d?.detail?.id&&/^[a-f0-9-]{32,36}$/.test(d.detail.id)){guardar(d.detail.id);A("Já existe um pedido em andamento. Consultando…");return;}
+      if(!r.ok&&[400,401,402,403,409,413,422].includes(r.status)){
+        guardar("");EV("falhou");A("");E(typeof d?.detail==="string"?d.detail:"Não foi possível iniciar o vídeo.");return;
+      }
+      A("Consultando o pedido…");
+    }catch{if(vivo.current)A("Confirmando se o envio chegou ao servidor…");}
+    finally{lock.current=false;postCtrl.current=null;if(vivo.current)B(false);}
+  }
+  function escolherModelo(n){if(bloqueado||!lista?.[n])return;P(n);const m=lista[n];M(m.modos.includes(modo)?modo:imgs[0]&&m.modos.includes("foto")?"foto":m.modos[0]);E("");}
+  function recarregar(){if(busy||lendo)return;RC(x=>x+1);}
+  const modoInfo=MODOS_VIDEO105[modo];
+  const mostraInicio=!c||modo!=="texto";
+  const mostraFim=modo==="quadros"||(!c&&!!imgs[1]);
+  const mostraOculta=(c&&modo==="texto"&&imgs[0])||(!mostraFim&&imgs[1]);
+  function slot(i){
+    const titulo=i?"Imagem final":modo==="quadros"?"Imagem inicial":"Imagem de referência";
+    return <div className="v105-ref" key={i}>
+      <div className="v105-refhead"><span>{titulo}</span><small>{i||modo==="foto"||modo==="quadros"?"Obrigatória":"Opcional"}</small></div>
+      <label className="v105-slot">{imgs[i]?<img src={imgs[i]} alt={titulo}/>:<><IconVideo105 tipo="foto" size={28}/><strong>Adicionar imagem</strong><span>JPG, PNG ou WebP</span></>}
+        <input type="file" aria-label={titulo} accept="image/jpeg,image/png,image/webp" disabled={bloqueado} onChange={e=>{foto(e.target.files[0],i);e.target.value="";}}/>
+      </label>
+      {imgs[i]&&<button className="v105-link" type="button" disabled={bloqueado} onClick={()=>I(old=>old.map((x,j)=>j===i?"":x))}>Remover imagem</button>}
+    </div>
+  }
+  const frameRatio=ratio==="16:9"?16/9:ratio==="1:1"?1:9/16;
+  const imagemVisivel=mostraInicio?imgs[0]:"";
+  return <div className="page"><section className="vxvid105">
+    <style>{`
+      .vxvid105{--vbg:#0c0911;--vpanel:#121019;--vinput:#181320;--vborder:#33283e;--vpurple:#b694ff;--vtext:#f6f3fa;--vmuted:#a9a1b6;max-width:1230px;margin:0 auto;padding:12px 0 calc(45px + env(safe-area-inset-bottom));color:var(--vtext);color-scheme:dark}
+      .vxvid105 *{box-sizing:border-box;min-width:0}.vxvid105 button,.vxvid105 select,.vxvid105 textarea{font:inherit;color:inherit}
+      .vxvid105 h1{font-size:clamp(27px,4vw,39px);font-weight:750;line-height:1.18;margin:0;letter-spacing:-.04em}.vxvid105 h1 em{font-style:normal;color:var(--vpurple)}
+      .vxvid105 p{font-size:14px;line-height:1.55;color:var(--vmuted);margin:7px 0 0}
+      .v105-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.v105-head>div{flex:1}
+      .v105-work{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:18px;align-items:start}
+      .v105-editor,.v105-preview{border:1px solid var(--vborder);background:var(--vpanel);border-radius:22px;padding:20px;min-width:0}
+      .v105-preview{position:sticky;top:12px}.v105-section+.v105-section{margin-top:21px;border-top:1px solid #292331;padding-top:20px}
+      .v105-label,.v105-title{font-weight:650;font-size:14px;letter-spacing:-.015em;margin:0 0 10px;display:block;color:#f1edf7}
+      .v105-title{font-size:17px;margin:0}.v105-flex{display:flex;align-items:center;justify-content:space-between;gap:10px}
+      .v105-subtle{font-size:12px;color:var(--vmuted);font-weight:400}
+      .v105-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .v105-card{padding:12px;text-align:left;border:1px solid var(--vborder);border-radius:13px;background:var(--vinput);cursor:pointer;min-height:72px;display:flex;flex-direction:column;gap:7px}
+      .v105-card:hover:not(:disabled),.v105-small:hover:not(:disabled){border-color:#77549e;background:#221831}
+      .v105-card[aria-pressed=true]{border-color:#a77af4;background:#25173d;box-shadow:inset 0 0 0 1px #8b60db}
+      .v105-card strong{font-size:13.5px;line-height:1.3;overflow-wrap:anywhere;font-weight:650}.v105-card small{font-size:11.5px;color:#b9adc9;line-height:1.4;display:block}
+      .v105-modeltitle{display:flex;align-items:start;justify-content:space-between;gap:8px}.v105-modeltitle span{color:#cfb4ff;flex-shrink:0;font-size:12px;display:flex}
+      .v105-modelprice{color:#d2bcff;font-size:12px;font-weight:650}.v105-modeicon{display:flex;align-items:center;gap:8px;color:#d0b9ff}.v105-modeicon strong{color:#f5edff}
+      .v105-field{width:100%;border:1px solid #40344d;background:#100c19;border-radius:12px;padding:11px 12px;min-height:45px}
+      .v105-editor textarea.v105-field{font-size:16px;line-height:1.55;min-height:125px;resize:vertical;display:block;max-width:100%;color:#fff}
+      .v105-editor textarea::placeholder{color:#958da3}.v105-field:focus{outline:2px solid #a479ed;outline-offset:-1px}
+      .vxvid105 button:disabled,.vxvid105 select:disabled,.vxvid105 textarea:disabled{opacity:.55;cursor:not-allowed}
+      .vxvid105 button:focus-visible,.v105-slot:focus-within{outline:2px solid #c8a5ff;outline-offset:2px}
+      .v105-refhead{display:flex;gap:5px;align-items:center;justify-content:space-between;margin:0 0 7px;font-size:12px;font-weight:600}.v105-refhead small{font-size:10px;font-weight:400;color:#b9aacc}
+      .v105-slot{border:1px dashed #6f5593;border-radius:12px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:127px;background:#100c18;color:#c4a6f4;padding:12px;cursor:pointer;overflow:hidden;text-align:center}
+      .v105-slot strong{font-size:12px}.v105-slot span{font-size:11px;color:#a9a1b6}.v105-slot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.v105-slot img{width:100%;height:128px;object-fit:contain;border-radius:6px}
+      .v105-link{background:none;border:0;color:#cbb2fb;cursor:pointer;padding:9px 0;font-size:12px;text-align:left;min-height:36px}.v105-link:hover{text-decoration:underline}
+      .v105-small{min-height:39px;border:1px solid var(--vborder);background:var(--vinput);border-radius:11px;padding:8px 10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-size:12px}
+      .v105-previewstage{display:grid;place-items:center;min-height:240px;padding:18px 12px;margin:14px 0;background:#08060c;border:1px solid #2c2336;border-radius:16px}
+      .v105-frame{position:relative;aspect-ratio:var(--v105-ratio);width:min(100%,var(--v105-width));max-height:330px;border:1px solid #45365b;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#241638 0%,#100a1a 70%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:#a88acb;text-align:center}
+      .v105-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b0811}.v105-frame span{font-size:12px;max-width:150px;padding:0 8px;color:#b4a5c6}
+      .v105-previewstage video{width:100%;max-height:360px;border-radius:12px;background:#07050c;display:block}
+      .v105-kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:12px 0 16px}.v105-kv>div{display:flex;flex-direction:column;gap:4px}.v105-kv small{color:var(--vmuted);font-size:11px}.v105-kv b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+      .v105-cost{border-top:1px solid #30263c;padding-top:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}.v105-cost span{font-size:13px;color:#bcb5c9}.v105-cost b{font-size:23px;font-weight:650;color:#d6bbff;white-space:nowrap}
+      .v105-go{width:100%;min-height:49px;background:linear-gradient(110deg,#7840db,#642bb8);border:1px solid #9a6bf5;border-radius:12px;color:#fff!important;font-weight:650;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;cursor:pointer}
+      .v105-go:hover:not(:disabled){background:#8b4fe8}.v105-go:disabled{background:#282032;border-color:#40364a;color:#b7afc8!important;opacity:.9}
+      .v105-notice{background:#201a2a;border:1px solid #493960;border-radius:12px;padding:12px;font-size:13px;line-height:1.45;color:#d5c2f3}.v105-notice p{margin:4px 0 0;font-size:12px}
+      .v105-status{display:flex;align-items:center;gap:8px;margin-top:13px;padding:10px 0;color:#d5c3f2;font-size:13px;overflow-wrap:anywhere}
+      .v105-error{padding:10px;margin-top:10px;background:#26191f;border:1px solid #654253;border-radius:10px;color:#ffced1;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.v105-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+      .v105-download{color:#d5b9ff;text-decoration:none;font-size:13px;display:flex;justify-content:center;gap:8px;border:1px solid #53426d;border-radius:10px;padding:11px;margin-top:12px}.v105-download:hover{background:#25193b}
+      @media(max-width:840px){.v105-work{grid-template-columns:minmax(0,1fr)}.v105-preview{position:static}.v105-editor,.v105-preview{padding:16px}.v105-head{margin-bottom:17px}.v105-previewstage{min-height:200px}}
+      @media(max-width:420px){.v105-grid{gap:7px}.v105-card{padding:10px}.v105-card strong{font-size:12px}.v105-head{align-items:flex-start}.v105-head p{font-size:12px}.v105-small{white-space:normal}.v105-editor,.v105-preview{padding:12px;border-radius:16px}.v105-refhead{flex-wrap:wrap}.v105-slot{padding:7px;min-height:110px}.v105-kv b{font-size:12px}}
+      @media(prefers-reduced-motion:reduce){.vxvid105 .spinner{animation:none}}
+    `}</style>
+    <header className="v105-head"><div><h1>Gerador de <em>vídeo</em></h1><p>Crie cenas a partir de texto ou imagens de referência.</p></div><button type="button" className="v105-small" disabled={!lista||busy||lendo} onClick={recarregar}><IconVideo105 tipo="atualizar" size={16}/>Atualizar modelos</button></header>
+    <div className="v105-work">
+      <div className="v105-editor">
+        <div className="v105-section">
+          <label className="v105-label">Modelo de vídeo</label>
+          {lista===null?<div className="v105-notice" role="status">Consultando modelos disponíveis…</div>:ids.length?<div className="v105-grid">{ids.map(k=><button type="button" className="v105-card" key={k} aria-pressed={id===k} disabled={bloqueado} onClick={()=>escolherModelo(k)}><div className="v105-modeltitle"><strong>{lista[k].nome}</strong>{id===k&&<span><IconVideo105 tipo="check" size={17}/></span>}</div><small>{lista[k].modos.map(m=>MODOS_VIDEO105[m].nome).join(" · ")}</small><span className="v105-modelprice">{lista[k].preco} créditos</span></button>)}</div>:<div className="v105-notice" role="status">{erroCat||"Nenhum modelo de vídeo ativo."}<p>Você pode preparar o rascunho sem cobrança. Atualize os modelos quando o serviço estiver disponível.</p></div>}
+        </div>
+        {c&&<div className="v105-section"><span className="v105-label">Como deseja criar?</span><div className="v105-grid">{c.modos.map(k=><button type="button" className="v105-card" key={k} aria-pressed={modo===k} disabled={bloqueado} onClick={()=>{M(k);E("");}}><span className="v105-modeicon"><IconVideo105 tipo={MODOS_VIDEO105[k].ico}/><strong>{MODOS_VIDEO105[k].nome}</strong></span><small>{MODOS_VIDEO105[k].desc}</small></button>)}</div></div>}
+        <div className="v105-section"><div className="v105-flex"><label className="v105-label" htmlFor="v105-prompt">Descrição da cena</label><small className="v105-subtle">{txt.length}/1200</small></div><textarea id="v105-prompt" className="v105-field" rows={4} value={txt} disabled={bloqueado} maxLength={1200} placeholder="Ex.: A câmera se aproxima de uma cidade futurista ao anoitecer, luzes violetas e movimento suave…" onChange={e=>T(e.target.value)}/><p>{modo==="som"?"Inclua o ambiente sonoro e as falas desejadas. O modelo pode variar na pronúncia e na sincronia.":"Descreva o cenário, o movimento da câmera e a ação."}</p></div>
+        {mostraInicio&&<div className="v105-section"><span className="v105-label">{mostraFim?"Referências inicial e final":"Imagem de referência"}</span><div className={mostraFim?"v105-grid":""}>{slot(0)}{mostraFim&&slot(1)}</div></div>}
+        {mostraOculta&&<p className="v105-subtle">A referência de outro modo foi mantida nesta tela e não será enviada neste pedido.</p>}
+        {c&&<div className="v105-section"><div className="v105-grid"><label><span className="v105-label">Formato</span><select className="v105-field" value={ratio} disabled={bloqueado} onChange={e=>F(e.target.value)}>{c.formatos.map(x=><option key={x} value={x}>{x==="9:16"?"9:16 · Vertical":x==="16:9"?"16:9 · Horizontal":"1:1 · Quadrado"}</option>)}</select></label><label><span className="v105-label">Duração</span><select className="v105-field" value={tempo} disabled={bloqueado||c.segundos.length===1} onChange={e=>S(Number(e.target.value))}>{c.segundos.map(x=><option key={x} value={x}>{x?x+" segundos":"Automática"}</option>)}</select></label></div></div>}
+      </div>
+      <aside className="v105-preview">
+        <div className="v105-flex"><h2 className="v105-title">{url?"Vídeo pronto":"Prévia do projeto"}</h2><span className="v105-subtle">{url?"Resultado":ratio}</span></div>
+        <div className="v105-previewstage">{url?<video controls playsInline src={url}/>:<div className="v105-frame" style={{"--v105-ratio":frameRatio,"--v105-width":ratio==="9:16"?"176px":ratio==="1:1"?"280px":"440px"}}>{imagemVisivel?<img src={imagemVisivel} alt="Prévia da imagem de referência"/>:<><IconVideo105 tipo="filme" size={34}/><span>{job?"Geração em andamento":"Enquadramento do vídeo"}</span></>}</div>}</div>
+        {!url&&<p>{imagemVisivel?"Prévia da referência, não do vídeo gerado.":"O vídeo gerado aparecerá aqui."}</p>}
+        {c&&<><div className="v105-kv"><div><small>Modelo</small><b>{c.nome}</b></div><div><small>Modo</small><b>{modoInfo?.nome}</b></div><div><small>Resolução</small><b>720p</b></div><div><small>Duração</small><b>{tempo?tempo+" s":"Automática"}</b></div></div><div className="v105-cost"><span>Estimativa de custo</span><b>{c.preco} cr.</b></div></>}
+        <button type="button" className="v105-go" disabled={!pronto} onClick={gerar}><IconVideo105 tipo="play" size={19}/>{!c?"Geração indisponível":!uid?"Entre para gerar":lendo?"Preparando referência…":busy||job?"Pedido em andamento":faltam?"Adicione a referência":!txt.trim()?"Descreva a cena":"Gerar vídeo"}</button>
+        {job&&!erro&&<div className="v105-status" role="status"><span className="spinner"/>{aviso||"Verificando pedido…"}</div>}
+        {!job&&aviso&&<div className="v105-status" role="status"><IconVideo105 tipo={estadoVideo==="pronto"?"check":"filme"}/>{aviso}</div>}
+        {erro&&<div className="v105-error" role="alert">{erro}</div>}
+        {job&&erro&&<div className="v105-actions"><button className="v105-small" type="button" onClick={()=>{E("");REV(x=>x+1);}}>Consultar mesmo pedido</button><button className="v105-link" type="button" onClick={()=>{if(window.confirm("Ocultar não cancela a geração. Um pedido ainda pode consumir créditos. Só continue se você já confirmou o estado do pedido.")){guardar("");A("");E("");}}}>Ocultar sem cancelar</button></div>}
+        {url&&<a className="v105-download" href={url} target="_blank" rel="noopener noreferrer" download="vortex.mp4">Abrir e baixar vídeo</a>}
+      </aside>
+    </div>
+  </section></div>;
 }
 
 function ClonadorVoz() {
