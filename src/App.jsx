@@ -1,3 +1,5 @@
+import {Acoes109,Fontes109,Icon109,Lab109,Particulas109,TestarCodigo109} from "./VortexChat109.jsx";
+import {nomeConta109,separarFontes109,saudacao109} from "./vortexLab109.mjs";
 import VortexSuporte108 from "./VortexSuporte108.jsx";
 import { useState, useEffect, useRef, useCallback } from "react";
 
@@ -856,7 +858,7 @@ function VortexClimaV77({dados,texto}){
 }
 
 
-function Md({ text }) {
+function Md({ text, laboratorio109=false }) {
   if (!text) return null;
   const safeUrl = (u) => { try {const x=new URL(u);return ["http:","https:"].includes(x.protocol)&&!x.username&&!x.password?x.href:null;} catch{return null;} };
   const inline = (str) => {
@@ -887,7 +889,7 @@ function Md({ text }) {
       const lang=line.slice(3).trim();let code=[];i++;
       while(i<lines.length&&!/^\s*```/.test(lines[i]))code.push(lines[i++]);
       if(i<lines.length)i++;
-      out.push(<div className="v7-code" key={k}><div><span>{lang||"Código"}</span><CodigoAcoes107 codigo={code.join("\n")} lang={lang}/></div><pre><code>{code.join("\n")}</code></pre></div>);continue;
+      out.push(<div className="v7-code" key={k}><div><span>{lang||"Código"}</span><CodigoAcoes107 codigo={code.join("\n")} lang={lang} laboratorio109={laboratorio109}/></div><pre><code>{code.join("\n")}</code></pre></div>);continue;
     }
     let j=i+1;while(j<lines.length&&!lines[j].trim())j++;
     if(tableRow(line)&&sep(lines[j]?.replace(/^\\\|/,"|"))){
@@ -2970,7 +2972,7 @@ function Orbita102({ativo,discreto,bloqueio}) {
       .vx105-chatfundo ~ .chat-input-wrap .chat-textarea::placeholder{color:#aaa0bc}
       @media(prefers-reduced-motion:reduce){.vx105-chatfundo .vx105-glow{animation:none!important;transition:none}}
     `}</style>
-    <div className="vx105-glow" data-animar={!!ativo} data-discreto={!!discreto}/>
+    <div className="vx105-glow" data-animar={!!ativo} data-discreto={!!discreto}/><Particulas109 ativo={ativo} discreto={discreto}/>
   </div>
 }
 
@@ -3183,11 +3185,11 @@ function exportarChat107(texto,nome="vortex-resposta.txt"){
   const url=URL.createObjectURL(new Blob([String(texto)],{type:"text/plain;charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function CodigoAcoes107({codigo,lang}){
+function CodigoAcoes107({codigo,lang,laboratorio109=false}){
   const [status,setStatus]=useState("");
   const exts={python:"py",py:"py",javascript:"js",js:"js",html:"html",css:"css",json:"json",sql:"sql",typescript:"ts",ts:"ts"};
   const key=String(lang).toLowerCase();const ext=Object.hasOwn(exts,key)?exts[key]:"txt";
-  return <span style={{display:"inline-flex",gap:6,flexWrap:"wrap"}}><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(codigo);setStatus("Copiado");}catch{setStatus("Selecione o código para copiar");}}}>{status||"Copiar código"}</button><button type="button" onClick={()=>exportarChat107(codigo,"vortex-codigo."+ext)}>Baixar .{ext}</button></span>;
+  return <span style={{display:"inline-flex",gap:6,flexWrap:"wrap"}}><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(codigo);setStatus("Copiado");}catch{setStatus("Selecione o código para copiar");}}}>{status||"Copiar código"}</button><button type="button" onClick={()=>exportarChat107(codigo,"vortex-codigo."+ext)}>Baixar .{ext}</button>{laboratorio109&&<TestarCodigo109 codigo={codigo} lang={lang}/>}</span>;
 }
 function Compartilhar107({texto}){
   const [aviso,setAviso]=useState("");
@@ -3195,6 +3197,10 @@ function Compartilhar107({texto}){
   return <button className="vx104-copy" type="button" onClick={()=>{setAviso("");navigator.share({title:"Resposta do Vortex",text:texto}).catch(e=>{if(e.name!=="AbortError")setAviso("Não foi possível compartilhar");});}}>{aviso||"Compartilhar"}</button>;
 }
 
+function RespostaChat109({texto}){
+  const r=separarFontes109(texto);
+  return <><Md text={r.texto} laboratorio109/><Fontes109 fontes={r.fontes}/></>;
+}
 function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
   const [orbitaAtiva102,mudarOrbita102]=useMovimento102();
 
@@ -3202,9 +3208,9 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
   const [activeId,setActiveId]=useState(()=>sessions.find(x=>x.id===conversaInicialV6)?.id || newId());
 
-  const saudacao=()=>usuario?.nome&&usuario.cumprimentar!==false?[{role:"assistant",text:"Olá, "+usuario.nome+"! Como posso ajudar hoje?"}]:INITIAL_MSGS;
+  const saudacao=()=>usuario?.nome&&usuario.cumprimentar!==false?[{role:"assistant",boasVindas109:true,text:"Olá, "+usuario.nome+"! Como posso ajudar hoje?"}]:INITIAL_MSGS.map(x=>({...x,boasVindas109:true}));
   const [messages,setMessages]=useState(()=>sessions.find(x=>x.id===conversaInicialV6)?.messages || saudacao());
-  useEffect(()=>{setMessages(prev=>prev.length===1&&prev[0].role==="assistant"?saudacao():prev)},[usuario?.nome,usuario?.cumprimentar]);
+  useEffect(()=>{setMessages(prev=>prev.length===1&&saudacao109(prev[0],0)?saudacao():prev)},[usuario?.nome,usuario?.cumprimentar]);
 
   const [input,setInput]=useState(()=>{try{return usuario ? sessionStorage.getItem("vortex-v7-draft")||"" : ""}catch{return ""}});
 
@@ -3249,6 +3255,8 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
   };
 
   const [loading,setLoading]=useState(false);
+  const [etapa109,setEtapa109]=useState("");
+  const inicio109=messages.length===0||(messages.length===1&&saudacao109(messages[0],0));
   const envio104=useRef(false);
   const vivo104=useRef(true);
   const chave104=sessionStorageKey();
@@ -3342,7 +3350,16 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
 
 
-  useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth"});},[messages,loading]);
+  useEffect(()=>{
+    const ultimo=messages[messages.length-1];const box=bottomRef.current?.parentElement;
+    if(!box||inicio109)return;
+    // After sending, show the user's question. On receiving, show the start
+    // of the answer, so long responses can be read from the beginning.
+    const rows=box.querySelectorAll(".msg-row");
+    const row=ultimo?.role==="assistant"&&!loading?rows[rows.length-1]:null;
+    if(row)box.scrollTop=Math.max(0,box.scrollTop+row.getBoundingClientRect().top-box.getBoundingClientRect().top-12);
+    else bottomRef.current?.scrollIntoView({block:"end",behavior:"auto"});
+  },[messages,loading,inicio109]);
 
 
 
@@ -3372,7 +3389,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
   const loadSession=useCallback(id=>{if(envio104.current)return;const s=loadSessions().find(x=>x.id===id);if(s){setActiveId(id);setMessages(s.messages);}},[]);
 
-  const newSession=useCallback(()=>{if(envio104.current)return;setFalha104(null);setModo102("auto");setActiveId(newId());setMessages(saudacao());},[usuario?.nome]);
+  const newSession=useCallback(()=>{if(envio104.current)return;setFalha104(null);setModo102("auto");setActiveId(newId());setMessages(saudacao());},[usuario?.nome,usuario?.cumprimentar]);
 
   const deleteSession=useCallback(id=>{if(envio104.current)return;setSessions(prev=>{const u=prev.filter(s=>s.id!==id);saveSessions(u);return u;});if(activeId===id)newSession();},[activeId,newSession]);
 
@@ -3424,6 +3441,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
     setMessages(comUser);
 
+    setEtapa109(chatFile?"Analisando arquivo…":modo102==="web"?"Pesquisando na web…":modo102==="pensar"?"Preparando uma resposta cuidadosa…":"Preparando resposta…");
     setLoading(true);
 
     leitura107.current++;
@@ -3446,7 +3464,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
       // Envia histórico formatado para o backend
 
-      const historicoBackend = messages.filter(m=>!m.erro104&&!m.loading).slice(-24).map(m=>({
+      const historicoBackend = messages.filter((m,i)=>!m.erro104&&!m.loading&&!saudacao109(m,i)).slice(-24).map(m=>({
 
         role: m.role === "assistant" ? "assistant" : "user",
 
@@ -3592,7 +3610,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
       setMessages(messages);
     }finally{
       envio104.current=false;
-      if(vivo104.current&&sessionStorageKey()===chave104){setLoading(false);window.dispatchEvent(new Event("vortexSaldoV7"));}
+      if(vivo104.current&&sessionStorageKey()===chave104){setEtapa109("");setLoading(false);window.dispatchEvent(new Event("vortexSaldoV7"));}
     }
 
   },[input,loading,messages,persistSession,chatFile,chatFilePreview,usuario,modo102,loadingAuth,pesquisaImagemV8,chave104,detalhe107]);
@@ -3609,7 +3627,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
       
 
-      <div style={{flex:1,minWidth:0,height:"100%",display:"flex",flexDirection:"column",overflow:"hidden",isolation:"isolate",position:"relative"}}>
+      <div className="vx109-chat" style={{flex:1,minWidth:0,height:"100%",display:"flex",flexDirection:"column",overflow:"hidden",isolation:"isolate",position:"relative"}}>
 
         <Orbita102 ativo={orbitaAtiva102} bloqueio={()=>mudarOrbita102(false)} discreto={messages.length>1||!!chatFile||loading}/>
 
@@ -3622,79 +3640,14 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
         {usuario?.id&&new URLSearchParams(window.location.search).get("testeFree")==="1"&&<TesteFree102 uid={usuario.id}/>}
         <div className="chat-messages">
 
-          {/* Empty state — aparece quando não tem mensagens */}
+          {inicio109&&!loading&&<section className="vx109-welcome">
+            <div className="vx109-mark" aria-hidden="true">VX</div>
+            <h1>{usuario?.nome&&usuario.cumprimentar!==false?"Olá, "+usuario.nome+"!":"Como posso ajudar?"}</h1>
+            <p>{usuario?.nome&&usuario.cumprimentar!==false?"Como posso ajudar hoje?":"Converse, crie, programe e explore ideias."}</p>
+            <div className="vx109-prompts">{SUGESTOES.slice(0,4).map((texto,i)=><button key={texto} type="button" disabled={loading} onClick={()=>enviar(texto)}><span>{texto}</span><Icon109 tipo="arrow" size={15}/></button>)}</div>
+          </section>}
 
-          {messages.length===0&&(
-
-            <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",
-
-              height:"100%",padding:"20px 16px",gap:16,textAlign:"center"}}>
-
-              <div style={{width:56,height:56,borderRadius:16,
-
-                background:"linear-gradient(135deg,rgba(123,47,255,.3),rgba(157,92,255,.2))",
-
-                border:".5px solid rgba(123,47,255,.3)",
-
-                display:"flex",alignItems:"center",justifyContent:"center",
-
-                fontSize:24,boxShadow:"0 0 30px rgba(123,47,255,.2)"}}>✨</div>
-
-              <div>
-
-                <div style={{fontFamily:"var(--fh)",fontSize:18,fontWeight:700,color:"var(--text)",marginBottom:6}}>
-
-                  {usuario?.nome ? `Olá, ${usuario.nome.split(" ")[0]}! Como posso te ajudar?` : "Como posso te ajudar?"}
-
-                </div>
-
-                <div style={{fontSize:12,color:"var(--text3)",maxWidth:260,lineHeight:1.6}}>
-
-                  {window.__vortexModo==="assistente"
-
-                    ?"Sou o Vortex AI — seu assistente de uso geral."
-
-                    :"Roteiros, estratégias, hooks, tendências — tudo em um lugar."}
-
-                </div>
-
-              </div>
-
-              {/* Sugestões rápidas no empty state */}
-
-              <div style={{display:"flex",flexDirection:"column",gap:6,width:"100%",maxWidth:320}}>
-
-                {SUGESTOES.slice(0,4).map((s,i)=>(
-
-                  <button key={i} onClick={()=>enviar(s)}
-
-                    style={{padding:"10px 14px",borderRadius:10,textAlign:"left",
-
-                      background:"rgba(255,255,255,.04)",border:".5px solid rgba(123,47,255,.15)",
-
-                      color:"var(--text2)",fontSize:12,cursor:"pointer",
-
-                      transition:"all .15s",lineHeight:1.4}}
-
-                    onMouseOver={e=>e.target.style.background="rgba(123,47,255,.1)"}
-
-                    onMouseOut={e=>e.target.style.background="rgba(255,255,255,.04)"}>
-
-                    {s}
-
-                  </button>
-
-                ))}
-
-              </div>
-
-            </div>
-
-          )}
-
-
-
-          {messages.map((m,i)=>(
+          {messages.map((m,i)=>!saudacao109(m,i)&&(
 
             <div key={i} className={`msg-row ${m.role==="user"?"user":""}`}>
 
@@ -3710,11 +3663,11 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
                     <>
 
-                      {m.clima_card?.versao===1?<VortexClimaV77 dados={m.clima_card} texto={m.text}/>:<Md text={m.text}/>}
+                      {m.clima_card?.versao===1?<VortexClimaV77 dados={m.clima_card} texto={m.text}/>:<RespostaChat109 texto={m.text}/>}
 
                       {m.role==="assistant" && m.text && m.text.length > 0 && !m.loading && (
 
-                        <div className="vx104-acoes"><Copiar104 texto={m.text}/><NarrarLocalV6 texto={m.text}/><button type="button" className="vx104-copy" onClick={()=>exportarChat107(m.text)}>Baixar resposta</button><Compartilhar107 texto={m.text}/></div>
+                        <Acoes109 key={i+":"+m.text.slice(0,90)} texto={m.text} Narrar={NarrarLocalV6} baixar={exportarChat107}/>
 
                       )}
 
@@ -3793,13 +3746,13 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
 
           ))}
 
-          {loading&&<div className="msg-row"><div className="msg-avatar msg-avatar-bot">VX</div><div><div className="msg-name">Vortex AI</div><div className="typing"><div className="typing-dot"/><div className="typing-dot"/><div className="typing-dot"/></div></div></div>}
+          {loading&&<div className="msg-row"><div className="msg-avatar msg-avatar-bot">VX</div><div><div className="msg-name">Vortex AI</div><div className="vx109-status" role="status"><span>{etapa109||"Preparando resposta…"}</span><div className="typing" aria-hidden="true"><div className="typing-dot"/><div className="typing-dot"/><div className="typing-dot"/></div></div></div></div>}
 
           <div ref={bottomRef}/>
 
         </div>
 
-        {messages.length<=1&&<div className="suggestions">{SUGESTOES.map((s,i)=><button key={i} className="suggestion" onClick={()=>enviar(s)}>{s}</button>)}</div>}
+        
 
         <div className="chat-input-wrap">
 
@@ -3826,7 +3779,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
             )}
 
             {chatFile?.type?.startsWith("image/")&&<label className="v8-photo-search"><input type="checkbox" checked={pesquisaImagemV8} onChange={e=>setPesquisaImagemV8(e.target.checked)}/><span>🌐 Pesquisar o objeto da foto na web. Apenas termos públicos da análise serão enviados ao buscador; a foto segue para a análise visual normal.</span></label>}
-            <div className="vx107-controls"><label>Resposta <select aria-label="Detalhamento da resposta" value={detalhe107} disabled={loading} onChange={e=>setDetalhe107(e.target.value)}><option value="auto">Auto</option><option value="breve">Breve</option><option value="detalhado">Detalhada</option></select></label><Lab107/></div>
+            <div className="vx109-controls"><select aria-label="Detalhamento da resposta" title="Detalhamento da resposta" value={detalhe107} disabled={loading} onChange={e=>setDetalhe107(e.target.value)}><option value="auto">Resposta: auto</option><option value="breve">Breve</option><option value="detalhado">Detalhada</option></select><button type="button" className="vx109-tool" aria-label="Pesquisar na web" aria-pressed={modo102==="web"} disabled={loading||!!chatFile} onClick={()=>setModo102(m=>m==="web"?"auto":"web")}><Icon109 tipo="web" size={16}/><span>Web</span></button><Lab109/></div>
             <div className="chat-input-box">
 
               <div style={{position:"relative",flexShrink:0,alignSelf:"center"}}>
@@ -3852,7 +3805,7 @@ function VortexChat({usuario,conversaInicialV6,loadingAuth}) {
               <Seletor103 modo={modo102} mudar={setModo102} modelos={modelos103} anexo={!!chatFile} ocupado={loading}/>
 
 <button type="button" disabled={loading} className="v6-mic" aria-label="Gravar áudio" title="Gravar áudio" onClick={()=>{buscaCaptura107.current=false;setMenuAnexo(false);setCaptura("audio");}}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button>
-<button className="chat-send" onClick={()=>enviar()} disabled={loading||(!input.trim()&&!chatFile)}>
+<button type="button" aria-label="Enviar mensagem" className="chat-send" onClick={()=>enviar()} disabled={loading||(!input.trim()&&!chatFile)}>
 
                 {loading?<div className="spinner" style={{width:16,height:16}}/>:<span style={{fontSize:22}}>↑</span>}
 
@@ -9729,12 +9682,12 @@ export default function App() {
   useEffect(()=>{const f=e=>{e.preventDefault();setInstalarV6(e)};window.addEventListener("beforeinstallprompt",f);return()=>window.removeEventListener("beforeinstallprompt",f);},[]);
   const fila89=useRef(Promise.resolve()),pend89=useRef(0);
   useEffect(()=>{
-    const p=usuario?{...V6ler("vortex-prefs-v6:"+usuario.id,{}),...(usuario.preferencias||{})}:{};
+    const p=usuario?{...V6ler("vortex-prefs-v6:"+usuario.id,{}),...(usuario.preferencias||{}),nome:nomeConta109(usuario)}:{};
     if(usuario&&!pend89.current)V6salvar("vortex-prefs-v6:"+usuario.id,p);
     if(pend89.current&&usuario?.id===pend89.current)return;
     setPrefsV6(p);setNomeV6(p.nome||usuario?.nome||"");setBoasV6(!!usuario&&!p.onboardingCompleto);
     window.__vortexPersonalidadeV6=p.personalidade||"Equilibrada";
-  },[usuario?.id,JSON.stringify(usuario?.preferencias||{})]);
+  },[usuario?.id,usuario?.nome,JSON.stringify(usuario?.preferencias||{})]);
   const salvarPrefsV6=(p)=>{
     if(!usuario?.id)return false;
     const uid=usuario.id,key="vortex-prefs-v6:"+uid;
@@ -9746,7 +9699,7 @@ export default function App() {
     pend89.current=uid;
     const tarefa=fila89.current.then(async()=>{
       if(window.__vortexContaId!==uid)return;
-      const r=await fetch(BACKEND+"/auth/preferencias-v7",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...patch,conta89:uid})});
+      const r=await fetch(BACKEND+"/auth/preferencias-v7",{method:"PUT",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({...patch,conta89:uid})});
       if(!r.ok)throw Error();
       const d=await r.json();
       if(window.__vortexContaId!==uid||tarefa!==fila89.current)return;

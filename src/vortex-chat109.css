@@ -1,0 +1,107 @@
+/* Estilos exclusivos do chat V10.9. */
+.vx109-chat{color:#f4effb;--vx109-muted:#ada2be}
+.vx109-chat .vx-barra{padding:8px 16px;min-height:50px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vx109-chat .vx-barra>span{color:#d9c9ed;font-weight:650;font-size:13px}
+.vx109-chat .vx-barra>button{font-size:12px;min-height:36px;padding:6px 10px;border-radius:11px;gap:6px;color:#e3d8f6;background:#171020;border-color:#39254e}
+.vx109-chat .chat-messages{align-items:center;gap:25px;min-height:0;scrollbar-width:thin;scrollbar-color:#3d2c55 transparent}
+.vx109-chat .chat-messages>.msg-row{max-width:850px;width:100%;min-width:0;flex-shrink:0}
+.vx109-chat .chat-messages .msg-row:not(.user) .msg-bubble.bot{color:#eee9f6!important;line-height:1.7;font-size:15px}
+.vx109-chat .msg-name{color:#b696f3;letter-spacing:.035em;font-size:11px;margin:0 0 5px}
+.vx109-chat .msg-avatar{flex-shrink:0}
+.vx109-chat .chat-messages .msg-row.user .msg-bubble{background:#29184c;border:1px solid #4c2c78;box-shadow:none;color:#f7f0ff}
+.vx109-chat .chat-messages .md{font-size:15px;line-height:1.7;color:#eee9f6}
+.vx109-chat .chat-messages .md p{margin:0 0 .75em}
+.vx109-chat .chat-messages .md p:last-child{margin-bottom:0}
+.vx109-chat .chat-messages .md h2,.vx109-chat .chat-messages .md h3,.vx109-chat .chat-messages .md h4{color:#f4eafa;line-height:1.4;font-size:1.12em;margin:1.15em 0 .5em}
+.vx109-chat .chat-messages .md li{margin:.2em 0}
+.vx109-chat .chat-messages .md a{color:#c5a8ff;overflow-wrap:anywhere}
+.vx109-chat .v7-code{background:#0e0b16;border:1px solid #352647;border-radius:12px;margin:12px 0;overflow:hidden;max-width:100%;min-width:0}
+.vx109-chat .v7-code>div:first-child{background:#1a1227;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;color:#d9c9f3}
+.vx109-chat .v7-code button{display:inline-flex;align-items:center;gap:4px;border:1px solid #4a3661;border-radius:7px;padding:5px 8px;font-size:11px;min-height:32px;color:#dec8ff;background:#160e23;cursor:pointer}
+.vx109-chat .v7-code pre{margin:0;background:#0c0912;padding:12px;line-height:1.55;overflow:auto;max-height:440px}
+.vx109-chat .v7-code pre code{color:#e5dafb;font-size:12.5px;background:none;padding:0;white-space:pre}
+.vx109-chat .vx109-actions{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:9px;max-width:100%;min-height:36px}
+.vx109-chat .vx109-icon,.vx109-lab .vx109-icon{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;background:transparent;border:1px solid transparent;border-radius:10px;padding:0;color:#bdacd8;cursor:pointer}
+.vx109-chat .vx109-icon:hover,.vx109-lab .vx109-icon:hover,.vx109-chat .vx109-tool:hover{background:#241637;color:#efe3ff;border-color:#4c336b}
+.vx109-chat .vx109-icon:focus-visible,.vx109-chat .vx109-tool:focus-visible,.vx109-lab button:focus-visible,.vx109-lab textarea:focus-visible{outline:2px solid #b58bff;outline-offset:2px}
+.vx109-chat .vx109-narrar{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.vx109-chat .vx109-narrar small,.vx109-chat .vx109-action-status{font-size:11px;color:#d0c0e7;line-height:1.35}
+.vx109-chat .vx109-action-status:empty{display:none}
+.vx109-chat .vx109-welcome{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;max-width:650px;width:100%;text-align:center;padding:22px 12px;isolation:isolate}
+.vx109-chat .vx109-mark{width:68px;height:68px;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 30% 25%,#7841d7,#30185e 60%,#140b25);border:1px solid #7b4fc4;border-radius:22px;color:#efe1ff;box-shadow:0 0 48px #843dff33;font-weight:800;font-size:23px;letter-spacing:-2px}
+.vx109-chat .vx109-welcome h1{margin:0;font-size:clamp(22px,3.2vw,34px);font-weight:720;letter-spacing:-.045em;line-height:1.2;color:#f5efff;overflow-wrap:anywhere}
+.vx109-chat .vx109-welcome p{font-size:14px;line-height:1.45;color:#b7abc9;margin:0}
+.vx109-chat .vx109-prompts{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:min(100%,490px)}
+.vx109-chat .vx109-prompts button{border:1px solid #3b2b50;border-radius:13px;background:#15101ee8;text-align:left;padding:12px 10px;min-height:53px;color:#e6dcf4;font-size:12px;line-height:1.35;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+.vx109-chat .vx109-prompts button:hover{border-color:#8054c3;background:#231537}
+.vx109-chat .vx109-prompts button svg{flex-shrink:0;color:#a781e9}
+.vx109-chat .vx109-particles{position:absolute;width:min(100%,780px);height:min(80%,550px);left:50%;top:42%;transform:translate(-50%,-50%);opacity:.66;pointer-events:none;transition:opacity .2s}
+.vx109-chat .vx109-particles[data-discreto="true"]{opacity:.22}
+.vx109-chat .vx109-particles i{position:absolute;width:var(--d);height:var(--d);border-radius:50%;background:var(--c);box-shadow:0 0 5px var(--c);opacity:.65}
+.vx109-chat .vx109-particles[data-ativo="true"] i{animation:vx109-drift 12s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes vx109-drift{0%{transform:translate3d(-6px,3px,0);opacity:.32}100%{transform:translate3d(9px,-9px,0);opacity:.8}}
+.vx109-chat .vx109-controls{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 7px}
+.vx109-chat .vx109-controls select,.vx109-chat .vx109-tool{height:36px;border:1px solid #3f2d56;border-radius:9px;background:#140e1d;color:#daccf0;font:inherit;font-size:12px}
+.vx109-chat .vx109-controls select{padding:4px 6px;max-width:132px}
+.vx109-chat .vx109-tool{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+.vx109-chat .vx109-tool[aria-pressed=true]{background:#33205b;color:#e9dcff;border-color:#9161e8}
+.vx109-chat .vx109-tool:disabled{opacity:.45;cursor:default}
+.vx109-chat .vx109-status{color:#c7b5e7;display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0;line-height:1.5}
+.vx109-chat .vx109-status .typing{margin:0;padding:0}
+.vx109-chat .chat-input-wrap{padding:12px 16px;background:#09060e;border-top:1px solid #281d35}
+.vx109-chat .chat-input-outer,.vx109-chat .v7-search-row{width:100%;max-width:850px;margin-left:auto;margin-right:auto}
+.vx109-chat .chat-input-wrap .chat-input-box{border-radius:18px;background:#100b19;border-color:#3d2a54;box-shadow:none}
+.vx109-chat .chat-textarea{color:#f0e9fc;line-height:1.5}
+.vx109-chat .vx107-follow{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.vx109-chat .vx107-follow button{font-size:11px;min-height:30px;border-radius:99px}
+.vx109-chat .vx109-sources{margin:16px 0 5px;max-width:100%;min-width:0}
+.vx109-chat .vx109-source-title{display:flex;align-items:center;gap:7px;font-size:12px;color:#d1bdf3;margin-bottom:8px}
+.vx109-chat .vx109-source-title span{color:#b1a2c6;font-size:11px}
+.vx109-chat .vx109-source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:7px}
+.vx109-chat .vx109-source-grid a{min-width:0;display:flex;flex-direction:column;gap:6px;padding:10px;background:#15101e;border:1px solid #3b2a50;text-decoration:none;border-radius:10px;color:#eee3ff}
+.vx109-chat .vx109-source-grid a:hover{border-color:#8962cf}
+.vx109-chat .vx109-source-grid a b{font-size:12px;line-height:1.4;overflow-wrap:anywhere;font-weight:600}
+.vx109-chat .vx109-domain{font-size:10px;color:#bba2e4;display:flex;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere}
+.vx109-chat .vx109-domain svg{flex-shrink:0}
+.vx109-chat .vx109-source-grid small{font-size:10px;color:#b4a6c9}
+.vx109-lab{position:fixed;inset:0;margin:auto;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);color:#f1e9fc;background:#130e1c;border:1px solid #593a7f;border-radius:18px;padding:0;overflow:auto;z-index:2000;box-shadow:0 24px 90px #000a}
+.vx109-lab::backdrop{background:#050309cc}
+.vx109-lab-inner{display:grid;gap:10px;padding:18px}
+.vx109-lab header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vx109-lab header strong{font-size:18px;color:#f2eaff}
+.vx109-lab header small{display:block;font-size:11px;color:#b9aacd;margin-top:3px}
+.vx109-lab p{margin:0;font-size:12px;color:#c5b8da;line-height:1.5}
+.vx109-lab label{font-size:12px;font-weight:600;color:#ddd0f0}
+.vx109-lab textarea,.vx109-lab pre{padding:12px;margin:0;background:#08060d;color:#e4d9f4;border:1px solid #49335f;border-radius:10px;min-width:0;width:100%;box-sizing:border-box;font:13px/1.5 monospace;overflow:auto}
+.vx109-lab textarea{resize:vertical;max-height:35dvh}
+.vx109-lab pre{max-height:24dvh;white-space:pre-wrap;overflow-wrap:anywhere;min-height:52px;color:#a9e6cf}
+.vx109-lab pre[data-erro=true]{color:#ffbdc6}
+.vx109-lab-actions{display:flex;gap:8px}
+.vx109-lab-actions button{border:1px solid #533b73;border-radius:9px;background:#20142e;color:#eee3ff;min-height:40px;padding:8px 15px;cursor:pointer}
+.vx109-lab-actions button.vx109-run{flex:1;background:#7541d3;border-color:#8f5beb;color:white;font-weight:650}
+@media(max-width:600px){
+ .vx109-chat .vx-barra{padding:6px 10px;min-height:43px}
+ .vx109-chat .chat-messages{gap:20px}
+ .vx109-chat .chat-messages .md,.vx109-chat .chat-messages .msg-row:not(.user) .msg-bubble.bot{font-size:14px;line-height:1.65}
+ .vx109-chat .vx109-welcome{padding:10px 3px;gap:13px}
+ .vx109-chat .vx109-mark{width:53px;height:53px;border-radius:18px;font-size:19px}
+ .vx109-chat .vx109-welcome p{font-size:12px}
+ .vx109-chat .vx109-prompts{gap:6px}
+ .vx109-chat .vx109-prompts button{font-size:11px;min-height:45px;padding:8px}
+ .vx109-chat .vx109-icon{width:40px;height:40px;flex-basis:40px}
+ .vx109-chat .vx109-controls{gap:4px;margin-bottom:5px}
+ .vx109-chat .vx109-tool{padding:4px 7px}
+ .vx109-chat .vx109-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vx109-chat .vx109-controls select{max-width:136px;min-width:127px}
+ .vx109-chat .v7-search-row{font-size:10px;line-height:1.4}
+ .vx109-lab-inner{padding:13px}
+}
+@media(max-width:359px){.vx109-chat .vx109-tool{font-size:11px;padding:3px 5px;gap:3px}.vx109-chat .vx109-tool svg{width:14px}.vx109-chat .vx109-controls select{max-width:125px;min-width:125px}.vx109-chat .vx109-source-grid{grid-template-columns:1fr}}
+@media(max-height:520px){.vx109-chat .vx109-welcome{justify-content:flex-start}.vx109-chat .vx109-mark{display:none}}
+@media(prefers-reduced-motion:reduce){.vx109-chat .vx109-particles i{animation:none!important}.vx109-chat .msg-row{animation:none!important}}
+
+/* V10.8.1 com narrador V89 ou personalizado: conservar os próprios
+   comandos e estados de reprodução, sem alterar a função de voz. */
+.vx109-chat .vx109-voz-preservada{display:inline-flex;align-items:center;max-width:100%;min-width:0}
+.vx109-chat .vx109-voz-preservada>div:not(.vx109-narrar){margin-top:0!important}
+.vx109-chat .vx109-voz-preservada button:not(.vx109-icon){margin:0!important;min-height:38px;max-width:100%;font-size:11px!important;padding:4px 7px!important;border-radius:9px!important;line-height:1.3!important;}
