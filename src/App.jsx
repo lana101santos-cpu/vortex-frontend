@@ -1,3 +1,4 @@
+import {Previa111,Painel111} from "./Vortex111.jsx";
 import {Marca110,Modelos110,Recarga110,Preferencia110,nome110,vision110} from "./Vortex110.jsx";
 import {Acoes109,Fontes109,Icon109,Lab109,Particulas109,TestarCodigo109} from "./VortexChat109.jsx";
 import {nomeConta109,separarFontes109,saudacao109} from "./vortexLab109.mjs";
@@ -109,6 +110,30 @@ function vortexHeaders(extra={}) {
 
 // V10.4: timeout, mensagens amigáveis e sem reenvio automático.
 function erroChat104(status,detail=""){
+  const avisos={
+    VX_OCUPADO:"Todas as vagas do chat gratuito estão ocupadas. Aguarde alguns segundos e reenvie sua pergunta.",
+    VX_EM_CURSO:"Sua conta já tem uma mensagem em processamento. Aguarde a resposta.",
+    VX_RITMO:"O chat gratuito atingiu o ritmo permitido pelo provedor. Aguarde antes de reenviar.",
+    VX_PROVEDOR:"O modelo atingiu um limite temporário. Aguarde ou escolha outro modelo.",
+    VX_TEMPO:"O modelo demorou demais. Tente uma pergunta mais curta ou escolha outro modelo.",
+    VX_MODELO:"Esse modelo está indisponível. Atualize a lista ou escolha outro.",
+    VX_CONTA:"O provedor recusou o acesso do Vortex. Avise o suporte.",
+    VX_DIVERGENTE:"A resposta veio de outro modelo e foi descartada. Escolha outro ou tente mais tarde.",
+    VX_FORMATO:"O modelo enviou uma resposta incompleta. Tente novamente ou escolha outro.",
+    VX_INDISPONIVEL:"O provedor está instável. Aguarde ou escolha outro modelo."
+  };
+  if(Object.hasOwn(avisos,detail))return avisos[detail];
+  if(status===429&&detail.startsWith("Você usou as 100"))return "Você usou as 100 mensagens de hoje. A cota renova à meia-noite de Brasília.";
+  if(status>=500){
+    if(detail.includes("HTTP 429"))return avisos.VX_PROVEDOR;
+    if(detail.includes("outro_modelo"))return avisos.VX_DIVERGENTE;
+    if(detail.includes("HTTP 404"))return avisos.VX_MODELO;
+    if(detail.includes("tempo_esgotado")||status===504)return avisos.VX_TEMPO;
+    if(/OPENROUTER_API_KEY|sem_configuracao|limite da conta/.test(detail))return avisos.VX_CONTA;
+    if(/cota diária|limite diário/.test(detail))return "Não foi possível verificar sua cota agora. Consulte o saldo de mensagens antes de reenviar.";
+    if(/vazia|formato|sem_id/.test(detail)||status===502)return avisos.VX_FORMATO;
+    if(detail.startsWith("Os modelos de chat"))return avisos.VX_INDISPONIVEL;
+  }
   if(status===428)return detail||"Informe a cidade e o estado.";
   if(status===401)return "Sua sessão expirou. Entre novamente para continuar.";
   if(status===429)return "Limite ou capacidade temporariamente atingidos. Confira a cota e tente mais tarde.";
@@ -3123,7 +3148,7 @@ function Compartilhar107({texto}){
 
 function RespostaChat109({texto}){
   const r=separarFontes109(texto);
-  return <><Md text={r.texto} laboratorio109/><Fontes109 fontes={r.fontes}/></>;
+  return <><Md text={r.texto} laboratorio109/><Previa111 texto={r.texto}/><Fontes109 fontes={r.fontes}/></>;
 }
 function VortexChat({abrir110,usuario,conversaInicialV6,loadingAuth}) {
   const [orbitaAtiva102,mudarOrbita102]=useMovimento102();
@@ -8912,7 +8937,7 @@ function VortexContaV7({usuario,prefs,nome,setNome,salvar,sair,saldo,navTo,aviso
       <label>Nome completo (Google)<input value={usuario.nome||""} readOnly/></label><label>Como o Vortex deve chamar você?<input value={nome} maxLength={60} onChange={e=>setNome(e.target.value)} placeholder="Seu nome ou apelido"/></label>
       <label>Área de atuação<select value={ocupacao} onChange={e=>setOcupacao(e.target.value)}><option value="">Selecionar</option>{["Estudante","Criador de conteúdo","Tecnologia","Educação","Marketing","Empreendedorismo","Outra"].map(x=><option key={x}>{x}</option>)}</select></label>
       <button className="v7-primary" type="button" disabled={!nome.trim()} onClick={()=>{salvar({nome:nome.trim(),ocupacao});}}>Salvar perfil</button></article>}
-    {tab==="preferencias"&&<article><h2>Personalize seu assistente</h2><PreferenciaFundo103/><Seletor89/><label>Personalidade<select value={prefs.personalidade||"Equilibrada"} onChange={e=>salvar({personalidade:e.target.value})}>{V6_PERSONALIDADES.map(p=><option key={p}>{p}</option>)}</select></label><label className="v7-check"><input type="checkbox" checked={prefs.cumprimentar!==false} onChange={e=>salvar({cumprimentar:e.target.checked})}/> Cumprimentar pelo nome</label><label className="v7-check"><input type="checkbox" checked={prefs.pesquisaAuto!==false} onChange={e=>salvar({pesquisaAuto:e.target.checked})}/> Pesquisar automaticamente informações atuais</label><p>Quando houver pesquisa, a pergunta atual será enviada ao provedor de busca. Nas fotos, o Vortex pode consultar uma descrição do objeto quando faltar informação.</p><Preferencia110 key={usuario?.id} uid={usuario?.id} auto={prefs.pesquisaAuto!==false}/></article>}
+    {tab==="preferencias"&&<article><Painel111 key={usuario.id} base={BACKEND} headers={vortexHeaders}/><h2>Personalize seu assistente</h2><PreferenciaFundo103/><Seletor89/><label>Personalidade<select value={prefs.personalidade||"Equilibrada"} onChange={e=>salvar({personalidade:e.target.value})}>{V6_PERSONALIDADES.map(p=><option key={p}>{p}</option>)}</select></label><label className="v7-check"><input type="checkbox" checked={prefs.cumprimentar!==false} onChange={e=>salvar({cumprimentar:e.target.checked})}/> Cumprimentar pelo nome</label><label className="v7-check"><input type="checkbox" checked={prefs.pesquisaAuto!==false} onChange={e=>salvar({pesquisaAuto:e.target.checked})}/> Pesquisar automaticamente informações atuais</label><p>Quando houver pesquisa, a pergunta atual será enviada ao provedor de busca. Nas fotos, o Vortex pode consultar uma descrição do objeto quando faltar informação.</p><Preferencia110 key={usuario?.id} uid={usuario?.id} auto={prefs.pesquisaAuto!==false}/></article>}
     {tab==="seguranca"&&<article><h2>Conta e acesso</h2><label>E-mail vinculado<input value={usuario.email||""} readOnly/></label><div className="v7-detail"><span>Provedor de login</span><strong>Google</strong></div><div className="v7-detail"><span>Sessão neste navegador</span><strong>Ativa</strong></div><p>Gerencie senha, verificação em duas etapas e dispositivos na sua conta Google. O Vortex ainda não possui um painel próprio de sessões nem exclusão automatizada.</p><a className="v7-primary" href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer">Segurança da conta Google</a><div className="v7-detail"><span>Precisa excluir sua conta?</span><button onClick={()=>navTo("suporte")}>Falar com suporte</button></div><button className="v7-danger" onClick={sair}>Sair desta conta</button></article>}
     {tab==="creditos"&&<article><h2>Saldo disponível</h2><div className="v7-balance">⚡ {saldo===null?"—":Number(saldo).toLocaleString("pt-BR")}</div><p>{saldo===null?"Consultando o servidor…":"O chat Free inclui até 100 mensagens gratuitas por dia. Os créditos são destinados aos recursos pagos; não são concedidos créditos iniciais."}</p>{usuario.saldo_em_revisao&&<p role="status">Há um saldo antigo em outra base de dados. O suporte deve reconciliá-lo antes de usar os créditos.</p>}<button className="v7-primary" onClick={()=>navTo("creditos")}>Ver planos e créditos</button></article>}
     </>}
