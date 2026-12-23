@@ -1,5 +1,5 @@
 import React, {useEffect,useRef,useState} from "react";
-import eclipse from "./vortex-eclipse110.svg";
+import eclipse from "./vortex-orbita113.webp";
 import "./vortex110.css";
 
 export function Marca110({size=24}){
@@ -23,33 +23,49 @@ export function Preferencia110({uid,auto}){
     try{localStorage.setItem(chave(uid),e.target.checked?"sim":"nao");set(e.target.checked);alerta("")}
     catch{alerta("Não foi possível salvar a permissão neste navegador.")}
   }}/> Buscar imagens semelhantes com o Google Cloud Vision</label>
-  <p>Se faltar informação sobre um objeto público, esta opção permite enviar a foto ao Google Cloud Vision, além da análise do Gemini. Vale para esta conta neste navegador. Deixe desligada para pesquisar só por descrição. Evite anexar dados pessoais.</p>{aviso&&<small role="alert">{aviso}</small>}</>;
+  <p>Permite pesquisar por foto quando necessário.</p><details><summary>Saiba mais</summary><p>Se faltar informação sobre um objeto público, a foto pode ser enviada ao Google Cloud Vision, além do Gemini. Vale para esta conta neste navegador. Desligue para pesquisar só pela descrição. Evite anexar dados pessoais.</p></details>{aviso&&<small role="alert">{aviso}</small>}</>;
 }
-export function Modelos110({modo,mudar,modelos,anexo,ocupado,erro}){
+export function MenuIcon113({tipo}){
+  const paths={chat:"M4 4h16v13H9l-5 4V4Z",imagens:"M3 4h18v16H3z M3 16l6-6 4 4 3-3 5 5 M15 8h.01",videos:"M3 5h18v14H3z M10 9l5 3-5 3z",voz:"M9 4a3 3 0 0 1 6 0v8a3 3 0 0 1-6 0z M5 10v2a7 7 0 0 0 14 0v-2 M12 19v3 M9 22h6",musica:"M9 18V5l11-2v13 M9 18a3 3 0 1 1-3-3h3 M20 16a3 3 0 1 1-3-3h3",suporte:"M4 13V9a8 8 0 0 1 16 0v4 M4 12h3v6H4z M17 12h3v6h-3z M17 20h-5",instalar:"M5 18v3h14v-3 M12 3v13 M7 11l5 5 5-5",historico_chat:"M3 12a9 9 0 1 0 3-7 M3 4v8h8 M12 7v5l3 2",biblioteca:"M3 6h7l2 2h9v12H3z",creditos:"M12 2L3 9l9 13 9-13z M3 9h18 M8 9l4 13 4-13",config:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"};
+  return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={paths[tipo]||paths.chat}/></svg>;
+}
+export function Modelos110({modo,mudar,modelos,versoes=[],anexo,ocupado,erro,atualizar}){
   const painel=useRef(null),abrir=useRef(null);
+  const [grupo,setGrupo]=useState(""),[busca,setBusca]=useState("");
   const atual=modelos.find(m=>m.id===modo);
   const titulo=anexo?"Anexo":modo==="auto"?"Vortex Auto":modo==="pensar"?"Pensar":atual?.curto||"Indisponível";
+  const familia=m=>m.familia||(m.empresa==="OpenAI"?"GPT":m.empresa==="Anthropic"?"Claude":m.empresa==="Google"?(/^gemma/i.test(m.nome)?"Gemma":"Gemini"):m.empresa);
+  const familias=[...new Set(["GPT","Claude","Gemini","DeepSeek",...modelos.map(familia),...versoes.map(m=>m.familia)])].filter(Boolean);
+  const filtra=m=>String(m.nome).toLocaleLowerCase().includes(busca.trim().toLocaleLowerCase());
+  const abrirGrupo=g=>{setGrupo(g);setBusca("")};
   const linha=(id,nome,descricao,tag,icone)=><button type="button" key={id} aria-pressed={modo===id} onClick={()=>{mudar(id);painel.current.close()}}>
     <i>{icone||<Marca110 size={23}/>}</i><span><b>{nome}</b><small>{descricao}</small></span>
     {tag&&<em>{tag}</em>}{modo===id&&<strong>✓</strong>}</button>;
+  const seleciona=m=>linha(m.id,m.nome,m.empresa,m.tipo==="pago"?m.custo+" cr":"Grátis",familia(m).slice(0,1));
+  const disponiveis=modelos.filter(m=>familia(m)===grupo&&filtra(m));
+  const bloqueados=versoes.filter(m=>m.familia===grupo&&filtra(m));
   return <div className="v6-modelo vx-escolha">
     <button className="vx-gatilho v110-trigger" type="button" ref={abrir} disabled={anexo||ocupado} aria-label={"Escolher modelo, "+titulo} aria-haspopup="dialog" onClick={()=>{
-      const d=painel.current,r=abrir.current.getBoundingClientRect();
+      abrirGrupo("");const d=painel.current,r=abrir.current.getBoundingClientRect();
       d.style.setProperty("--left",Math.max(12,Math.min(innerWidth-384,r.right-360))+"px");
       d.style.setProperty("--bot",Math.max(12,Math.min(innerHeight-r.top+12,innerHeight-662))+"px");
-      d.showModal();d.querySelector('[aria-pressed="true"]')?.focus();
+      d.showModal();
     }}><Marca110 size={20}/><span>{titulo}</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 6l5 5 5-5"/></svg></button>
-    <dialog className="v110-dialog" aria-label="Modelos de conversa" ref={painel} onClose={()=>abrir.current?.focus()} onClick={e=>{if(e.target===painel.current)painel.current.close()}}>
-      <div><header>Escolher modelo<button type="button" aria-label="Fechar modelos" onClick={()=>painel.current.close()}>×</button></header>
-      {linha("auto","Vortex Auto","Seleciona a IA da conversa.")}
-      {linha("pensar","Pensar","Confere os passos antes de responder.",null,"∴")}
-      {["free","pago"].map(grupo=>{
-        const a=modelos.filter(m=>m.tipo===grupo);
-        return a.length?<section key={grupo}><h4>{grupo==="free"?"Grátis · cota diária":"Com créditos · por resposta"}</h4>
-          {a.map(m=>linha(m.id,m.nome,m.empresa,m.tipo==="pago"?m.custo+" cr":null,m.empresa.slice(0,1)))}</section>:null})}
-      {erro&&<p role="status">Catálogo temporariamente indisponível.</p>}
-      {!erro&&!modelos.length&&<p>Sem outros modelos habilitados.</p>}
-      <p>O modelo escolhido vale para o texto. O Gemini analisa os anexos.</p></div>
+    <dialog className="v110-dialog v113-dialog" aria-label="Modelos de conversa" ref={painel} onClose={()=>abrir.current?.focus()} onClick={e=>{if(e.target===painel.current)painel.current.close()}}>
+      <div><header>{grupo?<button className="v113-voltar" type="button" aria-label="Voltar às famílias" onClick={()=>abrirGrupo("")}>‹</button>:null}<span>{grupo||"Escolher IA"}</span><button type="button" aria-label="Fechar modelos" onClick={()=>painel.current.close()}>×</button></header>
+      {!grupo?<>{linha("auto","Vortex Auto","Seleciona a IA da conversa.")}{linha("pensar","Pensar","Confere os passos antes de responder.",null,"∴")}
+      <h4>Modelos por família</h4>
+      {familias.map(g=>{const n=modelos.filter(m=>familia(m)===g).length;return <button className="v113-familia" key={g} type="button" onClick={()=>abrirGrupo(g)}><i>{g.slice(0,1)}</i><span><b>{g}</b><small>{n? n+" disponíveis":"Nenhum habilitado"}</small></span><strong>›</strong></button>})}
+      </>:<><input className="v113-busca" aria-label="Buscar versões" placeholder="Buscar versões" value={busca} onChange={e=>setBusca(e.target.value)}/>
+      {disponiveis.length>0&&<h4>Disponíveis para conversar</h4>}
+      {disponiveis.map(seleciona)}
+      {bloqueados.length>0&&<h4>No catálogo · ainda indisponíveis</h4>}
+      {bloqueados.map(m=><div className="v113-bloqueado" key={m.modelo}><span><b>{m.nome}</b><small>{m.motivo}</small></span><span aria-hidden="true">–</span></div>)}
+      {!disponiveis.length&&!bloqueados.length&&<p>{busca?"Nenhuma versão corresponde à busca.":"Nenhuma versão disponível nesta sessão."}</p>}
+      </>}
+      {erro&&<p role="status">Não foi possível atualizar o catálogo. Vortex Auto continua disponível quando o serviço estiver ativo.</p>}
+      <button className="v113-refresh" type="button" onClick={atualizar}>Atualizar catálogo</button>
+      <p>O modelo escolhido vale para texto. Os anexos são analisados pelo Gemini.</p></div>
     </dialog>
   </div>;
 }
@@ -70,7 +86,7 @@ export function Recarga110({uid,base,headers,ativo,atualizar}){
         if(!vivo)return;
         if(!r.ok||String(d.usuario_id)!==String(uid))throw Error();
         lista(d.pacotes||[]);modoSet(d.ambiente||"");
-        dizer(d.ambiente?"":"Recarga indisponível no momento.");
+        dizer(d.ambiente?"":"Recargas temporariamente indisponíveis. Nenhuma cobrança será iniciada.");
         const ref=localStorage.getItem(pendente);
         if(!ref||!/^[a-f0-9]{32}$/.test(ref))return;
         const s=await fetch(base+"/v110/pedido/"+ref,{headers:headers(),cache:"no-store",credentials:"include",signal:c.signal});
@@ -83,7 +99,7 @@ export function Recarga110({uid,base,headers,ativo,atualizar}){
         }else if(["cancelado","estornado","revisao"].includes(x.estado)){
           localStorage.removeItem(pendente);dizer("Pedido em "+({cancelado:"cancelamento",estornado:"estorno",revisao:"revisão"}[x.estado])+". Consulte as movimentações.");
         }else dizer("Pedido aguardando confirmação. Confira o saldo antes de pagar de novo.");
-      }catch{if(vivo)dizer("Não foi possível consultar as recargas agora.")}
+      }catch{if(vivo)dizer("Não foi possível consultar as recargas agora. Use Verificar recarga para tentar novamente.")}
       finally{clearTimeout(timer)}
     }
     obter();return()=>{vivo=false;c.abort();controller.current?.abort();clearTimeout(timer)}

@@ -1,5 +1,5 @@
 import {Previa111,Painel111} from "./Vortex111.jsx";
-import {Marca110,Modelos110,Recarga110,Preferencia110,nome110,vision110} from "./Vortex110.jsx";
+import {Marca110,MenuIcon113,Modelos110,Recarga110,Preferencia110,nome110,vision110} from "./Vortex110.jsx";
 import {Acoes109,Fontes109,Icon109,Lab109,Particulas109,TestarCodigo109} from "./VortexChat109.jsx";
 import {nomeConta109,separarFontes109,saudacao109} from "./vortexLab109.mjs";
 import VortexSuporte108 from "./VortexSuporte108.jsx";
@@ -109,11 +109,35 @@ function vortexHeaders(extra={}) {
 
 
 // V10.4: timeout, mensagens amigáveis e sem reenvio automático.
+function AvisoFree112({texto}){
+  const [agora,setAgora]=useState(Date.now());
+  const m=/^VX112_(LOCAL|CONTA|MODELO|DIA|INCERTO):(\d+)$/.exec(texto);
+  const fim=m?Number(m[2]):0;
+  useEffect(()=>{
+    if(!fim)return;
+    setAgora(Date.now());
+    const timer=setInterval(()=>{setAgora(Date.now());if(Date.now()>=fim)clearInterval(timer)},1000);
+    return ()=>clearInterval(timer);
+  },[fim]);
+  if(!m)return <span>{texto}</span>;
+  const msg={
+    LOCAL:"Muitas tentativas no Vortex neste minuto.",
+    CONTA:"O serviço de IA sinalizou um limite compartilhado.",
+    MODELO:"O modelo está ocupado. Você pode escolher outro.",
+    DIA:"O serviço de IA informou limite diário. A renovação depende do provedor.",
+    INCERTO:"O serviço pediu uma pausa sem identificar a causa."
+  }[m[1]];
+  const n=Math.max(0,Math.ceil((fim-agora)/1000));
+  const tempo=Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+  return <span>{msg} {n>0?"Pausa do Vortex — "+tempo:"Pausa encerrada. Confira a disponibilidade antes de reenviar."}</span>;
+}
 function erroChat104(status,detail=""){
+  const pausa=/^VX112_(LOCAL|CONTA|MODELO|DIA):(\d{1,6})$/.exec(detail);
+  if(status===429&&pausa)return "VX112_"+pausa[1]+":"+(Date.now()+Number(pausa[2])*1000);
   const avisos={
     VX_OCUPADO:"Todas as vagas do chat gratuito estão ocupadas. Aguarde alguns segundos e reenvie sua pergunta.",
     VX_EM_CURSO:"Sua conta já tem uma mensagem em processamento. Aguarde a resposta.",
-    VX_RITMO:"O chat gratuito atingiu o ritmo permitido pelo provedor. Aguarde antes de reenviar.",
+    VX_RITMO:"O serviço pediu uma pausa sem informar qual limite foi atingido. Aguarde antes de reenviar.",
     VX_PROVEDOR:"O modelo atingiu um limite temporário. Aguarde ou escolha outro modelo.",
     VX_TEMPO:"O modelo demorou demais. Tente uma pergunta mais curta ou escolha outro modelo.",
     VX_MODELO:"Esse modelo está indisponível. Atualize a lista ou escolha outro.",
@@ -995,7 +1019,7 @@ const PAGE_META = {
 
   tendencias:{title:"Tendências Virais",sub:"2026"},imagens:{title:"Gerador de Imagens",sub:"IA Generativa"},
 
-  videos:{title:"Gerador de Vídeos",sub:"Vortex Studio"},voz:{title:"Clonagem de Voz",sub:"ElevenLabs"},
+  videos:{title:"Gerador de Vídeos",sub:"Vortex Studio"},voz:{title:"Voz IA",sub:"Texto em voz"},
 
   
 
@@ -3210,18 +3234,21 @@ function VortexChat({abrir110,usuario,conversaInicialV6,loadingAuth}) {
   useEffect(()=>{vivo104.current=true;return()=>{vivo104.current=false;};},[]);
   const [modo102,setModo102]=useState("auto");
   const [modelos103,setModelos103]=useState([]);
+  const [versoes113,setVersoes113]=useState([]);
+  const [ciclo113,setCiclo113]=useState(0);
   const [erro110,setErro110]=useState(false);
   const escolhido110=modelos103.find(m=>m.id===modo102);
   useEffect(()=>{
+    setModelos103([]);setVersoes113([]);setErro110(false);
     if(!usuario?.id)return;
-    const c=new AbortController(),tm=setTimeout(()=>c.abort(),16000);
+    const c=new AbortController(),tm=setTimeout(()=>{setErro110(true);c.abort()},16000);
     fetch(BACKEND+"/v110/catalogo",{headers:vortexHeaders(),credentials:"include",cache:"no-store",signal:c.signal})
       .then(async r=>{if(!r.ok)throw Error();const d=await r.json();
         if(String(d.usuario_id)!==String(usuario.id)||!Array.isArray(d.modelos))throw Error();
-        if(!c.signal.aborted){setModelos103(d.modelos);setErro110(false);}
-      }).catch(()=>setErro110(true)).finally(()=>clearTimeout(tm));
+        if(!c.signal.aborted){setModelos103(d.modelos);setVersoes113(Array.isArray(d.versoes113)?d.versoes113:[]);setErro110(d.catalogo113_ok===false);}
+      }).catch(()=>{if(!c.signal.aborted)setErro110(true)}).finally(()=>clearTimeout(tm));
     return()=>{clearTimeout(tm);c.abort()};
-  },[usuario?.id]);
+  },[usuario?.id,ciclo113]);
   // V8.1: somente solicita localização após resposta 428 de uma consulta meteorológica.
   const geracaoLocalV8=useRef(0);
   useEffect(()=>{return()=>{geracaoLocalV8.current++;leitura107.current++;};},[usuario?.id]);
@@ -3666,7 +3693,7 @@ function VortexChat({abrir110,usuario,conversaInicialV6,loadingAuth}) {
         <div className="chat-input-wrap">
 
           <div className="chat-input-outer">
-            {falha104&&<div className="vx104-alert" role="alert"><span>{falha104.mensagem}</span>{falha104.texto&&<button type="button" onClick={()=>{if(!input||input===falha104.texto||window.confirm("Substituir o rascunho pela pergunta anterior?")){setInput(falha104.texto);taRef.current?.focus();}}}>Recuperar pergunta</button>}<button type="button" onClick={()=>setFalha104(null)} aria-label="Dispensar aviso">×</button></div>}
+            {falha104&&<div className="vx104-alert" role="alert"><AvisoFree112 texto={falha104.mensagem}/>{falha104.texto&&<button type="button" onClick={()=>{if(!input||input===falha104.texto||window.confirm("Substituir o rascunho pela pergunta anterior?")){setInput(falha104.texto);taRef.current?.focus();}}}>Recuperar pergunta</button>}<button type="button" onClick={()=>setFalha104(null)} aria-label="Dispensar aviso">×</button></div>}
             {captura&&<CapturaV6 key={captura} modo={captura} onClose={()=>{setCaptura(null);}} onFile={f=>{carregarArquivoChat(f);}}/>} 
 
             {chatFile&&(
@@ -3710,7 +3737,7 @@ function VortexChat({abrir110,usuario,conversaInicialV6,loadingAuth}) {
 
                 onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();enviar();}}}/>
 
-              <Modelos110 erro={erro110} modo={modo102} mudar={setModo102} modelos={modelos103} anexo={!!chatFile} ocupado={loading}/>
+              <Modelos110 versoes={versoes113} atualizar={()=>setCiclo113(x=>x+1)} erro={erro110} modo={modo102} mudar={setModo102} modelos={modelos103} anexo={!!chatFile} ocupado={loading}/>
 
 <button type="button" disabled={loading} className="v6-mic" aria-label="Gravar áudio" title="Gravar áudio" onClick={()=>{setMenuAnexo(false);setCaptura("audio");}}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button>
 <button type="button" aria-label="Enviar mensagem" className="chat-send" onClick={()=>enviar()} disabled={loading||(!input.trim()&&!chatFile)}>
@@ -7508,7 +7535,7 @@ function GeradorVideos({uid,inicial=""}){
       <div className="v105-editor">
         <div className="v105-section">
           <label className="v105-label">Modelo de vídeo</label>
-          {lista===null?<div className="v105-notice" role="status">Consultando modelos disponíveis…</div>:ids.length?<div className="v105-grid">{ids.map(k=><button type="button" className="v105-card" key={k} aria-pressed={id===k} disabled={bloqueado} onClick={()=>escolherModelo(k)}><div className="v105-modeltitle"><strong>{lista[k].nome}</strong>{id===k&&<span><IconVideo105 tipo="check" size={17}/></span>}</div><small>{lista[k].modos.map(m=>MODOS_VIDEO105[m].nome).join(" · ")}</small><span className="v105-modelprice">{lista[k].preco} créditos</span></button>)}</div>:<div className="v105-notice" role="status">{erroCat||"Nenhum modelo de vídeo ativo."}<p>Você pode preparar o rascunho sem cobrança. Atualize os modelos quando o serviço estiver disponível.</p></div>}
+          {lista===null?<div className="v105-notice" role="status">Consultando modelos disponíveis…</div>:ids.length?<div className="v105-grid">{ids.map(k=><button type="button" className="v105-card" key={k} aria-pressed={id===k} disabled={bloqueado} onClick={()=>escolherModelo(k)}><div className="v105-modeltitle"><strong>{lista[k].nome}</strong>{id===k&&<span><IconVideo105 tipo="check" size={17}/></span>}</div><small>{lista[k].modos.map(m=>MODOS_VIDEO105[m].nome).join(" · ")}</small><span className="v105-modelprice">{lista[k].preco} créditos</span></button>)}</div>:<div className="v105-notice" role="status">{erroCat||"Vídeos IA — em breve."}<p>Você pode preparar o rascunho sem cobrança. Atualize os modelos quando o serviço estiver disponível.</p></div>}
         </div>
         {c&&<div className="v105-section"><span className="v105-label">Como deseja criar?</span><div className="v105-grid">{c.modos.map(k=><button type="button" className="v105-card" key={k} aria-pressed={modo===k} disabled={bloqueado} onClick={()=>{M(k);E("");}}><span className="v105-modeicon"><IconVideo105 tipo={MODOS_VIDEO105[k].ico}/><strong>{MODOS_VIDEO105[k].nome}</strong></span><small>{MODOS_VIDEO105[k].desc}</small></button>)}</div></div>}
         <div className="v105-section"><div className="v105-flex"><label className="v105-label" htmlFor="v105-prompt">Descrição da cena</label><small className="v105-subtle">{txt.length}/1200</small></div><textarea id="v105-prompt" className="v105-field" rows={4} value={txt} disabled={bloqueado} maxLength={1200} placeholder="Ex.: A câmera se aproxima de uma cidade futurista ao anoitecer, luzes violetas e movimento suave…" onChange={e=>T(e.target.value)}/><p>{modo==="som"?"Inclua o ambiente sonoro e as falas desejadas. O modelo pode variar na pronúncia e na sincronia.":"Descreva o cenário, o movimento da câmera e a ação."}</p></div>
@@ -7576,13 +7603,15 @@ function ClonadorVoz({inicial=""}) {
 
 
   const [pronta,ativar]=useState(null);
+  const [consultaVoz113,setConsultaVoz113]=useState(0);
   useEffect(()=>{
-    const c=new AbortController();
+    ativar(null);
+    const c=new AbortController(),tm=setTimeout(()=>{ativar(false);c.abort()},12000);
     fetch(BACKEND+"/v110/catalogo",{headers:vortexHeaders(),credentials:"include",cache:"no-store",signal:c.signal}).then(async r=>{
       const d=await r.json();if(!c.signal.aborted)ativar(r.ok&&d.voz===true)
-    }).catch(()=>{if(!c.signal.aborted)ativar(false)});
-    return()=>c.abort();
-  },[]);
+    }).catch(()=>{if(!c.signal.aborted)ativar(false)}).finally(()=>clearTimeout(tm));
+    return()=>{clearTimeout(tm);c.abort()};
+  },[consultaVoz113]);
   return <section className="s110">
     <header><Marca110 size={43}/>VORTEX STUDIO</header>
     <h1>Texto em <em>voz</em></h1>
@@ -7593,6 +7622,7 @@ function ClonadorVoz({inicial=""}) {
       <div className="meta110"><span>Voz Vortex · MP3</span><span>{texto.length} / 1.200</span></div>
     </div>
     <p>{pronta===null?"Verificando a voz…":pronta?"Ao gerar, o texto é enviado à ElevenLabs.":"Narração indisponível nesta sessão. Você pode preparar o texto."}</p>
+    {pronta===false&&<button type="button" className="vx104-copy" onClick={()=>setConsultaVoz113(x=>x+1)}>Verificar disponibilidade</button>}
     {erro&&<p role="alert">{erro}</p>}
     <button className="go110" onClick={gerar} disabled={!pronta||loading||!texto.trim()||texto.length>1200}>{loading?"Narrando…":"Gerar narração"}</button>
     {resultado&&<div className="result110"><audio src={resultado} controls/><div className="styles110"><a href={resultado} download="vortex-narracao.mp3">Baixar MP3</a><button onClick={()=>setResultado(null)}>Nova narração</button></div></div>}
@@ -8937,7 +8967,7 @@ function VortexContaV7({usuario,prefs,nome,setNome,salvar,sair,saldo,navTo,aviso
       <label>Nome completo (Google)<input value={usuario.nome||""} readOnly/></label><label>Como o Vortex deve chamar você?<input value={nome} maxLength={60} onChange={e=>setNome(e.target.value)} placeholder="Seu nome ou apelido"/></label>
       <label>Área de atuação<select value={ocupacao} onChange={e=>setOcupacao(e.target.value)}><option value="">Selecionar</option>{["Estudante","Criador de conteúdo","Tecnologia","Educação","Marketing","Empreendedorismo","Outra"].map(x=><option key={x}>{x}</option>)}</select></label>
       <button className="v7-primary" type="button" disabled={!nome.trim()} onClick={()=>{salvar({nome:nome.trim(),ocupacao});}}>Salvar perfil</button></article>}
-    {tab==="preferencias"&&<article><Painel111 key={usuario.id} base={BACKEND} headers={vortexHeaders}/><h2>Personalize seu assistente</h2><PreferenciaFundo103/><Seletor89/><label>Personalidade<select value={prefs.personalidade||"Equilibrada"} onChange={e=>salvar({personalidade:e.target.value})}>{V6_PERSONALIDADES.map(p=><option key={p}>{p}</option>)}</select></label><label className="v7-check"><input type="checkbox" checked={prefs.cumprimentar!==false} onChange={e=>salvar({cumprimentar:e.target.checked})}/> Cumprimentar pelo nome</label><label className="v7-check"><input type="checkbox" checked={prefs.pesquisaAuto!==false} onChange={e=>salvar({pesquisaAuto:e.target.checked})}/> Pesquisar automaticamente informações atuais</label><p>Quando houver pesquisa, a pergunta atual será enviada ao provedor de busca. Nas fotos, o Vortex pode consultar uma descrição do objeto quando faltar informação.</p><Preferencia110 key={usuario?.id} uid={usuario?.id} auto={prefs.pesquisaAuto!==false}/></article>}
+    {tab==="preferencias"&&<article><Painel111 key={usuario.id} base={BACKEND} headers={vortexHeaders}/><h2>Personalize seu assistente</h2><PreferenciaFundo103/><Seletor89/><label>Personalidade<select value={prefs.personalidade||"Equilibrada"} onChange={e=>salvar({personalidade:e.target.value})}>{V6_PERSONALIDADES.map(p=><option key={p}>{p}</option>)}</select></label><label className="v7-check"><input type="checkbox" checked={prefs.cumprimentar!==false} onChange={e=>salvar({cumprimentar:e.target.checked})}/> Cumprimentar pelo nome</label><label className="v7-check"><input type="checkbox" checked={prefs.pesquisaAuto!==false} onChange={e=>salvar({pesquisaAuto:e.target.checked})}/> Pesquisar automaticamente informações atuais</label><p>Consulta fontes atuais quando necessário.</p><details><summary>Saiba mais</summary><p>A pergunta atual será enviada ao provedor de busca. Nas fotos, o Vortex pode consultar uma descrição do objeto quando faltar informação.</p></details><Preferencia110 key={usuario?.id} uid={usuario?.id} auto={prefs.pesquisaAuto!==false}/></article>}
     {tab==="seguranca"&&<article><h2>Conta e acesso</h2><label>E-mail vinculado<input value={usuario.email||""} readOnly/></label><div className="v7-detail"><span>Provedor de login</span><strong>Google</strong></div><div className="v7-detail"><span>Sessão neste navegador</span><strong>Ativa</strong></div><p>Gerencie senha, verificação em duas etapas e dispositivos na sua conta Google. O Vortex ainda não possui um painel próprio de sessões nem exclusão automatizada.</p><a className="v7-primary" href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer">Segurança da conta Google</a><div className="v7-detail"><span>Precisa excluir sua conta?</span><button onClick={()=>navTo("suporte")}>Falar com suporte</button></div><button className="v7-danger" onClick={sair}>Sair desta conta</button></article>}
     {tab==="creditos"&&<article><h2>Saldo disponível</h2><div className="v7-balance">⚡ {saldo===null?"—":Number(saldo).toLocaleString("pt-BR")}</div><p>{saldo===null?"Consultando o servidor…":"O chat Free inclui até 100 mensagens gratuitas por dia. Os créditos são destinados aos recursos pagos; não são concedidos créditos iniciais."}</p>{usuario.saldo_em_revisao&&<p role="status">Há um saldo antigo em outra base de dados. O suporte deve reconciliá-lo antes de usar os créditos.</p>}<button className="v7-primary" onClick={()=>navTo("creditos")}>Ver planos e créditos</button></article>}
     </>}
@@ -9145,7 +9175,7 @@ export default function App() {
     <>
 
       <style>{STYLE}</style><style>{`@media(max-width:768px){.shell{height:100dvh!important;flex-direction:row!important}.shell>.sidebar{position:fixed!important;inset:0 auto 0 0!important;width:min(85vw,300px)!important;min-width:0!important;z-index:100!important;transform:translateX(-105%)!important}.shell>.sidebar.open{transform:translateX(0)!important}.shell>.main{width:100%;min-width:0}.shell .topbar{padding:8px!important;gap:6px!important}.shell .topbar-right{display:flex!important;flex-shrink:0!important}.shell .topbar-right .pill-purple{display:inline-flex!important;flex-shrink:0;white-space:nowrap;padding:5px 9px}.shell .topbar-right button{display:flex!important;white-space:nowrap}.shell .sidebar-overlay{z-index:99!important}.shell .bottom-nav{display:none!important}}`}</style>
-      {confirmarInstalacaoV6&&<div style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.75)",display:"grid",placeItems:"center",padding:16}}><section className="v6-panel" style={{background:"var(--bg3)",maxWidth:420,width:"100%"}}><h2>Instalar Vortex AI</h2><p>{instalarV6?"Instale o Vortex neste dispositivo.":"A instalação direta não está disponível neste navegador ou o aplicativo já está instalado."}</p><button onClick={()=>setConfirmarInstalacaoV6(false)}>Cancelar</button> <button onClick={()=>{setConfirmarInstalacaoV6(false);instalarAppV6()}}>Instalar</button></section></div>}
+      {confirmarInstalacaoV6&&<div style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.75)",display:"grid",placeItems:"center",padding:16}}><section className="v6-panel" style={{background:"var(--bg3)",maxWidth:420,width:"100%"}}><h2>Instalar Vortex AI</h2><p>{instalarV6?"Instale o Vortex neste dispositivo.":"A instalação direta não está disponível neste navegador ou o aplicativo já está instalado."}</p><button onClick={()=>setConfirmarInstalacaoV6(false)}>Cancelar</button> {instalarV6&&<button onClick={()=>{setConfirmarInstalacaoV6(false);instalarAppV6()}}>Instalar</button>}</section></div>}
       {avisoV6&&<div role="status" style={{position:"fixed",bottom:80,right:12,zIndex:10000,background:"var(--bg3)",color:"var(--text)",padding:12,border:"1px solid var(--border2)",maxWidth:"90vw"}}>{avisoV6} <button onClick={()=>setAvisoV6("")}>Fechar</button></div>}
       {boasV6&&usuario&&<div style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.65)",display:"grid",placeItems:"center",padding:16}}><form className="v6-panel" style={{background:"var(--bg3)",borderRadius:16,width:"100%"}} onSubmit={e=>{e.preventDefault();if(nomeV6.trim()&&salvarPrefsV6({nome:nomeV6.trim(),personalidade:personalidadeInicialV6,onboardingCompleto:true}))setBoasV6(false);}}><h2>Boas-vindas ao Vortex!</h2><label>Como devo chamar você?<input required maxLength={60} value={nomeV6} onChange={e=>setNomeV6(e.target.value)}/></label><label>Personalidade do Vortex<select value={personalidadeInicialV6} onChange={e=>setPersonalidadeInicialV6(e.target.value)}>{V6_PERSONALIDADES.map(p=><option key={p}>{p}</option>)}</select></label><button type="submit">Começar a usar o Vortex</button></form></div>}
 
@@ -9225,7 +9255,7 @@ export default function App() {
 
             <div className="sidebar-scroll">
 
-              <div className="logo-wrap"><div className="logo">VOR<em>TEX</em></div><div className="logo-sub">AI Assistant</div></div>
+              <div className="logo-wrap v113-brand"><Marca110 size={44}/><div><div className="logo v113-wordmark">VORTEX</div><div className="logo-sub v113-tag">INTELIGÊNCIA ARTIFICIAL</div></div></div>
 
               {GRUPOS.map((grupo,gi)=>(
 
@@ -9239,7 +9269,7 @@ export default function App() {
 
                       <button key={item.id} className={`nav-item ${aba===item.id?"active":""}`} onClick={()=>navTo(item.id)}>
 
-                        <span className="nav-icon">{item.icon}</span>{item.label}
+                        <span className="nav-icon"><MenuIcon113 tipo={item.id}/></span>{item.label}
 
                         {item.badge&&<span className="nav-badge">novo</span>}
 
@@ -9258,7 +9288,7 @@ export default function App() {
               <div className="sidebar-footer">
                 <span className="nav-label" style={{display:"block",paddingBottom:4}}>Conta</span>
 
-                {CONTA.map(item=><button key={item.id} className={`nav-item ${aba===item.id?"active":""}`} onClick={()=>item.id==="instalar"?setConfirmarInstalacaoV6(true):navTo(item.id)}><span className="nav-icon">{item.icon}</span>{item.label}</button>)}
+                {CONTA.map(item=><button key={item.id} className={`nav-item ${aba===item.id?"active":""}`} onClick={()=>item.id==="instalar"?setConfirmarInstalacaoV6(true):navTo(item.id)}><span className="nav-icon"><MenuIcon113 tipo={item.id}/></span>{item.label}</button>)}
 
               </div>
             </div>

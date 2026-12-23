@@ -87,7 +87,7 @@ export default function VortexSuporte108({backend,usuario,headers}){
         {temSegredo(texto)&&<p className="vx108-error" role="alert">Remova possíveis segredos ou dados de cartão.</p>}
         <label className="vx108-check"><input type="checkbox" checked={consent} disabled={busy||terminal} onChange={e=>alterar(()=>setConsent(e.target.checked))}/><span>Concordo em encaminhar minha descrição ao suporte. No envio direto, o e-mail da minha conta será usado para responder.</span></label>
         {!terminal&&<button className="vx108-primary" type="submit" disabled={!valido||busy||!direto||!usuario}>{busy?"Enviando…":"Enviar ao suporte"}</button>}
-        {!terminal&&!direto&&<p role="status">O envio direto está indisponível. A descrição pode ser copiada para não perder seu relato.</p>}
+        {!terminal&&!direto&&<p role="status">O envio direto está indisponível. Copie o relato e abra seu aplicativo de e-mail para enviar. Nenhum relato foi enviado automaticamente.</p>}
         {!usuario&&<p>Entre na conta para que a equipe consiga responder ao seu e-mail.</p>}
         <div className="vx108-actions">
           {estado!=="aceito"&&<button type="button" disabled={!valido||busy} onClick={copiar}>Copiar relato</button>}
@@ -96,7 +96,7 @@ export default function VortexSuporte108({backend,usuario,headers}){
         {notice&&<div role="status" className={"vx108-notice "+(estado==="aceito"?"vx108-ok":"")}>{notice}</div>}
       </form>
       <aside className="vx108-aside">
-        <article className="vx108-panel"><h3>Canal de atendimento</h3><p>Escreva para:</p><span className="vx108-email">{EMAIL}</span><p>As respostas são enviadas pela equipe por e-mail. Não há prazo de atendimento confirmado.</p></article>
+        <article className="vx108-panel"><h3>Canal de atendimento</h3><p>Escreva para:</p><a className="vx108-email" href={"mailto:"+EMAIL}>{EMAIL}</a><p>As respostas são enviadas pela equipe por e-mail. Não há prazo de atendimento confirmado.</p></article>
         <article className="vx108-panel"><h3>Dúvidas frequentes</h3>{AJUDA.map(([t,d])=><details key={t}><summary>{t}</summary><p>{d}</p></details>)}</article>
       </aside>
     </div>
