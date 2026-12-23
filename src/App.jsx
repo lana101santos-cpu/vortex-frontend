@@ -3715,7 +3715,7 @@ function VortexChat({abrir110,usuario,conversaInicialV6,loadingAuth}) {
             )}
 
             {chatFile?.type?.startsWith("image/")&&<small className="v110-foto">{usuario?.pesquisaAuto===false?"Só análise pelo Gemini. Busca automática desligada.":vision110(usuario?.id)?"Análise pelo Gemini. Se necessário, sua foto também poderá ser enviada ao Google Cloud Vision.":"Análise pelo Gemini. Se necessário, a busca usa só a descrição do objeto."}</small>}
-            <div className="v110-lab"><Lab109/></div>
+            <div className="v110-lab"><Lab109 key={usuario?.id||"visitante"} modelos={modelos103} autenticado={!!usuario&&!loadingAuth} ocupado={loading} consultar={(texto,modelo,historico)=>callClaude("",texto,historico,{ia103:modelo==="auto"?"v6:auto":modelo,auto:false,web:false,detalhe107:"detalhado"})}/></div>
             <div className="chat-input-box">
 
               <div style={{position:"relative",flexShrink:0,alignSelf:"center"}}>

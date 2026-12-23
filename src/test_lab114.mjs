@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {exemplo114,validar114,extrair114,prompt114,documento114} from "./vortexLab114.mjs";
+assert.deepEqual(extrair114(JSON.stringify(exemplo114)),exemplo114);
+assert.deepEqual(extrair114("\x60\x60\x60json\n"+JSON.stringify(exemplo114)+"\n\x60\x60\x60"),exemplo114);
+assert.equal(extrair114('{"html":""}'),null);
+assert.equal(extrair114('texto '+JSON.stringify(exemplo114)),null);
+assert.throws(()=>validar114({html:"x".repeat(12001),css:"",js:""}));
+assert.throws(()=>validar114({html:1,css:"",js:""}));
+assert(prompt114("Crie um botão",exemplo114).includes("Crie um botão"));
+const d=documento114({...exemplo114,js:'document.title="</script>"'});
+assert(d.includes("connect-src 'none'"));
+assert(d.includes("form-action 'none'"));
+assert(d.includes("\\u003c/script>"));
+assert.equal((d.match(/<\/script>/g)||[]).length,1);
+console.log("Laboratório V11.4: 10 verificações aprovadas.");
