@@ -1,9 +1,8 @@
 import React, {useEffect,useRef,useState} from "react";
-import eclipse from "./vortex-orbita113.webp";
 import "./vortex110.css";
 
 export function Marca110({size=24}){
-  return <img className="eclipse110" width={size} src={eclipse} alt="" aria-hidden="true"/>;
+  return <img className="eclipse110" width={size} src="/vortex-logo-original-transparent.png" alt="" aria-hidden="true"/>;
 }
 export function nome110(nome){
   const partes=String(nome||"").trim().replace(/\s+/g," ").split(" ");
@@ -35,7 +34,7 @@ export function Modelos110({modo,mudar,modelos,versoes=[],anexo,ocupado,erro,atu
   const atual=modelos.find(m=>m.id===modo);
   const titulo=anexo?"Anexo":modo==="auto"?"Vortex Auto":modo==="pensar"?"Pensar":atual?.curto||"Indisponível";
   const familia=m=>m.familia||(m.empresa==="OpenAI"?"GPT":m.empresa==="Anthropic"?"Claude":m.empresa==="Google"?(/^gemma/i.test(m.nome)?"Gemma":"Gemini"):m.empresa);
-  const familias=[...new Set(["GPT","Claude","Gemini","DeepSeek",...modelos.map(familia),...versoes.map(m=>m.familia)])].filter(Boolean);
+  const familias=[...new Set(modelos.map(familia))].filter(Boolean);
   const filtra=m=>String(m.nome).toLocaleLowerCase().includes(busca.trim().toLocaleLowerCase());
   const abrirGrupo=g=>{setGrupo(g);setBusca("")};
   const linha=(id,nome,descricao,tag,icone)=><button type="button" key={id} aria-pressed={modo===id} onClick={()=>{mudar(id);painel.current.close()}}>
@@ -53,9 +52,9 @@ export function Modelos110({modo,mudar,modelos,versoes=[],anexo,ocupado,erro,atu
     }}><Marca110 size={20}/><span>{titulo}</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 6l5 5 5-5"/></svg></button>
     <dialog className="v110-dialog v113-dialog" aria-label="Modelos de conversa" ref={painel} onClose={()=>abrir.current?.focus()} onClick={e=>{if(e.target===painel.current)painel.current.close()}}>
       <div><header>{grupo?<button className="v113-voltar" type="button" aria-label="Voltar às famílias" onClick={()=>abrirGrupo("")}>‹</button>:null}<span>{grupo||"Escolher IA"}</span><button type="button" aria-label="Fechar modelos" onClick={()=>painel.current.close()}>×</button></header>
-      {!grupo?<>{linha("auto","Vortex Auto","Seleciona a IA da conversa.")}{linha("pensar","Pensar","Confere os passos antes de responder.",null,"∴")}
-      <h4>Modelos por família</h4>
-      {familias.map(g=>{const n=modelos.filter(m=>familia(m)===g).length;return <button className="v113-familia" key={g} type="button" onClick={()=>abrirGrupo(g)}><i>{g.slice(0,1)}</i><span><b>{g}</b><small>{n? n+" disponíveis":"Nenhum habilitado"}</small></span><strong>›</strong></button>})}
+      {!grupo?<>{linha("auto","Vortex Auto","Escolhe conforme a tarefa e os limites atuais.")}{linha("pensar","Pensar","Confere os passos antes de responder.",null,"∴")}
+      <h4>Modelos gratuitos verificados</h4>
+      {modelos.length<=6?modelos.map(seleciona):familias.map(g=>{const n=modelos.filter(m=>familia(m)===g).length;return <button className="v113-familia" key={g} type="button" onClick={()=>abrirGrupo(g)}><i>{g.slice(0,1)}</i><span><b>{g}</b><small>{n? n+" disponíveis":"Nenhum habilitado"}</small></span><strong>›</strong></button>})}
       </>:<><input className="v113-busca" aria-label="Buscar versões" placeholder="Buscar versões" value={busca} onChange={e=>setBusca(e.target.value)}/>
       {disponiveis.length>0&&<h4>Disponíveis para conversar</h4>}
       {disponiveis.map(seleciona)}
@@ -63,9 +62,9 @@ export function Modelos110({modo,mudar,modelos,versoes=[],anexo,ocupado,erro,atu
       {bloqueados.map(m=><div className="v113-bloqueado" key={m.modelo}><span><b>{m.nome}</b><small>{m.motivo}</small></span><span aria-hidden="true">–</span></div>)}
       {!disponiveis.length&&!bloqueados.length&&<p>{busca?"Nenhuma versão corresponde à busca.":"Nenhuma versão disponível nesta sessão."}</p>}
       </>}
-      {erro&&<p role="status">Não foi possível atualizar o catálogo. Vortex Auto continua disponível quando o serviço estiver ativo.</p>}
+      {erro&&<p role="status">Nenhum provedor disponível agora. Tente atualizar em instantes.</p>}
       <button className="v113-refresh" type="button" onClick={atualizar}>Atualizar catálogo</button>
-      <p>O modelo escolhido vale para texto. Os anexos são analisados pelo Gemini.</p></div>
+      <p>A escolha vale para texto. Arquivos de mídia dependem da disponibilidade do Gemini gratuito.</p></div>
     </dialog>
   </div>;
 }

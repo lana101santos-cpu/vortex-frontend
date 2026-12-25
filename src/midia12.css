@@ -1,0 +1,34 @@
+.vx12-media{max-width:1160px;margin:auto;padding:clamp(18px,3vw,42px);color:#f6f2ff;font:15px/1.55 "Segoe UI",sans-serif}
+.vx12-media header,.vx12-price,.vx12-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vx12-media header small{letter-spacing:.19em;font-weight:700;color:#c19aff;font-size:11px}
+.vx12-media h1{margin:2px 0 0;letter-spacing:-.04em;font-size:clamp(30px,3vw,41px);line-height:1.2}
+.vx12-media h2{margin:26px 0 12px;font-size:19px;letter-spacing:-.025em}
+.vx12-media p,.vx12-media small{color:#bdb4d1}
+.vx12-media [role=alert]{padding:12px;border:1px solid #764463;border-radius:12px;color:#ffc2df}
+.vx12-media button,.vx12-media select,.vx12-media textarea,.vx12-media a,.vx12-media input{border:1px solid #423354;background:#191426;color:#eee8fb;border-radius:11px;font:inherit;padding:10px 14px;min-height:42px;max-width:100%;text-decoration:none}
+.vx12-media button,.vx12-media a,.vx12-media select{cursor:pointer;font-size:14px}
+.vx12-media button:hover:not(:disabled),.vx12-media a:hover,.vx12-media button[aria-pressed=true]{border-color:#a86aff;background:#32224d}
+.vx12-media button:disabled{cursor:default;opacity:.75}
+.vx12-media .vx12-go{background:linear-gradient(115deg,#7c33de,#6832c0);border-color:#9553ed;color:white;font-weight:650}
+.vx12-media .vx12-go:disabled{background:#272033;border-color:#49365e}
+.vx12-grid{display:grid;grid-template-columns:minmax(280px,.92fr) minmax(300px,1.08fr);gap:20px;margin-top:25px}
+.vx12-card,.vx12-media dialog{display:flex;flex-direction:column;gap:16px;min-width:0;border:1px solid #36294b;background:linear-gradient(150deg,#171221,#100d19);padding:clamp(16px,2vw,26px);border-radius:22px}
+.vx12-media dialog{display:none;margin:auto;max-width:min(90vw,460px);color:white}
+.vx12-media dialog[open]{display:flex}
+.vx12-media dialog::backdrop{background:#04010bc9;backdrop-filter:blur(5px)}
+.vx12-media label{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:14px;font-weight:600}
+.vx12-media textarea,.vx12-media select{font-weight:400;background:#0e0b16;width:100%}
+.vx12-media textarea{resize:vertical;min-height:145px;font-size:16px;line-height:1.6}
+.vx12-card>label+small{margin:-14px 0 0;text-align:right}
+.vx12-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.vx12-price{padding-top:14px;border-top:1px solid #312640;font-size:14px;color:#c9bedc;margin-top:auto}
+.vx12-price b{color:#d4baff}
+.vx12-view{justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse at 50% 36%,#54249436,transparent 70%),#0d0a14;min-height:315px}
+.vx12-view>h2,.vx12-view p{margin:0;max-width:32ch}
+.vx12-view img:not([class]),.vx12-view video{max-width:100%;max-height:450px;border-radius:14px}
+.vx12-view [role=status]{display:grid;justify-items:center;gap:10px;overflow-wrap:anywhere;max-width:100%}
+.vx12-view progress{accent-color:#a669ff}
+.vx12-history{display:flex;gap:10px;overflow:auto;padding:4px}
+.vx12-history button{display:grid;gap:5px;text-align:left;min-width:195px}
+@media(max-width:950px){.vx12-grid{grid-template-columns:1fr}.vx12-view{min-height:240px}}
+@media(max-width:480px){.vx12-media{padding:18px 13px 60px}.vx12-fields{gap:10px}.vx12-media select{padding:9px 5px;font-size:14px}.vx12-media label{font-size:13px}.vx12-grid{gap:12px;margin-top:16px}}

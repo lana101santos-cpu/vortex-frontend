@@ -1,0 +1,134 @@
+import React,{useEffect,useRef,useState} from "react";
+import {Marca110} from "./Vortex110.jsx";
+import "./midia12.css";
+
+const nomes={texto:"Texto",foto:"Foto inicial",quadros:"Início e fim",som:"Texto com áudio"};
+const estados={enviando:"Enviando pedido",fila:"Na fila",processando:"Gerando",cancelando:"Cancelamento solicitado",cancelado:"Cancelado",incerto:"Envio sem confirmação. Consulte o suporte com o código do pedido.",falhou:"Falha na geração. Reserva liberada.",pronto:"Concluído"};
+const pendente=r=>r&&["enviando","fila","processando","cancelando","incerto"].includes(r.estado);
+const escolhas=(lista,k)=>[...new Set(lista.map(o=>o[k]))];
+async function foto(file){
+  if(!file||file.size>12000000||!["image/jpeg","image/webp","image/png"].includes(file.type))throw Error("Use JPG, PNG ou WebP de até 12 MB.");
+  const bitmap=await createImageBitmap(file);
+  const escala=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
+  const c=document.createElement("canvas");
+  c.width=Math.round(bitmap.width*escala);c.height=Math.round(bitmap.height*escala);
+  c.getContext("2d").drawImage(bitmap,0,0,c.width,c.height);bitmap.close();
+  return c.toDataURL("image/jpeg",.82);
+}
+
+function Resultado({item,avisar}){
+  const video=item.tipo==="video";
+  const baixar=async()=>{
+    try{
+      const r=await fetch(item.url,{credentials:"omit",referrerPolicy:"no-referrer"});
+      if(!r.ok)throw Error();
+      const url=URL.createObjectURL(await r.blob());
+      const a=document.createElement("a");a.href=url;a.download="vortex-"+item.id.slice(0,8)+(video?".mp4":".jpg");a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),20000);
+    }catch{avisar("Não foi possível baixar diretamente. Abra o arquivo e use Salvar como.")}
+  };
+  return <>{video?<video src={item.url} controls playsInline preload="metadata" onError={()=>avisar("Vídeo indisponível. Verifique se o link expirou.")}/>:<img alt="Criação concluída" src={item.url} referrerPolicy="no-referrer" onError={()=>avisar("Imagem indisponível. Verifique se o link expirou.")}/>}
+    <div className="vx12-actions"><button onClick={baixar}>Baixar {video?"vídeo":"imagem"}</button><a href={item.url} target="_blank" rel="noreferrer">Abrir arquivo ↗</a></div></>;
+}
+
+export default function Midia12({tipo,uid,base,headers,inicial=""}){
+  const video=tipo==="video", titulo=video?"Vídeo":"Imagem";
+  const [texto,setTexto]=useState(inicial),[lista,setLista]=useState([]),[hist,setHist]=useState([]),[sel,setSel]=useState({});
+  const [arquivos,setArquivos]=useState({}),[ativo,setAtivo]=useState(""),[erro,setErro]=useState(""),[ciclo,recarregar]=useState(0);
+  const [buscando,setBuscando]=useState(!!uid),[envio,setEnvio]=useState(false);
+  const trava=useRef(false),dialog=useRef(null);
+  const api=base+"/v12/midia";
+  async function request(path="",opts={}){
+    const r=await fetch(api+path,{headers:headers(),cache:"no-store",credentials:"include",signal:AbortSignal.timeout(35000),...opts});
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d)throw Error(typeof d?.detail==="string"?d.detail:"Não foi possível confirmar o pedido. Atualize o histórico.");
+    return d;
+  }
+  function atualizar(r){
+    setHist(h=>[r,...h.filter(x=>x.id!==r.id)]);setAtivo(r.id);
+    if(!pendente(r))window.dispatchEvent(new Event("vortexSaldoV7"));
+  }
+  useEffect(()=>{
+    if(!uid)return;
+    let vivo=true;setBuscando(true);setErro("");
+    request().then(d=>{
+      if(!vivo)return;
+      if(String(d.usuario_id)!==String(uid))throw Error("Conta desatualizada. Entre novamente.");
+      const op=d.ofertas.filter(o=>o.tipo===tipo);
+      setLista(op);setHist(d.historico);
+      setSel(prev=>op.find(o=>o.modelo===prev.modelo&&o.formato===prev.formato&&o.modo===prev.modo&&o.segundos===prev.segundos)||op.find(o=>!o.motivo)||op[0]||{});
+    }).catch(e=>{if(vivo)setErro(e.message)}).finally(()=>{if(vivo)setBuscando(false)});
+    return()=>{vivo=false};
+  },[ciclo,uid,tipo]);
+  const itens=hist.filter(r=>r.tipo===tipo);
+  const job=hist.find(pendente);
+  const atual=itens.find(r=>r.id===ativo)||itens[0];
+  useEffect(()=>{
+    if(!job||job.estado==="incerto")return;
+    let vivo=true,timer;
+    async function acompanhar(){
+      try{const r=await request("/"+job.id);if(vivo){atualizar(r);setErro("")}}
+      catch{if(vivo){setErro("A consulta foi interrompida. Tentando novamente com o mesmo pedido…");timer=setTimeout(acompanhar,10000)}}
+    }
+    timer=setTimeout(acompanhar,3500);
+    return()=>{vivo=false;clearTimeout(timer)};
+  },[job]);
+  function escolher(k,v){
+    const campos=["modelo","modo","formato","segundos"];
+    const novos=lista.filter(o=>o[k]===v&&campos.slice(0,campos.indexOf(k)).every(c=>o[c]===sel[c]));
+    setSel(novos.find(o=>campos.every(c=>c===k||o[c]===sel[c]))||novos.find(o=>!o.motivo)||novos[0]);
+    if(k==="modelo"||k==="modo")setArquivos({});
+  }
+  async function enviar(){
+    if(trava.current||sel.motivo||job)return;
+    trava.current=true;setEnvio(true);setErro("");dialog.current.close();
+    try{
+      const d={...sel,id:crypto.randomUUID().replaceAll("-",""),prompt:texto.trim(),conta:String(uid),confirmar:true};
+      if(["foto","quadros"].includes(sel.modo))d.inicio=await foto(arquivos.inicio);
+      if(sel.modo==="quadros")d.fim=await foto(arquivos.fim);
+      atualizar(await request("",{method:"POST",body:JSON.stringify(d)}));
+      window.dispatchEvent(new Event("vortexSaldoV7"));
+    }catch(e){setErro(e.message);if(e.name!=="Error")recarregar(x=>x+1)}
+    finally{trava.current=false;setEnvio(false)}
+  }
+  async function cancelar(){
+    if(trava.current)return;
+    trava.current=true;
+    try{atualizar(await request("/"+job.id+"/cancelar",{method:"POST"}))}
+    catch(e){setErro(e.message)}finally{trava.current=false}
+  }
+  const modelos=lista.filter(x=>x.modelo===sel.modelo);
+  const modos=modelos.filter(x=>x.modo===sel.modo);
+  const panel=(k,arr,label,format=x=>x)=><label>{label}<select value={sel[k]} onChange={e=>escolher(k,k==="segundos"?Number(e.target.value):e.target.value)}>{escolhas(arr,k).map(v=><option key={v} value={v}>{format(v)}</option>)}</select></label>;
+  return <section className="vx12-media">
+    <header><div><small>ESTÚDIO VORTEX</small><h1>{titulo} IA</h1></div>{uid&&<button disabled={buscando||envio} onClick={()=>recarregar(x=>x+1)}>Atualizar</button>}</header>
+    {erro&&<p role="alert">{erro}</p>}
+    {!uid?<p>Entre na sua conta para consultar os modelos e suas criações.</p>:buscando?<div className="vx12-skeleton" role="status">Consultando catálogo e histórico…</div>:<>
+    <div className="vx12-grid">
+      <div className="vx12-card">
+        <label>Descrição da cena<textarea maxLength={1200} value={texto} onChange={e=>setTexto(e.target.value)} placeholder={video?"Descreva a cena, o movimento e a luz…":"Descreva o assunto, as cores e a composição…"}/></label>
+        <small>{texto.length} / 1.200</small>
+        {sel.modelo&&<>
+        <div className="vx12-fields">{panel("modelo",lista,"Modelo",v=>lista.find(x=>x.modelo===v)?.nome)}
+          {video&&panel("modo",modelos,"Entrada",v=>nomes[v])}
+          {panel("formato",modos,"Formato")}
+          {video&&panel("segundos",modos,"Duração",x=>x?x+" segundos":"Padrão do Wan")}
+        </div>
+        {["foto","quadros"].includes(sel.modo)&&<label>Imagem inicial<input key={sel.modelo+sel.modo} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setArquivos({...arquivos,inicio:e.target.files[0]})}/></label>}
+        {sel.modo==="quadros"&&<label>Imagem final<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setArquivos({...arquivos,fim:e.target.files[0]})}/></label>}
+        <div className="vx12-price"><span>{sel.resolucao}</span><b>{sel.custo>0?sel.custo+" créditos":"Preço em revisão"}</b></div>
+        <button className="vx12-go" disabled={!!sel.motivo||!!job||envio||!texto.trim()||(["foto","quadros"].includes(sel.modo)&&!arquivos.inicio)||(sel.modo==="quadros"&&!arquivos.fim)} onClick={()=>dialog.current.showModal()}>{envio?"Enviando…":sel.motivo||"Revisar geração"}</button>
+        <dialog ref={dialog} aria-label="Confirmar geração"><h2>Confirmar geração</h2><p>{sel.nome} · {sel.formato} · {sel.resolucao} {sel.segundos?sel.segundos+" s":""}</p><p>Vamos reservar {sel.custo} créditos e descontá-los quando o arquivo estiver pronto. A descrição e os anexos serão enviados à FAL.</p><div className="vx12-actions"><button onClick={()=>dialog.current.close()}>Voltar</button><button className="vx12-go" onClick={enviar}>Gerar por {sel.custo} créditos</button></div></dialog>
+        </>}
+        {!sel.modelo&&<p>Catálogo indisponível. Atualize para consultar de novo.</p>}
+      </div>
+      <div className="vx12-card vx12-view">
+        {atual?.url?<Resultado key={atual.id} item={atual} avisar={setErro}/>:<><Marca110 size={62}/><h2>{atual?estados[atual.estado]:"Sua criação aparece aqui"}</h2><p>{atual?"Pedido "+atual.id.slice(0,10):"Escolha o formato e confira o valor antes de gerar."}</p></>}
+        {job&&<div role="status"><strong>{estados[job.estado]} {job.posicao!=null?"· posição "+job.posicao:""}</strong>{job.estado!=="incerto"&&<progress aria-label="Geração em andamento"/>}<small>{job.id}</small>{job.cancelavel&&<button onClick={cancelar}>Solicitar cancelamento</button>}</div>}
+      </div>
+    </div>
+    <h2>Gerações recentes</h2>
+    {itens.length?<div className="vx12-history">{itens.map(r=><button key={r.id} aria-pressed={r.id===atual?.id} onClick={()=>setAtivo(r.id)}><b>{r.modelo.toUpperCase()} · {estados[r.estado]}</b><small>{new Date(r.criado*1000).toLocaleString("pt-BR")} · {r.custo} cr</small></button>)}</div>:<p>O histórico desta conta aparecerá aqui.</p>}
+    </>}
+  </section>
+}

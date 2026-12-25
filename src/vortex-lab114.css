@@ -13,6 +13,8 @@
 .vx114-dialog button:focus-visible,.vx114-dialog textarea:focus-visible,.vx114-dialog select:focus-visible{outline:2px solid #c3a3ff;outline-offset:2px}
 .vx114-panel .vx114-primary{background:#7541d3;border-color:#a27ae9;color:#fff;font-weight:650;flex:1}
 .vx114-tabs,.vx114-actions{display:flex;flex-wrap:wrap;gap:6px}
+.vx114-projetos{display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px}
+.vx114-projetos input,.vx114-projetos select{min-width:0;width:100%;background:#171022;color:#eee;border:1px solid #483363;border-radius:8px;padding:8px}
 .vx114-tabs button{flex:1;padding:7px 5px;white-space:nowrap}
 .vx114-editor .vx114-code{flex:1;min-height:300px;max-height:none;resize:vertical;border-radius:8px;tab-size:2}
 .vx114-ai form{display:grid;gap:7px}
@@ -31,4 +33,6 @@
 .vx114-empty p{margin-top:8px}
 .vx114-notice{grid-column:1/-1;padding:10px;border:1px solid #7952ae;border-radius:9px;color:#e4d0ff;font-size:13px;overflow-wrap:anywhere}
 @media(max-width:880px){.vx114-workspace{grid-template-columns:1fr 1fr}.vx114-ai{grid-column:1/-1}.vx114-log{max-height:170px}.vx114-previewbox{min-height:320px}}
+@media(max-width:880px){.vx114-projetos{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.vx109-lab.vx114-dialog{width:calc(100vw - 14px);max-width:calc(100vw - 14px);max-height:calc(100dvh - 14px)}.vx114-dialog .vx109-lab-inner{padding:10px}.vx114-workspace{grid-template-columns:minmax(0,1fr)}.vx114-panel{padding:10px}.vx114-editor .vx114-code{min-height:230px}.vx114-heading{flex-wrap:wrap}}
+@media(max-width:560px){.vx114-projetos{grid-template-columns:1fr}}

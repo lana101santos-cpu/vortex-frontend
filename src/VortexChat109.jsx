@@ -1,7 +1,7 @@
-import React,{useEffect,useRef,useState} from "react";
+import React,{lazy,useEffect,useRef,useState,Suspense} from "react";
 import {executarLab109,podeTestar109} from "./vortexLab109.mjs";
 import "./vortex-chat109.css";
-import VortexLab114 from "./VortexLab114.jsx";
+const VortexLab114=lazy(()=>import("./VortexLab114.jsx"));
 
 const icons={
   copy:"M8 8h12v12H8z M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2",
@@ -36,7 +36,7 @@ export function Fontes109({fontes}){
     <div className="vx109-source-grid">{fontes.map((f,i)=><a key={i} href={f.url} target="_blank" rel="noopener noreferrer"><span className="vx109-domain">{f.host}<Icon109 tipo="arrow" size={14}/></span><b>{f.titulo}</b>{f.data&&<small>{f.data}</small>}</a>)}</div>
   </section>;
 }
-export function Lab109({modelos,consultar,autenticado,ocupado}){
+export function Lab109({modelos,consultar,autenticado,ocupado,uid}){
   const [modo114,setModo114]=useState("web"),[aberto114,setAberto114]=useState(false);
   const ref=useRef(null), trigger=useRef(null),editor=useRef(null),retorno=useRef(null);
   const [codigo,setCodigo]=useState('print("Olá, mundo!")\nvalor = 850\nprint(valor * 0.63)'),[saida,setSaida]=useState(null);
@@ -57,7 +57,7 @@ export function Lab109({modelos,consultar,autenticado,ocupado}){
       <div className="vx109-lab-inner">
         <header><div><strong id="vx109-lab-title">Laboratório Vortex</strong><small>Crie, edite e teste aplicativos</small></div><button type="button" className="vx109-icon" aria-label="Fechar laboratório" onClick={()=>ref.current.close()}><Icon109 tipo="close"/></button></header>
         <div className="vx114-mode"><button type="button" aria-pressed={modo114==="web"} onClick={()=>setModo114("web")}>Aplicativos web</button><button type="button" aria-pressed={modo114==="calc"} onClick={()=>setModo114("calc")}>Cálculos Python</button></div>
-        <div hidden={modo114!=="web"}><VortexLab114 modelos={modelos} consultar={consultar} autenticado={autenticado} ocupado={ocupado} ativo={aberto114&&modo114==="web"}/></div>
+        <div hidden={modo114!=="web"}><Suspense fallback={<p role="status">Carregando laboratório…</p>}><VortexLab114 key={uid||"visitante"} uid={uid} modelos={modelos} consultar={consultar} autenticado={autenticado} ocupado={ocupado} ativo={aberto114&&modo114==="web"}/></Suspense></div>
         {modo114==="calc"&&<>
         <p>Use variáveis, números, textos e <code>print()</code>. Não executa Python completo, imports, rede ou arquivos.</p>
         <label htmlFor="vx109-code">Código</label>

@@ -1,12 +1,12 @@
 // Vortex AI — Service Worker
 // Permite instalar como app e funcionar offline parcialmente
 
-const CACHE_NAME = 'vortex-v1';
+const CACHE_NAME = 'vortex-static-v20261223-1';
 const CACHE_STATIC = [
   '/',
   '/index.html',
-  '/src/App.jsx',
   '/manifest.json',
+  '/icon.svg',
   '/icon-192.png',
   '/icon-512.png',
 ];
@@ -37,38 +37,33 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-// Fetch — servir do cache quando offline
+// Fetch — nunca cachear APIs, autenticação ou respostas privadas.
 self.addEventListener('fetch', (e) => {
-  const url = new URL(e.request.url);
-
-  // API do backend — sempre vai para a rede (não cachear respostas da IA)
-  if (url.hostname.includes('onrender.com') || url.hostname.includes('api.')) {
+  const req = e.request;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin ||
+      /(^\/api(?:\/|$))|(^\/auth(?:\/|$))|(\.(json)$)/i.test(url.pathname) && url.pathname !== '/manifest.json') {
     return;
   }
 
-  // Estratégia: network first, cache fallback
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        // Salvar no cache se for resposta válida
-        if (res && res.status === 200 && e.request.method === 'GET') {
-          const resClone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(e.request, resClone);
-          });
+  if (req.destination === 'document') {
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
         }
         return res;
-      })
-      .catch(() => {
-        // Offline — servir do cache
-        return caches.match(e.request).then((cached) => {
-          if (cached) return cached;
-          // Fallback para index.html (SPA)
-          if (e.request.destination === 'document') {
-            return caches.match('/');
-          }
-        });
-      })
+      }).catch(async () => (await caches.match('/index.html')) || (await caches.match('/')))
+    );
+    return;
+  }
+
+  e.respondWith(
+    fetch(req).then((res) => {
+      if (res && res.ok) caches.open(CACHE_NAME).then((cache) => cache.put(req, res.clone()));
+      return res;
+    }).catch(() => caches.match(req))
   );
 });
 

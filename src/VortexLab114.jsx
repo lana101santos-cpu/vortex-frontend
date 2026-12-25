@@ -2,10 +2,51 @@ import React,{useEffect,useRef,useState} from "react";
 import {ARQUIVOS114,exemplo114,validar114,extrair114,prompt114,documento114,LIMITE114} from "./vortexLab114.mjs";
 import "./vortex-lab114.css";
 
-export default function VortexLab114({modelos=[],consultar,autenticado,ocupado,ativo}){
+export default function VortexLab114({uid="",modelos=[],consultar,autenticado,ocupado,ativo}){
  const [arquivos,setArquivos]=useState(()=>({...exemplo114})),[aba,setAba]=useState("html"),[src,setSrc]=useState(""),[run,setRun]=useState(0),[mobile,setMobile]=useState(false);
  const [pedido,setPedido]=useState(""),[modelo,setModelo]=useState("auto"),[mensagens,setMensagens]=useState([]),[sugestao,setSugestao]=useState(null),[busy,setBusy]=useState(false),[aviso,setAviso]=useState("");
  const trava=useRef(false),vivo=useRef(true),log=useRef(null);
+ const conta=String(uid||"visitante");
+ const CHAVE114="vortex.lab114.projetos.v1:"+conta;
+ const ATUAL114="vortex.lab114.atual:"+conta;
+ const [projetos,setProjetos]=useState(()=>{try{const dados=JSON.parse(localStorage.getItem(CHAVE114)||"[]");return Array.isArray(dados)?dados:[]}catch{return []}});
+ const [projetoAtual,setProjetoAtual]=useState(()=>{try{return localStorage.getItem(ATUAL114)||""}catch{return ""}});
+ const [nomeProjeto,setNomeProjeto]=useState("Projeto sem nome");
+ useEffect(()=>{
+  if(!projetoAtual)return;
+  const projeto=projetos.find(p=>p.id===projetoAtual);
+  if(projeto){setArquivos({...exemplo114,...projeto.arquivos});setNomeProjeto(projeto.nome||"Projeto sem nome")}
+ },[]);
+ useEffect(()=>{
+  if(!projetoAtual)return;
+  const timer=setTimeout(()=>{
+   setProjetos(lista=>{
+    const atual={id:projetoAtual,nome:nomeProjeto,arquivos:{...arquivos},atualizadoEm:Date.now()};
+    const novos=lista.some(p=>p.id===projetoAtual)?lista.map(p=>p.id===projetoAtual?atual:p):[atual,...lista];
+    try{localStorage.setItem(CHAVE114,JSON.stringify(novos));localStorage.setItem(ATUAL114,projetoAtual)}catch{}
+    return novos;
+   });
+  },500);
+  return()=>clearTimeout(timer);
+ },[arquivos,nomeProjeto,projetoAtual]);
+ function novoProjeto(){
+  const id=globalThis.crypto?.randomUUID?crypto.randomUUID():String(Date.now());
+  setArquivos({...exemplo114});setNomeProjeto("Projeto sem nome");setProjetoAtual(id);setSrc("");setSugestao(null);setAviso("Novo projeto criado.");
+ }
+ function abrirProjeto(id){
+  const projeto=projetos.find(p=>p.id===id);if(!projeto)return;
+  setProjetoAtual(id);setArquivos({...exemplo114,...projeto.arquivos});setNomeProjeto(projeto.nome||"Projeto sem nome");setSrc("");setSugestao(null);
+  try{localStorage.setItem(ATUAL114,id)}catch{}
+ }
+ function excluirProjeto(id){
+  if(!window.confirm("Excluir este projeto salvo neste navegador?"))return;
+  setProjetos(lista=>{
+   const novos=lista.filter(p=>p.id!==id);
+   try{localStorage.setItem(CHAVE114,JSON.stringify(novos))}catch{}
+   return novos;
+  });
+  if(projetoAtual===id){setProjetoAtual("");setArquivos({...exemplo114});setNomeProjeto("Projeto sem nome");try{localStorage.removeItem(ATUAL114)}catch{}}
+ }
  const disponiveis=modelos.filter(m=>m.tipo==="free"&&typeof m.id==="string"&&m.id.startsWith("v6:")&&!m.id.startsWith("v6:p110:"));
  const total=ARQUIVOS114.reduce((n,k)=>n+arquivos[k].length,0);
  useEffect(()=>{vivo.current=true;return()=>{vivo.current=false}},[]);
@@ -52,6 +93,12 @@ export default function VortexLab114({modelos=[],consultar,autenticado,ocupado,a
   </div>
   <div className="vx114-panel vx114-editor">
    <div className="vx114-heading"><strong>Editor</strong><small>{total.toLocaleString("pt-BR")} / {LIMITE114.toLocaleString("pt-BR")}</small></div>
+   <div className="vx114-projetos">
+    <input aria-label="Nome do projeto" value={nomeProjeto} onChange={e=>setNomeProjeto(e.target.value)} disabled={!projetoAtual}/>
+    <select aria-label="Projetos salvos" value={projetoAtual} onChange={e=>abrirProjeto(e.target.value)}><option value="">Projetos salvos</option>{projetos.map(p=><option key={p.id} value={p.id}>{p.nome}</option>)}</select>
+    <button type="button" onClick={novoProjeto}>Novo projeto</button>
+    {projetoAtual&&<button type="button" onClick={()=>excluirProjeto(projetoAtual)}>Excluir</button>}
+   </div>
    <div role="group" aria-label="Arquivos" className="vx114-tabs">{ARQUIVOS114.map(k=><button key={k} type="button" aria-pressed={aba===k} onClick={()=>setAba(k)}>{{html:"index.html",css:"style.css",js:"script.js"}[k]}</button>)}</div>
    <textarea aria-label={"Editor "+aba} spellCheck={false} className="vx114-code" value={arquivos[aba]} onChange={e=>{const v=e.target.value;setArquivos(a=>({...a,[aba]:v}))}} maxLength={LIMITE114} onKeyDown={e=>{if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const t=e.currentTarget,p=t.selectionStart,end=t.selectionEnd;setArquivos(a=>({...a,[aba]:a[aba].slice(0,p)+"  "+a[aba].slice(end)}));requestAnimationFrame(()=>t.setSelectionRange(p+2,p+2))}}}/>
    <div className="vx114-actions"><button type="button" onClick={()=>{if(window.confirm("Restaurar o exemplo e substituir o código atual?")){setArquivos({...exemplo114});setSrc("");setSugestao(null)}}}>Exemplo</button><button type="button" onClick={baixar} disabled={total>LIMITE114}>Baixar HTML</button></div>
