@@ -1,0 +1,8 @@
+#!/bin/sh
+# Impede credenciais e arquivos sensíveis no commit. Ativar: git config core.hooksPath .githooks
+raiz=$(git rev-parse --show-toplevel) || exit 1
+for p in python3 python py; do
+  if "$p" -c "" >/dev/null 2>&1; then exec "$p" "$raiz/ferramentas/verificar_segredos.py" --preparado; fi
+done
+echo "Python não encontrado: a verificação de segredos não rodou. Operação bloqueada." >&2
+exit 1

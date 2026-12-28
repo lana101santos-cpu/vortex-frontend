@@ -61,12 +61,8 @@ dialog.v110-dialog{inset:auto 0 max(12px,env(safe-area-inset-bottom));margin:aut
 .v113-brand .v113-tag{font-size:7px;letter-spacing:.13em;color:#a79abd;margin-top:5px}
 .v113-dialog header span{flex:1}
 .v113-dialog h4{color:#ac9ac7;font-size:11px;letter-spacing:.07em;text-transform:uppercase;padding:10px 6px 3px;margin:4px 0}
-.v113-dialog .v113-familia:hover,.v113-dialog button:focus-visible{background:#291d3d;border-color:#68518b}
-.v113-dialog .v113-busca{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;color:#f5f3fe;background:#100e19;border:1px solid #554169;margin:5px 0}
-.v113-dialog .v113-bloqueado{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid #ffffff0b;color:#a59ab5}
-.v113-dialog .v113-bloqueado b{display:block;font-size:12px;font-weight:500}
-.v113-dialog .v113-bloqueado small{display:block;font-size:11px;color:#a59ab5;margin-top:3px}
-.v113-dialog .v113-refresh{margin-top:6px;justify-content:center;border-color:#493861;color:#d5baff}
+.v113-dialog button:focus-visible{background:#291d3d;border-color:#68518b}
 .v113-dialog p{font-size:12px;line-height:1.5}
 .nav-icon svg{vertical-align:middle}
 @media(max-width:420px){.v113-dialog{max-height:72dvh}}
+.s110 .go110:disabled{background:#272033;border-color:#49365e;opacity:.8;cursor:default}

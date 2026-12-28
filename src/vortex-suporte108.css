@@ -12,3 +12,9 @@
 .vx108-primary,.vx108-actions button{border-radius:10px;padding:12px 14px;font:inherit;font-weight:600;cursor:pointer;color:#f5efff;border:1px solid #65429c;background:#24183b}.vx108-support .vx108-primary{width:100%;background:#7239d4;border-color:#8c54ee}.vx108-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.vx108-support button:disabled{opacity:.48;cursor:not-allowed}.vx108-support :focus-visible{outline:2px solid #b68cff;outline-offset:3px}
 .vx108-email{color:#c8a6ff;text-decoration:underline}.vx108-support details{padding:12px 0;border-bottom:1px solid #382b4e;color:#e7ddf7;font-size:14px}.vx108-support details:last-child{border:0}.vx108-support summary{cursor:pointer}.vx108-notice{margin-top:16px;background:#2c213e;border:1px solid #64488c;padding:12px;border-radius:10px;font-size:14px;line-height:1.5}.vx108-ok{background:#102b24;border-color:#2f6d58;color:#d1fae5}.vx108-support .vx108-error{color:#ffb9bb}
 @media(max-width:760px){.vx108-layout{grid-template-columns:1fr}.vx108-panel{padding:16px}.vx108-formhead{flex-wrap:wrap}.vx108-support{padding:12px}}
+.vx108-support h1{margin:0;font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;line-height:1.2}
+.vx108-support .vx108-panel h2{font-size:18px}
+.vx108-chamado summary{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.vx108-chamado summary b,.vx108-chamado summary small{display:block}.vx108-chamado small{color:#b1a6c9;font-size:12.5px}
+.vx108-relato{white-space:pre-wrap;color:#e3daf2!important}
+.vx108-pill[data-estado=respondido]{background:#12362b;border-color:#2f7a5f;color:#bff3dd}

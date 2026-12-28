@@ -32,3 +32,8 @@
 .vx12-history button{display:grid;gap:5px;text-align:left;min-width:195px}
 @media(max-width:950px){.vx12-grid{grid-template-columns:1fr}.vx12-view{min-height:240px}}
 @media(max-width:480px){.vx12-media{padding:18px 13px 60px}.vx12-fields{gap:10px}.vx12-media select{padding:9px 5px;font-size:14px}.vx12-media label{font-size:13px}.vx12-grid{gap:12px;margin-top:16px}}
+.vx12-history button{align-content:start;width:215px;flex:none}
+.vx12-history b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+.vx12-history img,.vx12-history video,.vx12-history .d12-semfoto{width:100%;height:112px;object-fit:cover;border-radius:9px;background:#0b0812;box-sizing:border-box}
+.vx12-media .d12-abas button{min-height:42px}
+.vx12-media :focus-visible{outline:2px solid #c19cff;outline-offset:2px}

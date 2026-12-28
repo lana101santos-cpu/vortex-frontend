@@ -1,3 +1,4 @@
+import {Convidados12} from "./Convidados12.jsx";
 import React,{useEffect,useState} from "react";
 
 const box={border:"1px solid #7955aa80",borderRadius:16,background:"#151020",color:"#f1e8ff",padding:14,margin:"14px 0",overflowWrap:"anywhere"};
@@ -64,7 +65,7 @@ export function Painel111({base,headers}){
   if(d?.vincular)return <section style={box}><strong>Vincular administração</strong><p>Configure VORTEX_ADMIN_SUB no servidor com este identificador da sua conta Google. Mantenha-o privado.</p><code>{d.sub}</code></section>;
   if(!d?.admin||!d.fluxo||!d.janela)return null;
   const f=d.fluxo,j=d.janela;
-  return <section style={box}>
+  return <><Convidados12 base={base} headers={headers}/><section style={box}>
     <strong>Administração · Chat Free</strong>
     <p>{f.em_uso} de {f.vagas} vagas ocupadas · {j.ultimos60} de {j.rpm} tentativas no último minuto</p>
     <p>{f.concluidas||0} concluídas · {f.falhas||0} falhas · {f.canceladas||0} canceladas</p>
@@ -72,5 +73,5 @@ export function Painel111({base,headers}){
     <p>Armazenamento da cota — {d.cota}. Chave do roteador {d.roteador?"presente":"ausente"}. Conexão não verificada.</p>
     <p>Leitura de um processo desde a inicialização, há {Math.floor(f.segundos/60)} min. Inclui diagnósticos Free.</p>
     <button type="button" style={btn} onClick={()=>{setD(null);setCiclo(c=>c+1)}}>Atualizar leitura</button>
-  </section>;
+  </section></>;
 }

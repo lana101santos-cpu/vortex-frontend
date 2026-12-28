@@ -1,7 +1,8 @@
+import {MARCA} from "./marca.mjs";
 import React,{lazy,useEffect,useRef,useState,Suspense} from "react";
 import {executarLab109,podeTestar109} from "./vortexLab109.mjs";
 import "./vortex-chat109.css";
-const VortexLab114=lazy(()=>import("./VortexLab114.jsx"));
+const DALVALab114=lazy(()=>import("./VortexLab114.jsx"));
 
 const icons={
   copy:"M8 8h12v12H8z M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2",
@@ -24,9 +25,9 @@ export function Acoes109({texto,Narrar,baixar}){
   const avisar=(msg,ok=false)=>{setStatus(msg);setCopiado(ok);clearTimeout(timer.current);timer.current=setTimeout(()=>{setStatus("");setCopiado(false)},3200)};
   return <div className="vx109-actions">
     <button type="button" className="vx109-icon" title="Copiar resposta" aria-label="Copiar resposta" onClick={async()=>{try{await navigator.clipboard.writeText(texto);avisar("Resposta copiada",true)}catch{avisar("Selecione o texto para copiar")}}}><Icon109 tipo={copiado?"check":"copy"}/></button>
-    <div className="vx109-voz-preservada"><Narrar texto={texto} compacto109/></div>
+    {Narrar&&<div className="vx109-voz-preservada"><Narrar texto={texto} compacto109/></div>}
     <button type="button" className="vx109-icon" title="Baixar resposta" aria-label="Baixar resposta" onClick={()=>{try{baixar(texto);avisar("Download solicitado")}catch{avisar("Não foi possível baixar")}}}><Icon109 tipo="download"/></button>
-    {typeof navigator.share==="function"&&<button type="button" className="vx109-icon" title="Compartilhar resposta" aria-label="Compartilhar resposta" onClick={async()=>{try{await navigator.share({title:"Resposta do Vortex",text:texto})}catch(e){if(e?.name!=="AbortError")avisar("Não foi possível compartilhar")}}}><Icon109 tipo="share"/></button>}
+    {typeof navigator.share==="function"&&<button type="button" className="vx109-icon" title="Compartilhar resposta" aria-label="Compartilhar resposta" onClick={async()=>{try{await navigator.share({title:`Resposta da ${MARCA.produto}`,text:texto})}catch(e){if(e?.name!=="AbortError")avisar("Não foi possível compartilhar")}}}><Icon109 tipo="share"/></button>}
     <span className="vx109-action-status" role="status">{status}</span>
   </div>;
 }
@@ -36,9 +37,9 @@ export function Fontes109({fontes}){
     <div className="vx109-source-grid">{fontes.map((f,i)=><a key={i} href={f.url} target="_blank" rel="noopener noreferrer"><span className="vx109-domain">{f.host}<Icon109 tipo="arrow" size={14}/></span><b>{f.titulo}</b>{f.data&&<small>{f.data}</small>}</a>)}</div>
   </section>;
 }
-export function Lab109({modelos,consultar,autenticado,ocupado,uid}){
+export function Lab109({consultar,autenticado,ocupado,uid,Texto,pedido,aoAbrir,aoFechar}){
   const [modo114,setModo114]=useState("web"),[aberto114,setAberto114]=useState(false);
-  const ref=useRef(null), trigger=useRef(null),editor=useRef(null),retorno=useRef(null);
+  const ref=useRef(null), trigger=useRef(null),editor=useRef(null),retorno=useRef(null),porEndereco=useRef(false);
   const [codigo,setCodigo]=useState('print("Olá, mundo!")\nvalor = 850\nprint(valor * 0.63)'),[saida,setSaida]=useState(null);
   const abrir=(texto)=>{
     retorno.current=document.activeElement;
@@ -47,17 +48,19 @@ export function Lab109({modelos,consultar,autenticado,ocupado,uid}){
     if(ref.current&&!ref.current.open)ref.current.showModal();
     requestAnimationFrame(()=>editor.current?.focus({preventScroll:true}));
   };
+  // A tela do Laboratório tem endereço próprio: o menu e o botão Voltar abrem e fecham esta janela.
+  useEffect(()=>{if(pedido){if(!ref.current?.open)abrir()}else if(ref.current?.open&&porEndereco.current)ref.current.close();porEndereco.current=!!pedido},[pedido]);
   useEffect(()=>{
     const handler=e=>{const s=e.detail;if(typeof s==="string"&&podeTestar109(s,"python"))abrir(s)};
     window.addEventListener("vortexLab109",handler);
     return ()=>window.removeEventListener("vortexLab109",handler);
   },[]);
-  return <><button ref={trigger} type="button" className="vx109-tool" aria-haspopup="dialog" aria-label="Laboratório de código" onClick={()=>abrir()}><Icon109 tipo="code" size={16}/><span>Laboratório</span></button>
-    <dialog ref={ref} className={"vx109-lab"+(modo114==="web"?" vx114-dialog":"")} aria-labelledby="vx109-lab-title" onClick={e=>{if(e.target===ref.current)ref.current.close()}} onClose={()=>{setAberto114(false);const el=retorno.current;if(el?.isConnected)el.focus({preventScroll:true});else trigger.current?.focus({preventScroll:true});}}>
+  return <><button ref={trigger} type="button" className="vx109-tool" aria-haspopup="dialog" aria-label={MARCA.lab} onClick={()=>aoAbrir?aoAbrir():abrir()}><Icon109 tipo="code" size={16}/><span>Laboratório</span></button>
+    <dialog ref={ref} className={"vx109-lab"+(modo114==="web"?" vx114-dialog":"")} aria-labelledby="vx109-lab-title" onClick={e=>{if(e.target===ref.current)ref.current.close()}} onClose={()=>{setAberto114(false);aoFechar?.();const el=retorno.current;if(el?.isConnected)el.focus({preventScroll:true});else trigger.current?.focus({preventScroll:true});}}>
       <div className="vx109-lab-inner">
-        <header><div><strong id="vx109-lab-title">Laboratório Vortex</strong><small>Crie, edite e teste aplicativos</small></div><button type="button" className="vx109-icon" aria-label="Fechar laboratório" onClick={()=>ref.current.close()}><Icon109 tipo="close"/></button></header>
+        <header><div><strong id="vx109-lab-title">{MARCA.lab}</strong><small>Crie, edite e teste aplicativos</small></div><button type="button" className="vx109-icon" aria-label="Fechar laboratório" onClick={()=>ref.current.close()}><Icon109 tipo="close"/></button></header>
         <div className="vx114-mode"><button type="button" aria-pressed={modo114==="web"} onClick={()=>setModo114("web")}>Aplicativos web</button><button type="button" aria-pressed={modo114==="calc"} onClick={()=>setModo114("calc")}>Cálculos Python</button></div>
-        <div hidden={modo114!=="web"}><Suspense fallback={<p role="status">Carregando laboratório…</p>}><VortexLab114 key={uid||"visitante"} uid={uid} modelos={modelos} consultar={consultar} autenticado={autenticado} ocupado={ocupado} ativo={aberto114&&modo114==="web"}/></Suspense></div>
+        <div hidden={modo114!=="web"}><Suspense fallback={<p role="status">Carregando laboratório…</p>}><DALVALab114 key={uid||"visitante"} uid={uid} consultar={consultar} autenticado={autenticado} ocupado={ocupado} ativo={aberto114&&modo114==="web"} Texto={Texto}/></Suspense></div>
         {modo114==="calc"&&<>
         <p>Use variáveis, números, textos e <code>print()</code>. Não executa Python completo, imports, rede ou arquivos.</p>
         <label htmlFor="vx109-code">Código</label>
@@ -80,3 +83,5 @@ export function Particulas109({ativo,discreto}){
   });
   return <div className="vx109-particles" data-ativo={!!ativo} data-discreto={!!discreto} aria-hidden="true">{pontos}</div>;
 }
+
+

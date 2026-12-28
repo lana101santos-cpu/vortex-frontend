@@ -5,37 +5,47 @@
     
     <!-- PWA Meta Tags -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#7C3AED" />
-    <meta name="description" content="Vortex AI — A IA mais completa para criadores de conteúdo" />
+    <meta name="theme-color" content="#0a0a0f" />
+    <meta name="description" content="{{produto}} — {{descricao}}" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Vortex AI" />
+    <meta name="apple-mobile-web-app-title" content="{{produto}}" />
     
     <!-- Open Graph -->
-    <meta property="og:title" content="Vortex AI" />
-    <meta property="og:description" content="A IA mais completa para criadores de conteúdo brasileiros" />
+    <meta property="og:title" content="{{produto}}" />
+    <meta property="og:description" content="{{descricao}}" />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="/icon-512.png" />
+    <meta property="og:locale" content="pt_BR" />
     
     <!-- Manifest PWA -->
     <link rel="manifest" href="/manifest.json" />
     
     <!-- Apple icons -->
-    <link rel="apple-touch-icon" href="/icon-192.png" />
-    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="{{simbolo}}" />
     <link rel="alternate icon" href="/icon-192.png" />
     
-    <title>Vortex AI</title>
+    <title>{{produto}}</title>
     
     <style>
       /* Prevenir flash branco no carregamento */
       html, body { background: #0a0a0f; margin: 0; padding: 0; }
       /* Safe area para iPhone com notch */
       #root { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+      /* Abertura: some quando a tela carrega */
+      .abertura { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; background: radial-gradient(circle at 50% 42%, #1b0d35, #0a0a0f 62%); color: #d9ccf5; font: 15px/1.5 system-ui, sans-serif; }
+      .abertura img { width: 92px; height: 92px; border-radius: 22px; animation: abertura 2.4s ease-in-out infinite; }
+      .abertura-nome { font-size: 22px; letter-spacing: .14em; color: #fff; }
+      .abertura small { font-size: 13px; color: #b9a4e6; margin-top: -10px; }
+      @keyframes abertura { 50% { transform: scale(1.05); filter: drop-shadow(0 0 22px #8b4dff); } }
+      @media (prefers-reduced-motion: reduce) { .abertura img { animation: none; } }
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="abertura" role="status"><img src="{{simbolo}}" alt="" /><b class="abertura-nome">{{produto}}</b><small>{{slogan}}</small><span>Abrindo…</span></div></div>
+    <noscript><p style="color:#fff;padding:24px;font-family:sans-serif">A {{produto}} precisa do JavaScript ligado no navegador.</p></noscript>
     <script type="module" src="/src/main.jsx"></script>
     
     <!-- Registrar Service Worker -->
@@ -43,10 +53,11 @@
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js')
-            .then(reg => console.log('[Vortex] PWA ativo:', reg.scope))
-            .catch(err => console.log('[Vortex] SW erro:', err));
+            .catch(err => console.log('[{{produto}}] SW erro:', err));
         });
       }
     </script>
   </body>
 </html>
+
+

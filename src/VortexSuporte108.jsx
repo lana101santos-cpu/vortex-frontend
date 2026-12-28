@@ -1,24 +1,28 @@
-import React,{useState,useRef,useEffect} from "react";
+import {MARCA} from "./marca.mjs";
+import {useCallback,useEffect,useRef,useState} from "react";
+import {irPara,PedirLogin} from "./ui12.jsx";
 import "./vortex-suporte108.css";
 
 const EMAIL="vortexiaia88@gmail.com";
 const CATEGORIAS=[
-  ["reclamacao","Reclamação"],["problema","Problema técnico"],["chat","Chat e respostas"],["conta","Conta e acesso"],
+  ["","Escolha um motivo"],["problema","Problema técnico"],["chat","Chat e respostas"],["conta","Conta e acesso"],
   ["midia","Imagens, áudio e vídeo"],["app","Aplicativo e interface"],["saldo","Saldo e limites"],
-  ["sugestao","Sugestão"],["outro","Outro assunto"]
+  ["sugestao","Sugestão"],["reclamacao","Reclamação"],["exclusao","Exclusão da conta e dos dados"],["outro","Outro assunto"]
 ];
 const AJUDA=[
-  ["Conta e acesso","Confira sua conexão, tente entrar novamente e verifique se os cookies estão habilitados. Nunca envie sua senha."],
-  ["Chat e respostas","Se a resposta estiver incorreta, descreva o problema e o resultado esperado. Não inclua dados pessoais nem a conversa inteira."],
-  ["Imagens, áudio e vídeo","Confira o formato e o tamanho do arquivo. Se ocorrer erro, informe somente a mensagem de erro, sem anexar mídia pessoal."],
-  ["Saldo e limites","Confira o histórico da conta. Se houver divergência, descreva a situação sem informar dados financeiros, senhas ou chaves."],
-  ["Instalação","No celular, use o menu do navegador para adicionar o Vortex à tela inicial, quando disponível."],
-  ["Sugestões","Conte qual recurso gostaria de encontrar no Vortex e como ele ajudaria."]
+  ["Minhas mensagens acabaram. E agora?","As mensagens do chat renovam todo dia à meia-noite de Brasília. O horário aparece embaixo do campo de mensagem. Planos maiores têm limites maiores."],
+  ["A geração falhou. Perdi meus créditos?","Não. Se a geração falhar, os créditos reservados voltam ao saldo. Confira em Créditos, na lista de movimentações."],
+  ["Onde estão minhas conversas e imagens?","Em Histórico de conversas e Minhas criações, no menu. Elas ficam na sua conta e aparecem em qualquer aparelho em que você entrar."],
+  ["Quais arquivos posso enviar no chat?","Imagens (JPG, PNG, WebP), PDF, Word (.docx), Excel (.xlsx), texto, áudio e vídeo de até 12 MB. Arquivos com senha não são aceitos."],
+  ["Não consigo entrar",`Confira a conexão e se o navegador aceita cookies. A senha é a da sua conta Google; a ${MARCA.produto} nunca pede essa senha.`],
+  ["Como instalo no celular?","Use a opção Baixar aplicativo no menu. No iPhone, toque em Compartilhar e em Adicionar à Tela de Início."]
 ];
+const ESTADOS={aguardando:"Aguardando resposta",respondido:"Respondido",encerrado:"Encerrado"};
+const data=t=>{const d=new Date(typeof t==="number"?t*1000:t);return isNaN(d)?"":d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})};
+const RASCUNHO="dalva-chamado";
 function novoId(){
   return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
 }
-function protocolo(id){return "VX-"+id.slice(0,12).toUpperCase();}
 function temSegredo(t){
   const padrao=/(?:\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{25,}|hf_[A-Za-z0-9]{18,}|Bearer\s+[A-Za-z0-9._-]{16,})\b|\b(?:api[_ -]?key|senha|password|token|chave secreta)\s*[:=]\s*\S{5,})/i;
   if(padrao.test(t))return true;
@@ -27,77 +31,71 @@ function temSegredo(t){
     return d.length>=13&&d.reduce((a,n,i)=>a+(i%2?(n*2>9?n*2-9:n*2):n),0)%10===0;
   });
 }
-export default function VortexSuporte108({backend,usuario,headers}){
-  const [cat,setCat]=useState("reclamacao"),[texto,setTexto]=useState(""),[consent,setConsent]=useState(false);
-  const [direto,setDireto]=useState(false),[estado,setEstado]=useState(""),[notice,setNotice]=useState("");
-  const [id,setId]=useState(novoId),[busy,setBusy]=useState(false);
-  const lock=useRef(false),mounted=useRef(true),sendController=useRef(null);
-  const titulo=CATEGORIAS.find(x=>x[0]===cat)?.[1]||"Outro assunto";
-  const assunto="[Vortex] "+protocolo(id)+" | "+titulo;
-  const corpo="Protocolo: "+protocolo(id)+"\nCategoria: "+titulo+"\n\nDescrição:\n"+texto.trim();
-  useEffect(()=>{
-    mounted.current=true;
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
-    setDireto(false);
-    fetch(backend+"/v108/suporte/status",{headers:headers(),credentials:"include",cache:"no-store",signal:controller.signal})
-      .then(r=>r.ok?r.json():null).then(d=>{if(mounted.current&&d?.envio_direto===true)setDireto(true);}).catch(()=>{}).finally(()=>clearTimeout(timer));
-    return()=>{mounted.current=false;controller.abort();clearTimeout(timer);sendController.current?.abort();};
-  },[backend,usuario?.id]);
-  const valido=texto.trim().length>=10&&texto.trim().length<=1500&&consent&&!temSegredo(texto);
-  const terminal=estado==="aceito"||estado==="incerto";
-  function reset(){setTexto("");setConsent(false);setId(novoId());setEstado("");setNotice("");}
-  function alterar(fn){if(!terminal&&!busy){fn();setEstado("");setNotice("");}}
-  async function copiar(){
-    if(!valido){setNotice("Confira a descrição e confirme o envio.");return false;}
-    try{await navigator.clipboard.writeText(assunto+"\n\n"+corpo);setNotice("Relato copiado. Nenhum envio foi realizado.");return true;}
-    catch{setNotice("Não foi possível copiar. Selecione o texto da descrição manualmente.");return false;}
-  }
+export default function DALVASuporte108({backend,usuario,headers}){
+  const [cat,setCat]=useState(""),[texto,setTexto]=useState(()=>{try{return sessionStorage.getItem(RASCUNHO)||""}catch{return ""}}),[consent,setConsent]=useState(false);
+  const [lista,setLista]=useState(null),[emailAtivo,setEmailAtivo]=useState(false),[falha,setFalha]=useState(false);
+  const [aviso,setAviso]=useState(null),[busy,setBusy]=useState(false);
+  // O mesmo código vale até o servidor confirmar: repetir o envio não abre dois chamados.
+  const id=useRef(novoId()),trava=useRef(false),uid=usuario?.id;
+  const carregar=useCallback(async()=>{
+    if(!uid)return;
+    try{
+      const r=await fetch(backend+"/v12/chamados",{headers:headers(),credentials:"include",cache:"no-store",signal:AbortSignal.timeout(20000)});
+      if(!r.ok)throw Error();
+      const d=await r.json();setLista(d.chamados);setEmailAtivo(d.email_ativo===true);setFalha(false);
+    }catch{setFalha(true)}
+  },[backend,uid]);
+  useEffect(()=>{setLista(null);carregar();const t=setInterval(()=>{if(document.visibilityState==="visible")carregar()},20000);return()=>clearInterval(t)},[carregar]);
+  useEffect(()=>{try{texto?sessionStorage.setItem(RASCUNHO,texto):sessionStorage.removeItem(RASCUNHO)}catch{}},[texto]);
+  const n=texto.trim().length,segredo=temSegredo(texto);
+  const falta=!cat?"Escolha o motivo do contato.":n<10?"Descreva o que aconteceu com pelo menos 10 caracteres.":segredo?"Remova a senha, chave ou número de cartão do texto.":!consent?"Marque a autorização para continuar.":"";
   async function enviar(e){
     e.preventDefault();
-    if(lock.current||terminal||!valido)return;
-    if(!direto||!usuario){setNotice("Envio indisponível. Entre na conta e tente novamente mais tarde.");return;}
-    lock.current=true;setBusy(true);setNotice("");setEstado("");
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
-    sendController.current=controller;
+    if(trava.current||falta)return;
+    trava.current=true;setBusy(true);setAviso(null);
     try{
-      const r=await fetch(backend+"/v108/suporte",{method:"POST",headers:headers(),credentials:"include",signal:controller.signal,
-        body:JSON.stringify({categoria:cat,descricao:texto.trim(),id,consentimento:true})});
+      const r=await fetch(backend+"/v12/chamados",{method:"POST",headers:headers(),credentials:"include",signal:AbortSignal.timeout(40000),body:JSON.stringify({categoria:cat,descricao:texto.trim(),id:id.current,consentimento:true})});
       const d=await r.json().catch(()=>null);
-      if(!mounted.current)return;
-      if(r.ok&&d?.estado==="aceito"&&d.protocolo===protocolo(id)){
-        setEstado("aceito");setNotice("O servidor de e-mail aceitou seu relato. A entrega à caixa de entrada ainda não está confirmada. Aguarde resposta no e-mail da sua conta.");
-      }else if(r.status===401){setNotice("Faça login novamente para enviar.");setDireto(false);}
-      else if(r.status===429){setNotice("Limite temporário de contatos. Aguarde para enviar outro.");}
-      else if(r.status===503&&d?.detail==="Envio direto ainda não configurado."){setNotice("O atendimento ainda não está conectado ao servidor de e-mail.");setDireto(false);}
-      else if([400,403,409,413,415].includes(r.status)){setNotice("Não foi possível validar o relato. Confira os campos e não inclua dados sensíveis.");}
-      else{setEstado("incerto");setNotice("A entrega ainda não foi confirmada. Para evitar duplicidade, não reenviamos automaticamente.");}
-    }catch{if(mounted.current){setEstado("incerto");setNotice("A conexão foi interrompida; o relato pode ter sido aceito. Não houve reenvio automático.");}}
-    finally{clearTimeout(timer);lock.current=false;if(mounted.current)setBusy(false);sendController.current=null;}
+      if(!r.ok){
+        setAviso({erro:true,texto:r.status===401?"Entre de novo para enviar.":typeof d?.detail==="string"?d.detail:"Não foi possível enviar agora. Seu texto continua aqui."});
+        if(r.status===409)id.current=novoId();
+        return;
+      }
+      id.current=novoId();setTexto("");setCat("");setConsent(false);
+      setAviso({texto:"Chamado "+d.chamado.protocolo+" registrado na sua conta."+(d.email==="enviado"?" A equipe também foi avisada por e-mail.":"")+" Acompanhe a resposta em Meus chamados."});
+      setLista(l=>[d.chamado,...(l||[]).filter(x=>x.protocolo!==d.chamado.protocolo)]);
+    }catch{setAviso({erro:true,texto:"A conexão caiu antes da confirmação. Toque em Enviar de novo: o mesmo chamado não será aberto duas vezes."})}
+    finally{trava.current=false;setBusy(false)}
   }
   return <section className="vx108-support" aria-labelledby="vx108-heading">
-    <header className="vx108-hero"><span className="vx108-icon" aria-hidden="true">✦</span><div><h2 id="vx108-heading">Central de suporte</h2><p>Relate problemas, envie sugestões e fale com a equipe Vortex.</p></div></header>
+    <header className="vx108-hero"><div><h1 id="vx108-heading">Central de suporte</h1><p>Abra um chamado e acompanhe a resposta por aqui.</p></div></header>
     <div className="vx108-layout">
+      <div className="vx108-aside">
+      {!usuario?<div className="vx108-panel"><h2>Novo chamado</h2><PedirLogin texto="Entre na sua conta para abrir e acompanhar chamados."/></div>:
       <form onSubmit={enviar} className="vx108-panel">
-        <div className="vx108-formhead"><div><h3>Novo atendimento</h3><p>Protocolo: <strong>{protocolo(id)}</strong></p></div><span className="vx108-pill">{direto&&usuario?"Envio direto":!usuario?"Entre na conta":"Envio indisponível"}</span></div>
+        <h2>Novo chamado</h2>
         <label htmlFor="vx108-cat">Motivo do contato</label>
-        <select id="vx108-cat" value={cat} disabled={busy||terminal} onChange={e=>alterar(()=>setCat(e.target.value))}>{CATEGORIAS.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select>
+        <select id="vx108-cat" value={cat} disabled={busy} onChange={e=>setCat(e.target.value)}>{CATEGORIAS.map(([v,t])=><option key={v} value={v} disabled={!v}>{t}</option>)}</select>
+        {cat==="exclusao"&&<p>A exclusão da conta é feita pela equipe depois de confirmar que o pedido é seu. Para apagar só as conversas e criações, use o <button type="button" className="d12-link" onClick={()=>irPara("historico_chat")}>histórico</button>.</p>}
         <label htmlFor="vx108-txt">O que aconteceu?</label>
-        <textarea id="vx108-txt" required minLength={10} maxLength={1500} rows={7} value={texto} disabled={busy||terminal} onChange={e=>alterar(()=>setTexto(e.target.value))} placeholder="Descreva o problema, como aconteceu e o que você esperava que funcionasse."/>
-        <div className="vx108-meta"><span>Não envie senhas, chaves de API, documentos ou dados de cartão.</span><span>{texto.length}/1500</span></div>
-        {temSegredo(texto)&&<p className="vx108-error" role="alert">Remova possíveis segredos ou dados de cartão.</p>}
-        <label className="vx108-check"><input type="checkbox" checked={consent} disabled={busy||terminal} onChange={e=>alterar(()=>setConsent(e.target.checked))}/><span>Concordo em encaminhar minha descrição ao suporte. No envio direto, o e-mail da minha conta será usado para responder.</span></label>
-        {!terminal&&<button className="vx108-primary" type="submit" disabled={!valido||busy||!direto||!usuario}>{busy?"Enviando…":"Enviar ao suporte"}</button>}
-        {!terminal&&!direto&&<p role="status">O envio direto está indisponível. Copie o relato e abra seu aplicativo de e-mail para enviar. Nenhum relato foi enviado automaticamente.</p>}
-        {!usuario&&<p>Entre na conta para que a equipe consiga responder ao seu e-mail.</p>}
-        <div className="vx108-actions">
-          {estado!=="aceito"&&<button type="button" disabled={!valido||busy} onClick={copiar}>Copiar relato</button>}
-          {terminal&&<button type="button" disabled={busy} onClick={reset}>Novo atendimento</button>}
-        </div>
-        {notice&&<div role="status" className={"vx108-notice "+(estado==="aceito"?"vx108-ok":"")}>{notice}</div>}
-      </form>
+        <textarea id="vx108-txt" maxLength={1500} rows={7} value={texto} disabled={busy} onChange={e=>setTexto(e.target.value)} placeholder="Conte o que você tentou fazer, o que apareceu na tela e o que esperava."/>
+        <div className="vx108-meta"><span>Não envie senhas, documentos ou dados de cartão.</span><span>{texto.length}/1500</span></div>
+        {segredo&&<p className="vx108-error" role="alert">O texto parece conter senha, chave ou número de cartão. Remova antes de enviar.</p>}
+        <label className="vx108-check"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/><span>Autorizo a equipe da {MARCA.produto} a ler este relato e a me responder, aqui ou no e-mail da minha conta.</span></label>
+        <button className="vx108-primary" type="submit" disabled={!!falta||busy} aria-describedby={falta?"vx108-falta":undefined}>{busy?"Enviando…":"Enviar chamado"}</button>
+        {falta&&(cat||texto)&&<p id="vx108-falta">{falta}</p>}
+        {aviso&&<div role={aviso.erro?"alert":"status"} className={"vx108-notice "+(aviso.erro?"":"vx108-ok")}>{aviso.texto}</div>}
+      </form>}
+      {usuario&&<section className="vx108-panel" aria-labelledby="vx108-meus"><h2 id="vx108-meus">Meus chamados</h2>
+        {falha&&<p role="alert">Não foi possível consultar seus chamados agora. <button type="button" className="d12-link" onClick={carregar}>Tentar de novo</button></p>}
+        {!lista?!falha&&<p role="status">Consultando…</p>:!lista.length?<p>Você ainda não abriu nenhum chamado.</p>:lista.map(c=><details key={c.protocolo} className="vx108-chamado"><summary><span><b>{c.categoria}</b><small>{c.protocolo} · {data(c.criado_em)}</small></span><span className="vx108-pill" data-estado={c.estado}>{ESTADOS[c.estado]||c.estado}</span></summary>
+          <p className="vx108-relato">{c.descricao}</p>{c.resposta&&<div className="vx108-notice vx108-ok"><b>Resposta da equipe</b><small> {data(c.respondido_em)}</small><p className="vx108-relato">{c.resposta}</p></div>}</details>)}
+      </section>}
+      </div>
       <aside className="vx108-aside">
-        <article className="vx108-panel"><h3>Canal de atendimento</h3><p>Escreva para:</p><a className="vx108-email" href={"mailto:"+EMAIL}>{EMAIL}</a><p>As respostas são enviadas pela equipe por e-mail. Não há prazo de atendimento confirmado.</p></article>
-        <article className="vx108-panel"><h3>Dúvidas frequentes</h3>{AJUDA.map(([t,d])=><details key={t}><summary>{t}</summary><p>{d}</p></details>)}</article>
+        <article className="vx108-panel"><h2>Perguntas frequentes</h2>{AJUDA.map(([t,d])=><details key={t}><summary>{t}</summary><p>{d}</p></details>)}</article>
+        <article className="vx108-panel"><h2>Prefere e-mail?</h2><a className="vx108-email" href={"mailto:"+EMAIL+"?subject="+encodeURIComponent(`[${MARCA.produto}] Atendimento`)}>{EMAIL}</a><p>{usuario&&lista&&!emailAtivo?"O aviso automático por e-mail ainda não está ligado. Os chamados ficam guardados na sua conta.":"Ainda não há prazo de resposta definido."}</p></article>
+        <article className="vx108-panel"><h2>Seus direitos</h2><p><button type="button" className="d12-link" onClick={()=>irPara("termos")}>Termos de uso</button> e <button type="button" className="d12-link" onClick={()=>irPara("privacidade")}>política de privacidade</button>.</p></article>
       </aside>
     </div>
   </section>;
